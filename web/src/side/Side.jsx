@@ -1,0 +1,200 @@
+import { useCallback, useEffect, useReducer, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { L } from '../core/start.js'
+import { Ic } from '../common/bits.jsx'
+import { Av, Pop } from '../gifts/Pop.jsx'
+
+// The left column: pages, pinned items, Areas, Horizons, Tags, Imported, Manage.
+// Same look and behaviour as the old one (layout.js sideRoot); the data still lives in the old scripts' state.
+
+
+const Nv = ({ on, act, icon, label, n, onGo }) => (
+  <button className={'nv ' + (on ? 'on' : '')} data-act={act} onClick={() => onGo({ act })}>
+    <Ic n={icon} />{label}{n != null && <b>{n}</b>}
+  </button>
+)
+
+const More = ({ k, all, rest, onClick }) => (
+  <button className="pin more" data-more={k} onClick={onClick}>
+    <Ic n={all ? 'chevron-up' : 'chevron-down'} px={14} />{all ? 'Show less' : `Show ${rest} more`}
+  </button>
+)
+
+const horIcon = name => /today/i.test(name) ? 'sun' : /some/i.test(name) ? 'calendar-days' : 'clock'
+
+export default function Side() {
+  const [, redraw] = useReducer(x => x + 1, 0)
+  const [pop, setPop] = useState(null)
+  const closePop = useCallback(() => setPop(null), [])
+
+  // the old scripts call renderSide(); it redraws this at once, as before
+  useEffect(() => {
+    window.__renderSide = () => flushSync(redraw)
+    return () => { delete window.__renderSide }
+  }, [])
+
+  const X = L()
+  if (!X || !X.S || !X.isShop || !X.people) return null
+  const { S } = X
+  const f = S.f
+  const live = S.items.filter(i => !i.in_import), imp = S.items.filter(i => i.in_import)
+  const cnt = X.areaCounts()
+  const folders = {}; imp.forEach(i => i.tags.forEach(t => { folders[t] = (folders[t] || 0) + 1 }))
+  const folderRows = Object.entries(folders).sort((x, y) => y[1] - x[1]).slice(0, 8)
+  const pins = S.items.filter(i => i.pinned && !i.in_import).sort((x, y) => y.created_at - x.created_at)
+  const pinShow = S.pinsAll ? pins : pins.slice(0, 5)
+  const tops = X.roots().slice().sort((x, y) => (y.pinned ? 1 : 0) - (x.pinned ? 1 : 0))
+  const arShow = S.areasAll ? tops : tops.slice(0, 6)
+  // a tag opens your own items only (imported ones stay under Imported), so its count is those too
+  const ownTags = {}; live.forEach(i => i.tags.forEach(t => { ownTags[t] = (ownTags[t] || 0) + 1 }))
+  // tags nobody uses are left out of this list (they stay in Manage), and the rest go by number of items
+  const tagList = S.tags.map(t => t.name).filter(t => ownTags[t] || f.tag === t).sort((x, y) => (ownTags[y] || 0) - (ownTags[x] || 0))
+  const tagShow = S.tagsAll ? tagList : tagList.slice(0, 10)
+  // Areas are rows with a small folder; sub-areas sit indented under their parent
+  const openA = X.inArea(), shown = new Set(arShow.map(x => x.id))
+  const allRows = X.areaRows().filter(({ a }) => shown.has(X.topAreaOf(a.id).id))
+  // sub-areas can be folded away under their parent (remembered); the open Area's parents stay open
+  if (!S.areaFold) { try { S.areaFold = new Set(JSON.parse(localStorage.getItem('bd-area-fold') || '[]')) } catch (e) { S.areaFold = new Set() } }
+  const kidsOf = {}, openPath = new Set()
+  allRows.forEach(({ a, d }, ix) => { if (allRows[ix + 1] && allRows[ix + 1].d > d) kidsOf[a.id] = true })
+  for (let ix = allRows.length - 1, need = null; ix >= 0; ix--) {
+    const { a, d } = allRows[ix]
+    if (openA && a.id === openA.id) need = d
+    else if (need != null && d < need) { openPath.add(a.id); need = d }
+  }
+  const arRows = []
+  for (let ix = 0, skip = null; ix < allRows.length; ix++) {
+    const { a, d } = allRows[ix]
+    if (skip != null && d > skip) continue
+    skip = null
+    arRows.push({ a, d })
+    if (kidsOf[a.id] && S.areaFold.has(a.id) && !openPath.has(a.id)) skip = d
+  }
+  const fold = (e, id) => {
+    e.stopPropagation()
+    if (S.areaFold.has(id)) S.areaFold.delete(id); else S.areaFold.add(id)
+    try { localStorage.setItem('bd-area-fold', JSON.stringify([...S.areaFold])) } catch (er) { /* ignore */ }
+    redraw()
+  }
+
+  const toggle = k => { S[k] = !S[k]; redraw() }
+
+  // a click on a page, Area, Horizon, Tag or Imported folder
+  const go = d => {
+    document.getElementById('side').classList.remove('open')
+    if (d.item) { X.openItem(d.item); return }
+    if (d.act === 'home') { X.goHome(); return }
+    if (d.act === 'tasks') { X.goTasks(); return }
+    if (d.act === 'bored') { X.goBored(); return }
+    if (d.act === 'shop') { X.goShop(); return }
+    if (d.act === 'gift') { X.goGift(); return }
+    X.leaveBoard(); X.closePanel(); S.keepNew.clear(); X.clearFilters()
+    S.mode = 'all'
+    if (d.act === 'imported') { f.imported = true; f.label = 'Imported' }
+    else if (d.impfolder) { f.imported = true; f.tag = d.impfolder; f.label = 'Imported' }
+    else if (d.act === 'all') { f.label = 'All items' }
+    else if (d.area) { f.area = d.area; f.label = X.areaName(d.area) }
+    else if (d.hor) { f.horizon = d.hor; f.label = X.hName(d.hor) }
+    else if (d.tag) { f.tag = d.tag; f.label = d.tag }
+    if (S.view === 'canvas' || S.view === 'map') S.view = 'grid'
+    X.render()
+  }
+
+  const addArea = () => {
+    X.api('POST', '/api/areas', { name: 'New area' }).then(t => {
+      X.setTaxonomy(t); const n = S.areas[S.areas.length - 1]
+      S.areasAll = true // show the whole list, so the new Area is never hidden behind "Show more"
+      X.renderSide(); X.renderChips()
+      requestAnimationFrame(() => n && document.querySelector(`.side [data-area="${n.id}"]`)?.scrollIntoView({ block: 'nearest' }))
+      document.getElementById('mgrScrim').classList.add('open')
+      X.renderManage(n ? `[data-an="${n.id}"]` : null)
+    })
+  }
+
+  return (
+    <>
+      <div className="ltop">
+        <button className="brand" data-act="home" onClick={() => go({ act: 'home' })}>braindump</button>
+        <Nv on={X.isHome()} act="home" icon="house" label="Home" onGo={go} />
+        <Nv on={X.isTasks()} act="tasks" icon="list-checks" label="Tasks" n={X.openTodos().length} onGo={go} />
+        <Nv on={S.mode === 'all' && X.filtersOff()} act="all" icon="layout-grid" label="All items" n={live.length} onGo={go} />
+        {X.boredH() && <Nv on={X.isBored()} act="bored" icon="dices" label="When bored" n={X.boredItems().length} onGo={go} />}
+      </div>
+      {pins.length > 0 && (
+        <div className="blk" aria-label="Pinned">
+          <div className="ppills">
+            {pinShow.map(i => (
+              <button key={i.id} className="ppill" data-item={i.id} title={i.title} onClick={() => go({ item: i.id })}>
+                <svg className="pstar" viewBox="0 0 24 24" aria-hidden="true"><path d={X.STAR_PATH} /></svg><span>{i.title}</span>
+              </button>
+            ))}
+          </div>
+          {pins.length > 5 && <More k="pins" all={S.pinsAll} rest={pins.length - 5} onClick={() => toggle('pinsAll')} />}
+        </div>
+      )}
+      <div className="blk">
+        <div className="lab"><Ic n="folder" />Areas<button className="labadd" data-addarea="" title="New area" aria-label="New area" onClick={addArea}><Ic n="plus" px={16} /></button></div>
+        <button className={'nv ar ' + (X.isShop() ? 'on' : '')} data-act="shop" onClick={() => go({ act: 'shop' })}>
+          <span className="afm"><Ic n="shopping-bag" /></span><span className="an">Shopping</span>
+        </button>
+        <div className="gside">
+          <button className={'nv ar ' + (X.isGift() && !S.giftPerson ? 'on' : '')} data-act="gift" onClick={() => go({ act: 'gift' })}>
+            <span className="afm"><Ic n="gift" /></span><span className="an">Gifts</span>
+          </button>
+          <button className="labadd" title="Add a person" aria-label="Add a person" onClick={() => { S.giftNewPerson = 'side'; redraw() }}><Ic n="plus" px={16} /></button>
+        </div>
+        {(X.people().length > 0 || S.giftNewPerson === 'side') && (
+          <div className="ppills gpeople" aria-label="People">
+            {X.people().map(q => S.giftRenameSide === q.id
+              ? <input key={q.id} className="ppill gpin" defaultValue={q.name} aria-label="Name" autoFocus onBlur={e => { const v = e.target.value.trim(); S.giftRenameSide = null; if (v && v !== q.name) X.renamePerson(q.id, v); else redraw() }} onKeyDown={e => { if (e.key === 'Enter') e.target.blur(); if (e.key === 'Escape') { e.target.value = q.name; e.target.blur() } }} />
+              : <button key={q.id} className={'ppill' + (X.isGift() && S.giftPerson === q.id ? ' on' : '')} data-gdrop={'person:' + q.id} title={q.name} onClick={() => X.goGift(q.id)}
+                  onContextMenu={e => { e.preventDefault(); setPop({ rect: { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }, align: 'left', label: q.name, items: [
+                    { label: 'Rename', icon: 'pencil', act: () => { S.giftRenameSide = q.id; redraw() } },
+                    { label: 'Delete ' + q.name, icon: 'trash-2', danger: true, act: () => X.deletePerson(q.id) },
+                  ] }) }}>
+                  <Av p={q} size="xs" /><span>{q.name}</span>
+                </button>)}
+            {S.giftNewPerson === 'side' && <input className="ppill gpin" placeholder="Name" aria-label="New person" autoFocus onBlur={e => { const v = e.target.value.trim(); S.giftNewPerson = null; if (v) X.addPerson(v).then(id => id && X.goGift(id)); else redraw() }} onKeyDown={e => { if (e.key === 'Enter') e.target.blur(); if (e.key === 'Escape') { e.target.value = ''; e.target.blur() } }} />}
+          </div>
+        )}
+        {arRows.map(({ a, d }) => (
+          <button key={a.id} className={'nv ar ' + (openA && openA.id === a.id ? 'on' : '')} data-area={a.id} style={{ paddingLeft: 8 + d * 20 }} title={a.name} onClick={() => go({ area: a.id })}>
+            <span className="afm" dangerouslySetInnerHTML={{ __html: X.folderSVG(a) }}></span><span className="an">{a.name}</span>
+            {kidsOf[a.id] && <span className="afold" role="button" tabIndex={0} aria-label={S.areaFold.has(a.id) ? 'Show sub-areas' : 'Hide sub-areas'} aria-expanded={!S.areaFold.has(a.id)} onClick={e => fold(e, a.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fold(e, a.id) } }}><Ic n={S.areaFold.has(a.id) ? 'chevron-right' : 'chevron-down'} px={14} /></span>}
+            <b>{cnt[a.id] || 0}</b>
+          </button>
+        ))}
+        {tops.length > 6 && <More k="areas" all={S.areasAll} rest={tops.length - 6} onClick={() => toggle('areasAll')} />}
+      </div>
+      <div className="blk">
+        <div className="lab"><Ic n="clock" />Horizons</div>
+        {S.horizons.map(h => (
+          <button key={h.id} className={'nv ' + (f.horizon === h.id && !f.area ? 'on' : '')} data-hor={h.id} onClick={() => go({ hor: h.id })}>
+            <Ic n={horIcon(h.name)} />{h.name}
+          </button>
+        ))}
+      </div>
+      <div className="blk">
+        <div className="lab"><Ic n="tag" />Tags</div>
+        <div className="pills">
+          {tagShow.map(t => (
+            <button key={t} className={`pill ${X.tagClass(t)}${f.tag === t ? ' on' : ''}`} data-tag={t} onClick={() => go({ tag: t })}>
+              {t}<em className="pn">{ownTags[t] || 0}</em>
+            </button>
+          ))}
+        </div>
+        {tagList.length > 10 && <More k="tags" all={S.tagsAll} rest={tagList.length - 10} onClick={() => toggle('tagsAll')} />}
+      </div>
+      {imp.length > 0 && (
+        <div className="blk">
+          <Nv on={f.imported && !f.tag} act="imported" icon="inbox" label="Imported" n={imp.length} onGo={go} />
+          {f.imported && folderRows.map(([t, n]) => (
+            <button key={t} className={'nv sub ' + (f.tag === t ? 'on' : '')} data-impfolder={t} onClick={() => go({ impfolder: t })}>{t}<b>{n}</b></button>
+          ))}
+        </div>
+      )}
+      <button className="mng" data-act="manage" onClick={() => X.openManage()}><Ic n="settings" />Manage</button>
+      <Pop pop={pop} close={closePop} />
+    </>
+  )
+}

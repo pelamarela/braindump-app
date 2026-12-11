@@ -1,0 +1,33 @@
+/* folders.css - folder SVG + configurator. Host defines --ink --muted --line --bg --soft. */
+.fsvg{width:100%;height:auto;display:block}
+
+.fc-wrap{display:grid;grid-template-columns:232px minmax(0,1fr);gap:var(--space-24);align-items:start;font-family:var(--font-ui);color:var(--ink);box-sizing:border-box}
+.fc-wrap *{box-sizing:border-box}
+@media(max-width:560px){.fc-wrap{grid-template-columns:minmax(0,1fr);gap:var(--space-16)}}
+
+.fc-prev{background:var(--card);border:1px solid var(--hair);border-radius:var(--radius-ui);padding:var(--space-16) var(--space-16) var(--space-12);display:flex;flex-direction:column;align-items:center;gap:var(--space-8)}
+.fc-big{width:100%}
+.fc-big .fsvg{width:100%;height:auto;display:block}
+.fc-lbl{font:400 var(--fs-meta) var(--font-ui);color:var(--ink);text-align:center;min-height:1em}
+.fc-cnt{font-size:var(--fs-caps-label);color:var(--muted)}
+
+.fc-sec{margin:0 0 var(--space-12);padding:0 0 var(--space-12);border-bottom:1px solid var(--hair)}
+.fc-sec:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.fc-h{margin:0 0 var(--space-8);font:500 var(--fs-caps-label) var(--font-ui);letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+
+.fc-pats{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:var(--space-4)}
+.fc-pat{border:1.5px solid transparent;border-radius:var(--radius-ui);padding:var(--space-4);background:none;cursor:pointer;min-width:0}
+.fc-pat .fsvg{width:100%;height:auto;display:block}
+.fc-pat.on{border-color:var(--ink)}
+
+.fc-sw{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:center}
+.fc-swb{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);cursor:pointer;padding:0}
+.fc-swb.on{outline:2px solid var(--ink);outline-offset:2px}
+.fc-sw input[type=color]{width:24px;height:24px;border:0;padding:0;background:none;cursor:pointer}
+
+.fc-bar{display:flex;flex-direction:column;gap:var(--space-12);width:100%;margin-top:var(--space-8);padding-top:var(--space-12);border-top:1px solid var(--hair)}
+.fc-szrow{display:flex;align-items:center;gap:var(--space-12)}
+.fc-szrow input{flex:1;min-width:0}
+.fc-szl{font-size:var(--fs-small);color:var(--muted)}
+.fc-btns{display:flex;gap:var(--space-8)}
+.fc-btn{flex:1;white-space:nowrap;height:var(--size-row);padding:0 var(--space-8);border-radius:var(--radius-ui);border:1px solid var(--line);background:var(--card);color:var(--ink);font:400 var(--fs-small) var(--font-ui);cursor:pointer}

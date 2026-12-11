@@ -1,0 +1,131 @@
+import { L } from '../core/start.js'
+import { showPop } from './pageHandlers.js'
+
+// Clicks, typing and dragging in the middle area and the filter row. These listen on the two shared
+// boxes because each page inside them is its own React root and the buttons only carry data-attributes.
+export function attachHandlers() {
+  const c = document.getElementById('content'), chips = document.getElementById('chips')
+
+  /* tasks dragged into a list, between lists, or back out */
+  let dragTask = null
+  const dropZone = e => e.target.closest && e.target.closest('[data-droplist]')
+  const clearDrop = () => document.querySelectorAll('.dropon').forEach(x => x.classList.remove('dropon'))
+  c.addEventListener('dragstart', e => {
+    const el = e.target.closest && e.target.closest('[data-id][draggable="true"]'); if (!el) return
+    dragTask = +el.dataset.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragTask))
+    setTimeout(() => el.classList.add('dragging'))
+  })
+  c.addEventListener('dragover', e => {
+    const z = dropZone(e); if (dragTask == null || !z) return
+    e.preventDefault(); e.dataTransfer.dropEffect = 'move'
+    if (!z.classList.contains('dropon')) { clearDrop(); z.classList.add('dropon') }
+  })
+  c.addEventListener('dragleave', e => { const z = dropZone(e); if (z && !z.contains(e.relatedTarget)) z.classList.remove('dropon') })
+  c.addEventListener('drop', async e => {
+    const X = L(), z = dropZone(e), id = dragTask; dragTask = null; clearDrop(); if (!z || id == null) return
+    e.preventDefault(); const t = X.item(id), to = z.dataset.droplist ? +z.dataset.droplist : null
+    if (!t || (t.list_id || null) === to) { X.renderBody(); return }
+    await X.patch(id, { list_id: to }); X.renderSide(); X.renderBody()
+  })
+  c.addEventListener('dragend', () => { dragTask = null; clearDrop(); document.querySelectorAll('.dragging').forEach(x => x.classList.remove('dragging')) })
+
+  /* filters */
+  chips.addEventListener('click', e => {
+    const X = L(), S = X.S
+    const v = e.target.closest('[data-v]')
+    if (v) { X.leaveBoard(); S.view = v.dataset.v; X.render(); return }
+    if (e.target.closest('[data-ftoggle]')) { S.fOpen = !S.fOpen; X.renderChips(); return }
+    const b = e.target.closest('[data-chip]'); if (!b) return
+    const k = b.dataset.chip, f = S.f
+    if (k === 'select') { S.selMode ? X.exitSelect() : X.enterSelect(); return }
+    let opts = []
+    if (k === 'area') X.areaRows().forEach(({ a, d }) => opts.push([String(a.id), '  '.repeat(d) + a.name]))
+    if (k === 'kind') opts = X.KINDS.map(x => [x, X.KIND_NAME[x]])
+    if (k === 'horizon') opts = S.horizons.map(h => [String(h.id), h.name])
+    if (k === 'tag') opts = S.tags.map(t => [t.name, t.name])
+    if (k === 'date') opts = [['week', 'This week'], ['month', 'This month'], ['year', 'This year'], ...X.yearsInUse().map(y => ['y:' + y, String(y)])]
+    if (k === 'sort') { showPop(b, [['newest', 'Newest first'], ['oldest', 'Oldest first']], S.sort, val => { S.sort = val; X.render() }); return }
+    showPop(b, [['', 'Any'], ...opts], f[k] == null ? '' : String(f[k]), val => {
+      S.keepNew.clear(); f[k] = val ? (k === 'area' || k === 'horizon' ? +val : val) : null; f.isNew = false; f.label = 'All'; S.mode = 'all'
+      if (k === 'area' && val) f.label = X.areaName(+val)
+      X.render()
+    })
+  })
+
+  /* buttons on the page; these run first so the item underneath doesn't also open */
+  c.addEventListener('click', async e => {
+    const X = L(), S = X.S
+    const pb = e.target.closest('[data-pin]')
+    if (pb) { e.stopPropagation(); const id = +pb.dataset.pin, i = X.item(id); if (i) { await X.patch(id, { pinned: !i.pinned }); X.renderSide(); X.renderBody() } return }
+    if (e.target.closest('[data-restall]')) { S.restAll = true; X.renderBody(); return }
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset
+    const stop = () => { e.stopPropagation(); e.preventDefault() }
+    if (d.go === 'tasks') { stop(); X.goTasks(); return }
+    if (d.go === 'all') { stop(); X.leaveBoard(); X.clearFilters(); S.mode = 'all'; S.f.label = 'All items'; X.render(); return }
+    if (d.aback !== undefined) { stop(); if (d.aback) { X.clearFilters(); S.mode = 'all'; S.f.area = +d.aback; S.f.label = X.areaName(+d.aback); X.render() } else X.goHome(); return }
+    if (d.areaset) { stop(); X.openAreaSet(+d.areaset); return }
+    if (d.lexp) { stop(); const id = +d.lexp; S.lexp.has(id) ? S.lexp.delete(id) : S.lexp.add(id); X.renderBody(); return }
+    if (d.newlist) { stop(); S.newList = +d.newlist; X.renderBody(); const n = document.getElementById('newlistin'); if (n) n.focus(); return }
+    if ('savelist' in d) { stop(); saveNewList(); return }
+    if (d.asub) { stop(); S.f.area = +d.asub; S.f.label = X.areaName(+d.asub); S.f.horizon = null; S.f.tag = null; X.render(); return }
+    // horizons and tags inside an opened Area narrow that Area
+    if (d.ahor) { stop(); S.f.horizon = S.f.horizon === +d.ahor ? null : +d.ahor; X.render(); return }
+    if (d.atag) { stop(); S.f.tag = S.f.tag === d.atag ? null : d.atag; X.render(); return }
+    if ('showdone' in d) { stop(); S.showDone = !S.showDone; X.renderBody(); return }
+    if ('roll' in d) { stop(); X.rollDice(); return }
+    if (d.open) { stop(); X.openItem(+d.open); return }
+    if (d.tick && X.isBored()) {
+      stop(); const t = b.closest('.wtk'), i = X.item(+d.tick); if (!i) return
+      t.classList.add('pop'); if (S.boredPick === i.id) S.boredPick = null
+      setTimeout(() => { X.patch(i.id, { done: true }); X.renderSide(); X.renderBody() }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380)
+    }
+  }, true)
+  // the tick in a task row only ticks; the side counts follow
+  c.addEventListener('click', e => { if (e.target.closest('[data-tick]')) setTimeout(() => L().renderSide()) })
+
+  // new task list in an opened Area (Enter or Save list)
+  async function saveNewList() {
+    const X = L(), S = X.S, n = document.getElementById('newlistin'), name = n && n.value.trim()
+    if (!name) { if (n) n.focus(); return }
+    if (n.readOnly) return; n.readOnly = true
+    const it = await X.api('POST', '/api/items', { kind: 'list', text: name, areas: [S.newList] })
+    if (!it || it.kind !== 'list') { n.readOnly = false; n.focus(); return }
+    S.newList = null; S.items.unshift(it); X.renderSide(); X.renderBody()
+    const f = document.querySelector(`[data-listin="${it.id}"]`); if (f) f.focus()
+  }
+  // pressing Save list keeps the cursor in the name field, so it can move on into the new list
+  c.addEventListener('mousedown', e => { if (e.target.closest('[data-savelist]')) e.preventDefault() })
+  c.addEventListener('keydown', async e => {
+    const X = L(), S = X.S, t = e.target
+    if (t.id === 'newlistin' && e.key === 'Escape') { S.newList = null; X.renderBody(); return }
+    if (t.id === 'newlistin' && e.key === 'Enter') { e.preventDefault(); saveNewList(); return }
+    if (e.key !== 'Enter' || !t.value || !t.value.trim()) return
+    if (!t.dataset.listin) return
+    const l = X.item(+t.dataset.listin); if (!l) return
+    const text = t.value.trim(); t.value = ''
+    const it = await X.api('POST', '/api/items', { kind: 'todo', text, list_id: l.id, areas: X.areasOf(l) })
+    if (it && it.id) { S.items.unshift(it); X.renderSide(); X.renderBody(); X.startPoll(); const n = document.querySelector(`[data-listin="${l.id}"]`); if (n) n.focus() }
+  })
+  c.addEventListener('keydown', async e => {
+    if (e.target.id !== 'taskin' || e.key !== 'Enter' || !e.target.value.trim()) return
+    const X = L(), S = X.S, text = e.target.value.trim(); e.target.value = ''
+    const body = { kind: 'todo', text }; if (S.f.area) body.area_id = S.f.area; if (S.f.horizon) body.horizon_id = S.f.horizon; if (X.isBored() && X.boredH()) body.horizon_id = X.boredH().id
+    const it = await X.api('POST', '/api/items', body)
+    if (it && it.id) { S.items.unshift(it); X.renderSide(); X.renderBody(); X.startPoll(); const ti = document.getElementById('taskin'); if (ti) ti.focus() }
+  })
+
+  /* the card itself: place an import, tick, details, pick several, or open */
+  c.addEventListener('click', e => {
+    const X = L(), S = X.S
+    const pl = e.target.closest('[data-place]')
+    if (pl) { X.patch(+pl.dataset.place, { in_import: false }); X.refreshLists(); return }
+    const t = e.target.closest('[data-tick]')
+    if (t) { const i = X.item(+t.dataset.tick); X.patch(i.id, { done: !i.done }); X.renderBody(); return }
+    const dt = e.target.closest('[data-details]')
+    if (dt) { X.openPanel(+dt.dataset.details); return }
+    const card = e.target.closest('[data-id]')
+    if (!card) return
+    if (S.selMode || e.metaKey || e.ctrlKey || e.shiftKey) { e.preventDefault(); if (!S.selMode) X.enterSelect(); X.pickItem(+card.dataset.id, e.shiftKey); return }
+    X.openItem(+card.dataset.id)
+  })
+}
