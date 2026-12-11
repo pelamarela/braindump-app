@@ -1,0 +1,106 @@
+import Cocoa
+import WebKit
+
+// braindump app: starts the server if it isn't running, then shows braindump in its own window.
+let url = URL(string: "http://braindump.localhost:4173")!
+let project = Bundle.main.bundleURL.deletingLastPathComponent().path
+
+func serverUp() -> Bool {
+    var req = URLRequest(url: URL(string: "http://127.0.0.1:4173")!)
+    req.timeoutInterval = 1
+    var ok = false
+    let sem = DispatchSemaphore(value: 0)
+    URLSession.shared.dataTask(with: req) { _, resp, _ in ok = resp != nil; sem.signal() }.resume()
+    _ = sem.wait(timeout: .now() + 1.5)
+    return ok
+}
+
+class Delegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDelegate {
+    var window: NSWindow!
+    var web: WKWebView!
+    var server: Process?
+
+    func applicationDidFinishLaunching(_ n: Notification) {
+        web = WKWebView(frame: .zero)
+        web.uiDelegate = self
+        web.navigationDelegate = self
+        web.allowsBackForwardNavigationGestures = true
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 820),
+                          styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                          backing: .buffered, defer: false)
+        window.title = "braindump"
+        window.contentView = web
+        window.center()
+        window.setFrameAutosaveName("braindump-main")
+        window.makeKeyAndOrderFront(nil)
+        buildMenu()
+        NSApp.activate(ignoringOtherApps: true)
+
+        DispatchQueue.global().async {
+            var started = false
+            if !serverUp() {
+                let p = Process()
+                p.executableURL = URL(fileURLWithPath: "/bin/zsh")
+                p.arguments = ["-lc", "cd '\(project)' && mkdir -p data && exec node server.js >> data/server.log 2>&1"]
+                try? p.run()
+                self.server = p
+                started = true
+            }
+            var up = !started
+            for _ in 0..<60 where !up { Thread.sleep(forTimeInterval: 0.5); up = serverUp() }
+            DispatchQueue.main.async {
+                if up { self.web.load(URLRequest(url: url)) }
+                else {
+                    let a = NSAlert(); a.messageText = "braindump did not start"
+                    a.informativeText = "See data/server.log in the project folder."; a.runModal()
+                    NSApp.terminate(nil)
+                }
+            }
+        }
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { true }
+    func applicationWillTerminate(_ n: Notification) { server?.terminate() }
+    func applicationShouldHandleReopen(_ s: NSApplication, hasVisibleWindows f: Bool) -> Bool {
+        window.makeKeyAndOrderFront(nil); return true
+    }
+
+    // links to other sites open in the default browser
+    func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if let u = a.request.url, a.navigationType == .linkActivated, u.host != url.host, u.scheme?.hasPrefix("http") == true {
+            NSWorkspace.shared.open(u); decisionHandler(.cancel)
+        } else { decisionHandler(.allow) }
+    }
+    func webView(_ w: WKWebView, createWebViewWith c: WKWebViewConfiguration, for a: WKNavigationAction, windowFeatures f: WKWindowFeatures) -> WKWebView? {
+        if let u = a.request.url { NSWorkspace.shared.open(u) }
+        return nil
+    }
+    func webView(_ w: WKWebView, runOpenPanelWith p: WKOpenPanelParameters, initiatedByFrame f: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
+        let panel = NSOpenPanel(); panel.allowsMultipleSelection = p.allowsMultipleSelection
+        panel.begin { completionHandler($0 == .OK ? panel.urls : nil) }
+    }
+
+    @objc func reload() { web.reload() }
+
+    func buildMenu() {
+        let main = NSMenu()
+        func add(_ title: String, _ items: [(String, Selector, String)]) {
+            let item = NSMenuItem(); main.addItem(item)
+            let m = NSMenu(title: title); item.submenu = m
+            for (t, s, k) in items { m.addItem(NSMenuItem(title: t, action: s, keyEquivalent: k)) }
+        }
+        add("braindump", [("Quit braindump", #selector(NSApplication.terminate(_:)), "q")])
+        add("Edit", [("Undo", Selector(("undo:")), "z"), ("Redo", Selector(("redo:")), "Z"),
+                     ("Cut", #selector(NSText.cut(_:)), "x"), ("Copy", #selector(NSText.copy(_:)), "c"),
+                     ("Paste", #selector(NSText.paste(_:)), "v"), ("Select All", #selector(NSText.selectAll(_:)), "a")])
+        add("View", [("Reload", #selector(reload), "r")])
+        add("Window", [("Close", #selector(NSWindow.performClose(_:)), "w"), ("Minimize", #selector(NSWindow.performMiniaturize(_:)), "m")])
+        NSApp.mainMenu = main
+    }
+}
+
+let app = NSApplication.shared
+let delegate = Delegate()
+app.delegate = delegate
+app.setActivationPolicy(.regular)
+app.run()
