@@ -1,0 +1,22 @@
+# your data and secrets stay on your Mac
+.env
+data/
+.testdata/
+
+# packages and builds
+node_modules/
+web/node_modules/
+web/dist/
+braindump.app/
+# made from web/src/design/tokens.json on every build
+web/src/styles/tokens.css
+
+# kept locally only: old screens, notes, sample screenshots, local fonts, Claude settings
+archive/
+screenshots-sample/
+public/fonts/
+CONTRACT.md
+SUMMARY.md
+.claude/
+.DS_Store
+*.log
