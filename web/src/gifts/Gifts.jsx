@@ -4,7 +4,7 @@ import { Ic } from '../common/bits.jsx'
 import { Av, Pop } from './Pop.jsx'
 
 /* Gifts (round 8 of the redesign, 10 Dec 2026).
-   Everyone: a tile per person per coming occasion (by month), then people with no occasion yet, then Given.
+   Everyone: a tile per person per coming occasion (by month), then people with no occasion yet.
    A person: All / Ideas / Chosen / Given, and Choose picks one of their occasions for an idea.
    Unassigned, on the right: gifts for nobody yet; drag one onto a person. On a phone it is a page of its own.
    The data and the dragging live in gifts.js. */
@@ -164,10 +164,10 @@ export default function Gifts() {
   /* ---------- everyone ---------- */
   const forP = S.giftFor && X.person(S.giftFor)
   const ideasText = n => n === 1 ? '1 idea' : n + ' ideas'
-  const sections = {}, given = [], waiting = []
+  const sections = {}, waiting = []
   X.occasions().forEach(o => {
     const who = X.person(o.person_id); if (!who) return
-    if (X.isPast(o)) { if (X.chosenFor(o.id).length) given.push(o); return }
+    if (X.isPast(o)) return
     (sections[o.month || ''] = sections[o.month || ''] || []).push(o)
   })
   X.people().forEach(q => { if (!X.upcomingOf(q.id).length) waiting.push(q) })
@@ -210,7 +210,6 @@ export default function Gifts() {
           </section>
         ))}
         {waiting.length > 0 && <section className="gsec"><h2>No occasion yet</h2><div className="gtiles">{waiting.map(q => <Tile key={q.id} q={q} />)}</div></section>}
-        {given.length > 0 && <section className="gsec"><h2>Given</h2><div className="gtiles">{given.sort((a, b) => (b.month || '').localeCompare(a.month || '')).map(o => <Tile key={o.id} o={o} done />)}</div></section>}
         {!X.people().length && <p className="gnone">Nothing here</p>}
       </section>
       {Tray}
