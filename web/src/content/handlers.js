@@ -74,7 +74,7 @@ export function attachHandlers() {
     if (d.lexp) { stop(); const id = +d.lexp; S.lexp.has(id) ? S.lexp.delete(id) : S.lexp.add(id); X.renderBody(); return }
     if (d.newlist) { stop(); S.newList = +d.newlist; X.renderBody(); const n = document.getElementById('newlistin'); if (n) n.focus(); return }
     if ('savelist' in d) { stop(); saveNewList(); return }
-    if (d.asub) { stop(); S.f.area = +d.asub; S.f.label = X.areaName(+d.asub); S.f.horizon = null; S.f.tag = null; X.render(); return }
+    if (d.asub) { stop(); S.f.area = +d.asub; S.f.label = X.areaName(+d.asub); S.f.horizon = null; S.f.tag = null; S.f.chap = null; X.render(); return }
     // horizons and tags inside an opened Area narrow that Area
     if (d.ahor) { stop(); S.f.horizon = S.f.horizon === +d.ahor ? null : +d.ahor; X.render(); return }
     if (d.atag) { stop(); S.f.tag = S.f.tag === d.atag ? null : d.atag; X.render(); return }

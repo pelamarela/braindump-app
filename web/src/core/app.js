@@ -1,3 +1,4 @@
+import { setupPics } from './pics.js'
 import { __late, share } from './late.js'
 import { areaDesign, brickHTML, brickPin, closeAreaSet, folderSVG, ic, initLayout, renderBody, renderChips, renderSide, tagPill } from './layout.js'
 import { tok, fam } from '../design/tokens.js'
@@ -66,7 +67,8 @@ const listName = i => i.list_id ? (item(i.list_id) || {}).title || '' : '';
 const hName = id => (S.horizons.find(h => h.id === id) || {}).name || '';
 const roots = () => S.areas.filter(a => a.parent_id == null || !areaById(a.parent_id));
 const kids = id => S.areas.filter(a => a.parent_id === id);
-function areaRows() { const out = []; const walk = (a, d) => { out.push({ a, d }); kids(a.id).forEach(c => walk(c, d + 1)); }; roots().forEach(a => walk(a, 0)); return out; }
+// brand guidebooks hold files, not items, so they are left out unless asked for
+function areaRows(brands) { const out = []; const walk = (a, d) => { if (a.kind === 'brand' && !brands) return; out.push({ a, d }); kids(a.id).forEach(c => walk(c, d + 1)); }; roots().forEach(a => walk(a, 0)); return out; }
 function topAreaOf(id) { let a = areaById(id); let n = 0; while (a && a.parent_id != null && areaById(a.parent_id) && n++ < 20) a = areaById(a.parent_id); return a; }
 // An Area's mark: its icon if it has one, otherwise a dot. Both take the Area's colour.
 function areaMark(id, px) {
@@ -154,12 +156,15 @@ function cleanHTML(html) {
         if (!OKTAG.has(c.tagName)) { walk(c); c.replaceWith(...c.childNodes); return; }
         const t = c.tagName, keepCl = t === 'UL' && c.classList.contains('cl'), done = t === 'LI' && c.hasAttribute('data-done');
         const href = c.getAttribute('href') || '', src = c.getAttribute('src') || '', att = c.classList.contains('att'), dl = c.getAttribute('download');
-        const stc = c.style.color, stb = c.style.backgroundColor, sta = c.style.textAlign;
+        const stc = c.style.color, stb = c.style.backgroundColor, sta = c.style.textAlign, wid = c.style.getPropertyValue('--w').trim() || (/^[\d.]+%$/.test(c.style.width) && c.parentNode.dataset && c.parentNode.dataset.cols === '1' ? c.style.width.slice(0, -1) : '');
+        const pics = t === 'DIV' && c.classList.contains('pics') && (/^[1-4]$/.test(c.dataset.cols) ? c.dataset.cols : '1');
         const alt = c.getAttribute('alt'), acc = t === 'DIV' && ['acc', 'acc-h', 'acc-b'].find(k => c.classList.contains(k)), accOpen = acc === 'acc' && c.hasAttribute('data-open');
         [...c.attributes].forEach(x => c.removeAttribute(x.name));
         if (keepCl) c.className = 'cl';
         if (done) c.setAttribute('data-done', '1');
         if (acc) c.className = acc;
+        if (pics) { c.className = 'pics'; c.setAttribute('data-cols', pics); c.setAttribute('contenteditable', 'false'); }
+        if (t === 'IMG' && /^\d{1,3}(\.\d+)?$/.test(wid)) c.style.setProperty('--w', wid);
         if (/^(rgb\(|#)/i.test(stc)) c.style.color = stc;
         if (/^(rgb\(|#)/i.test(stb) && !/^rgba\(0, 0, 0, 0\)/.test(stb)) c.style.backgroundColor = stb;
         if (/^(center|right|justify)$/.test(sta) && /^(DIV|P|H1|H2|H3|LI|BLOCKQUOTE)$/.test(t)) c.style.textAlign = sta;
@@ -286,7 +291,7 @@ function setupRTE(ed, id, i, root = document, onSave = null) {
   const Q = sel => root.querySelector(sel);
   const save = () => {
     const h = cleanHTML(ed.innerHTML), t = h.replace(/<[^>]*>/g, '').trim();
-    const v = t || /<li/.test(h) ? RTE + h : '';
+    const v = t || /<(li|img|hr)\b/.test(h) ? RTE + h : '';
     if (v !== i.body) { i.body = v; if (onSave) onSave(v); else if (id != null) { patch(id, { body: v }); refreshLists(); } }
   };
   const block = () => { let n = getSelection().anchorNode; while (n && n !== ed && !(n.nodeType === 1 && (n.tagName === 'DIV' || n.tagName === 'LI' || n.tagName === 'P'))) n = n.parentNode; return n === ed ? null : n; };
@@ -343,16 +348,34 @@ function setupRTE(ed, id, i, root = document, onSave = null) {
   let savedRange = null;
   const keepRange = () => { const sel = getSelection(); if (sel.rangeCount && ed.contains(sel.anchorNode)) savedRange = sel.getRangeAt(0).cloneRange(); };
   const restore = () => { ed.focus(); if (savedRange) { const sel = getSelection(); sel.removeAllRanges(); sel.addRange(savedRange); } };
-  const insertFiles = async files => {
-    restore();
+  const pics = setupPics(ed, () => { save(); state(); });
+  const insertFiles = async (files, beside) => {
+    if (!beside) keepRange();
+    const imgs = []; let html = '';
     for (const f of files) {
       const r = await fetch('/api/attach', { method: 'POST', headers: { 'x-filename': encodeURIComponent(f.name || 'file') }, body: f }).then(r => r.json()).catch(() => null);
       if (!r || !r.file) continue;
-      restore();
-      document.execCommand('insertHTML', false, r.image ? `<div><img src="${esc(r.file)}"></div>` : `<a class="att" href="${esc(r.file)}" download="${esc(r.name)}" target="_blank">${esc(r.name)}</a>&nbsp;`);
+      if (r.image) imgs.push(r.file); else html += `<a class="att" href="${esc(r.file)}" download="${esc(r.name)}" target="_blank">${esc(r.name)}</a>&nbsp;`;
     }
+    if (!html && !imgs.length) return;
+    // the note may have been closed or redrawn while the files were saving: then they go at its end
+    const gone = !ed.isConnected;
+    if (html && gone) ed.insertAdjacentHTML('beforeend', html);
+    else if (html) { restore(); document.execCommand('insertHTML', false, html); keepRange(); }
+    if (imgs.length) { if (!gone) ed.focus({ preventScroll: true }); pics.insert(imgs, gone ? null : savedRange, beside); if (!gone) keepRange(); }
     save();
+    if (gone && id != null && S.sel === id) openPanel(id);
   };
+  // files dropped anywhere on the open note (content/pageHandlers.js): where they were let go, or at the end
+  ed.takeDrop = (e, files) => {
+    const on = ed.contains(e.target) && e.target.closest('.pics'), beside = on && (e.target.tagName === 'IMG' ? e.target : on.lastElementChild);
+    if (beside) return files.then(l => insertFiles(l, beside));
+    let r = ed.contains(e.target) && document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
+    if (!r || !ed.contains(r.startContainer)) { r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); }
+    savedRange = r; ed.focus({ preventScroll: true }); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    return files.then(l => insertFiles(l));
+  };
+  ed.takeFiles = l => insertFiles(l);
   const state = () => {
     const bar = Q('.rtb'); if (!bar || !document.body.contains(bar)) return;
     ['bold', 'italic', 'underline', 'strikeThrough'].forEach(c => { const b = bar.querySelector(`[data-cmd=${c}]`); if (b) b.classList.toggle('on', document.queryCommandState(c)); });
@@ -364,7 +387,7 @@ function setupRTE(ed, id, i, root = document, onSave = null) {
     bar.querySelector('[data-cmd=link]').classList.toggle('on', !!an && !!inLink(an));
     bar.querySelector('[data-cmd=acc]').classList.toggle('on', !!an && !!accOf(an));
     ['justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull'].forEach(c => { const b = bar.querySelector(`[data-cmd=${c}]`); if (b) b.classList.toggle('on', !!an && ed.contains(an) && document.queryCommandState(c)); });
-    ['undo', 'redo'].forEach(c => { const b = bar.querySelector(`[data-cmd=${c}]`); if (b) b.disabled = !document.queryCommandEnabled(c); });
+    ['undo', 'redo'].forEach(c => { const b = bar.querySelector(`[data-cmd=${c}]`); if (b) b.disabled = !document.queryCommandEnabled(c) && !(c === 'undo' && pics.canUndo()); });
     let n = getSelection().anchorNode, v = 'div', q = false;
     while (n && n !== ed) { if (n.tagName === 'BLOCKQUOTE') q = true; if (/^H[1-3]$/.test(n.tagName)) { v = n.tagName.toLowerCase(); break; } n = n.parentNode; }
     Q('.rteblock').value = v; bar.querySelector('[data-cmd=quote]').classList.toggle('on', q);
@@ -375,6 +398,7 @@ function setupRTE(ed, id, i, root = document, onSave = null) {
   Q('.rtb').onclick = e => {
     const b = e.target.closest('[data-cmd]'); if (!b) return; const c = b.dataset.cmd;
     ed.focus();
+    if (c === 'undo' && pics.undo()) { state(); return; }
     if (['bold', 'italic', 'underline', 'strikeThrough', 'undo', 'redo'].includes(c)) document.execCommand(c);
     else if (c === 'color' || c === 'hilite') { keepRange(); const p = Q(`.rpal[data-pal=${c}]`), was = p.hidden; Q('.rtb').querySelectorAll('.rpal').forEach(x => x.hidden = true); p.hidden = !was; return; }
     else if (/^justify/.test(c)) document.execCommand(c);
@@ -485,12 +509,11 @@ function setupRTE(ed, id, i, root = document, onSave = null) {
     else if (/^\s*(\[[ xX]?\]|[-*•–]|\d+[.)])\s+/m.test(t) && t.includes('\n')) document.execCommand('insertHTML', false, cleanHTML(listsFromText(t)));
     else document.execCommand('insertText', false, t);
   });
-  ed.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); e.stopPropagation(); } });
-  ed.addEventListener('drop', e => { if (e.dataTransfer.files.length) { e.preventDefault(); e.stopPropagation(); keepRange(); insertFiles([...e.dataTransfer.files]); } });
   ed.addEventListener('keydown', e => {
     const k = e.key.toLowerCase();
     if (e.metaKey || e.ctrlKey) {
       const run = f => { e.preventDefault(); f(); save(); state(); };
+      if (k === 'z' && !e.shiftKey && pics.undo()) { e.preventDefault(); state(); return; }
       if (k === 'k' && !e.shiftKey) { run(toggleLink); return; }
       if (e.shiftKey && k === 'x') { run(() => document.execCommand('strikeThrough')); return; }
       if (e.shiftKey && e.code === 'Digit7') { run(() => toList('ol')); return; }

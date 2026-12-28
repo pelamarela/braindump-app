@@ -45,6 +45,7 @@ export function Pop({ pop, close }) {
           it.act()
         }}>
           {it.person && <Av p={it.person} />}
+          {it.svg && <span className="gpf" dangerouslySetInnerHTML={{ __html: it.svg }}></span>}
           {it.icon && <Ic n={it.icon} px={16} />}
           <span className="gpl">{it.danger && sure === k ? 'Click again to delete' : it.label}</span>
           {it.on && <Ic n="check" px={16} />}

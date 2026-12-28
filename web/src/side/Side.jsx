@@ -1,3 +1,4 @@
+import { say } from '../brand/data.js'
 import { useCallback, useEffect, useReducer, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { L } from '../core/start.js'
@@ -52,7 +53,7 @@ export default function Side() {
   const tagShow = S.tagsAll ? tagList : tagList.slice(0, 10)
   // Areas are rows with a small folder; sub-areas sit indented under their parent
   const openA = X.inArea(), shown = new Set(arShow.map(x => x.id))
-  const allRows = X.areaRows().filter(({ a }) => shown.has(X.topAreaOf(a.id).id))
+  const allRows = X.areaRows(true).filter(({ a }) => shown.has(X.topAreaOf(a.id).id))
   // sub-areas can be folded away under their parent (remembered); the open Area's parents stay open
   if (!S.areaFold) { try { S.areaFold = new Set(JSON.parse(localStorage.getItem('bd-area-fold') || '[]')) } catch (e) { S.areaFold = new Set() } }
   const kidsOf = {}, openPath = new Set()
@@ -111,6 +112,22 @@ export default function Side() {
     })
   }
 
+  // a guidebook goes inside the Area you are in, and opens at once
+  const addBrand = async () => {
+    if (!S.areas.some(x => 'kind' in x)) { say('Quit and reopen braindump first'); return } // the server from before guidebooks is still running
+    const at = X.inArea(), inside = at && at.kind === 'brand' ? at.parent_id : at && at.id
+    const t = await X.api('POST', '/api/areas', { name: 'brand guidebook', kind: 'brand', parent_id: inside })
+    if (!t || !t.made || !t.areas.some(a => a.id === t.made && a.kind === 'brand')) return
+    X.setTaxonomy(t); S.areasAll = true
+    if (inside && S.areaFold) S.areaFold.delete(inside)
+    go({ area: t.made })
+    requestAnimationFrame(() => document.querySelector(`.side [data-area="${t.made}"]`)?.scrollIntoView({ block: 'nearest' }))
+  }
+  const newMenu = e => setPop({ rect: e.currentTarget.getBoundingClientRect(), align: 'left', label: 'New', items: [
+    { label: 'Area', svg: window.FOLDER.svg(window.FOLDER.defaultDesign(1)), act: addArea },
+    { label: 'Brand guidebook', svg: window.FOLDER.svg({ p: 'pre:Brand sheet' }), act: addBrand },
+  ] })
+
   return (
     <>
       <div className="ltop">
@@ -133,7 +150,7 @@ export default function Side() {
         </div>
       )}
       <div className="blk">
-        <div className="lab"><Ic n="folder" />Areas<button className="labadd" data-addarea="" title="New area" aria-label="New area" onClick={addArea}><Ic n="plus" px={16} /></button></div>
+        <div className="lab"><Ic n="folder" />Areas<button className="labadd" data-addarea="" title="New" aria-label="New Area or brand guidebook" aria-haspopup="menu" onClick={newMenu}><Ic n="plus" px={16} /></button></div>
         <button className={'nv ar ' + (X.isShop() ? 'on' : '')} data-act="shop" onClick={() => go({ act: 'shop' })}>
           <span className="afm"><Ic n="shopping-bag" /></span><span className="an">Shopping</span>
         </button>
@@ -161,7 +178,7 @@ export default function Side() {
           <button key={a.id} className={'nv ar ' + (openA && openA.id === a.id ? 'on' : '')} data-area={a.id} style={{ paddingLeft: 8 + d * 20 }} title={a.name} onClick={() => go({ area: a.id })}>
             <span className="afm" dangerouslySetInnerHTML={{ __html: X.folderSVG(a) }}></span><span className="an">{a.name}</span>
             {kidsOf[a.id] && <span className="afold" role="button" tabIndex={0} aria-label={S.areaFold.has(a.id) ? 'Show sub-areas' : 'Hide sub-areas'} aria-expanded={!S.areaFold.has(a.id)} onClick={e => fold(e, a.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fold(e, a.id) } }}><Ic n={S.areaFold.has(a.id) ? 'chevron-right' : 'chevron-down'} px={14} /></span>}
-            <b>{cnt[a.id] || 0}</b>
+            {a.kind !== 'brand' && <b>{cnt[a.id] || 0}</b>}
           </button>
         ))}
         {tops.length > 6 && <More k="areas" all={S.areasAll} rest={tops.length - 6} onClick={() => toggle('areasAll')} />}

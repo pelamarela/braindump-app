@@ -48,7 +48,7 @@ function AreaHead({ a }) {
           </div>
           {kidsList.length > 0 && (
             <div className="asubs">
-              {kidsList.map(k => <button key={k.id} data-asub={k.id}><Ic n="folder" px={14} />{k.name}<span>{cnt[k.id] || 0}</span></button>)}
+              {kidsList.map(k => <button key={k.id} data-asub={k.id}><Ic n="folder" px={14} />{k.name}{k.kind !== 'brand' && <span>{cnt[k.id] || 0}</span>}</button>)}
             </div>
           )}
         </div>

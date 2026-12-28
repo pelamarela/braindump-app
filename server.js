@@ -17,6 +17,7 @@ try {
 
 const store = require('./lib/db');
 const capture = require('./lib/capture');
+const brand = require('./lib/brand');
 const { db, FILES_DIR } = store;
 // The screens are the React build (web/dist, made by `npm --prefix web run build`). The old screens are retired (archive/old-screens).
 const WEB_DIST = path.join(__dirname, 'web', 'dist');
@@ -31,7 +32,7 @@ const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.gif': 'image/gif', '.webp': 'image/webp', '.avif': 'image/avif', '.heic': 'image/heic', '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2', '.woff': 'font/woff', '.txt': 'text/plain; charset=utf-8', '.pdf': 'application/pdf', '.map': 'application/json'
+  '.woff2': 'font/woff2', '.otf': 'font/otf', '.ttf': 'font/ttf', '.woff': 'font/woff', '.txt': 'text/plain; charset=utf-8', '.pdf': 'application/pdf', '.map': 'application/json'
 };
 
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
@@ -84,11 +85,14 @@ const KINDS = ['bookmark', 'note', 'image', 'board', 'todo', 'list'];
 
 const idOrNull = v => (v === null || v === undefined || v === '' ? null : Number.isInteger(Number(v)) ? Number(v) : null);
 const areaExists = id => id != null && !!db.prepare('SELECT 1 FROM areas WHERE id = ?').get(id);
+// a brand guidebook is an Area that holds files, never items
+const itemArea = id => areaExists(id) && !brand.isBrand(id);
 const horizonExists = id => id != null && !!db.prepare('SELECT 1 FROM horizons WHERE id = ?').get(id);
-const areaList = t => [...new Set((Array.isArray(t) ? t : []).map(idOrNull).filter(areaExists))];
+const areaList = t => [...new Set((Array.isArray(t) ? t : []).map(idOrNull).filter(itemArea))];
 const listExists = id => id != null && !!db.prepare("SELECT 1 FROM items WHERE id = ? AND kind = 'list'").get(id);
 const nameList = t => (Array.isArray(t) ? t : []).map(x => String(x).trim()).filter(Boolean);
 const taxonomy = () => store.taxonomy();
+const filingTaxonomy = () => { const t = taxonomy(); return { ...t, areas: t.areas.filter(a => a.kind !== 'brand') }; };
 
 // Plain typed lists ("- a", "1. a", "[] a") become real lists in the note.
 const escHtml = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -138,7 +142,7 @@ function fileInBackground(id, extra = {}) {
         const f = capture.describeFile(item.image.replace('/files/', ''));
         if (f) img = { imageBase64: f.base64, mediaType: f.media_type };
       }
-      const r = await ai.fileItem(item, { taxonomy: apart ? { ...taxonomy(), tags: boardTags } : taxonomy(), ...img });
+      const r = await ai.fileItem(item, { taxonomy: apart ? { ...filingTaxonomy(), tags: boardTags } : filingTaxonomy(), ...img });
       if (!r || typeof r !== 'object' || r.ok !== true) return;
       const cur = store.getItem(id);
       if (!cur) return; // deleted meanwhile
@@ -152,7 +156,7 @@ function fileInBackground(id, extra = {}) {
       const patch = {};
       const unsorted = store.unsortedId();
       // Do not override an Area the user chose or changed meanwhile.
-      if (r.area_id != null && areaExists(Number(r.area_id)) && (cur.area_id == null || cur.area_id === unsorted) && !extra.keepArea) patch.area_id = Number(r.area_id);
+      if (r.area_id != null && itemArea(Number(r.area_id)) && (cur.area_id == null || cur.area_id === unsorted) && !extra.keepArea) patch.area_id = Number(r.area_id);
       if (r.horizon_id != null && horizonExists(Number(r.horizon_id)) && cur.horizon_id == null && !extra.keepHorizon) patch.horizon_id = Number(r.horizon_id);
       const tags = nameList(r.tags);
       if (tags.length) patch.tags = [...new Set([...cur.tags, ...tags])];
@@ -222,6 +226,8 @@ async function handleApi(req, res, url) {
   const p = url.pathname; const m = req.method;
   let g;
 
+  if (await brand.handle(req, res, url, { send, readBody, readJson, HttpError })) return;
+
   if (p === '/api/state' && m === 'GET') {
     const all = store.allItems();
     return send(res, 200, { ...taxonomy(), items: all.filter(i => !store.APART.has(i.source)), shop: all.filter(i => store.APART.has(i.source)), giftBlocks: store.giftBlocks(), giftPeople: store.giftPeople(), budgets: store.budgets(), spending: store.spending(), has_key: hasKey() });
@@ -290,7 +296,7 @@ async function handleApi(req, res, url) {
     if (!link && !kind && URL_ONLY.test(text)) link = text;
     const shop = store.APART.has(b.source) ? b.source : null; // added on the Shopping or Gifts board: lives there only
     const areas = shop ? [] : areaList(b.areas);
-    const area_id = shop ? null : areas.length ? areas[0] : areaExists(idOrNull(b.area_id)) ? idOrNull(b.area_id) : null;
+    const area_id = shop ? null : areas.length ? areas[0] : itemArea(idOrNull(b.area_id)) ? idOrNull(b.area_id) : null;
     const list_id = listExists(idOrNull(b.list_id)) ? idOrNull(b.list_id) : null;
     const ownTitle = typeof b.title === 'string' ? b.title.trim().slice(0, 300) : '';
     const horizon_id = horizonExists(idOrNull(b.horizon_id)) ? idOrNull(b.horizon_id) : null;
@@ -424,7 +430,7 @@ async function handleApi(req, res, url) {
       if ('kind' in f && !KINDS.includes(f.kind)) delete f.kind;
       for (const k of ['area_id', 'horizon_id']) if (k in f) {
         const v = idOrNull(f[k]);
-        if (v !== null && !(k === 'area_id' ? areaExists(v) : horizonExists(v))) throw new HttpError(400, 'Unknown ' + k);
+        if (v !== null && !(k === 'area_id' ? itemArea(v) : horizonExists(v))) throw new HttpError(400, 'Unknown ' + k);
         f[k] = v;
       }
       if ('areas' in f) f.areas = areaList(f.areas);
@@ -458,10 +464,11 @@ async function handleApi(req, res, url) {
     const name = String(b.name || '').trim();
     if (!name) throw new HttpError(400, 'Name needed');
     const parent = idOrNull(b.parent_id);
-    if (parent !== null && !areaExists(parent)) throw new HttpError(400, 'Unknown parent');
+    if (parent !== null && !itemArea(parent)) throw new HttpError(400, 'Unknown parent');
     const pos = db.prepare('SELECT COALESCE(MAX(position), -1) + 1 n FROM areas').get().n;
-    db.prepare('INSERT INTO areas (name, parent_id, position) VALUES (?, ?, ?)').run(name, parent, pos);
-    return send(res, 200, taxonomy());
+    const made = Number(db.prepare('INSERT INTO areas (name, parent_id, position) VALUES (?, ?, ?)').run(name, parent, pos).lastInsertRowid);
+    if (b.kind === 'brand') db.prepare("UPDATE areas SET kind = 'brand', design = ? WHERE id = ?").run('{"p":"pre:Brand sheet"}', made);
+    return send(res, 200, { ...taxonomy(), made });
   }
   if ((g = /^\/api\/areas\/(\d+)$/.exec(p))) {
     const id = Number(g[1]);
@@ -476,7 +483,7 @@ async function handleApi(req, res, url) {
       if ('parent_id' in b) {
         const parent = idOrNull(b.parent_id);
         if (parent !== null) {
-          if (!areaExists(parent)) throw new HttpError(400, 'Unknown parent');
+          if (!itemArea(parent)) throw new HttpError(400, 'Unknown parent');
           // no loops: the new parent may not be this area or sit below it
           for (let cur = parent, n = 0; cur != null && n < 100; n++) {
             if (cur === id) throw new HttpError(400, 'An Area cannot sit inside itself');
@@ -502,10 +509,11 @@ async function handleApi(req, res, url) {
       const b = await readJson(req);
       const row = db.prepare('SELECT parent_id FROM areas WHERE id = ?').get(id);
       let target = idOrNull(b.move_to);
-      if (target === id || (target !== null && !areaExists(target))) target = null;
+      if (target === id || (target !== null && !itemArea(target))) target = null;
       if (target === null) { target = store.unsortedId(); if (target === id) target = null; }
       db.prepare('UPDATE items SET area_id = ? WHERE area_id = ?').run(target, id);
       db.prepare('UPDATE areas SET parent_id = ? WHERE parent_id = ?').run(row.parent_id, id);
+      if (brand.isBrand(id)) brand.removeAll(id);
       db.prepare('DELETE FROM areas WHERE id = ?').run(id);
       store.reindexAll();
       return send(res, 200, taxonomy());

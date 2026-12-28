@@ -1,4 +1,5 @@
 import { L } from '../core/start.js'
+import { dropped } from '../brand/data.js'
 
 // Everything that listens across the page: the item panel's lists, pick-several, Manage, little menus,
 // the phone tab bar, dialogs, date fields, and files pasted or dropped anywhere.
@@ -202,7 +203,8 @@ function manage() {
       const el = document.elementFromPoint(ev.clientX, ev.clientY), row = el && el.closest && el.closest('[data-row]')
       if (!row || bad.has(+row.dataset.row)) return
       const r = row.getBoundingClientRect(), y = (ev.clientY - r.top) / r.height
-      zone = y < 0.28 ? 'before' : y > 0.72 ? 'after' : 'into'; tgt = +row.dataset.row
+      tgt = +row.dataset.row
+      zone = y < 0.28 ? 'before' : y > 0.72 ? 'after' : 'into'; if (zone === 'into' && (X.areaById(tgt) || {}).kind === 'brand') zone = 'after' // a guidebook holds no Areas
       row.classList.add('drop-' + zone)
     }
     const up = async () => {
@@ -263,8 +265,18 @@ function frame() {
 
 function files() {
   const imgFiles = list => [...list].filter(f => /^image\//.test(f.type))
+  // the note an event belongs to: the open item's, a subtask's, or the one being written in the Add window
+  const noteAt = el => {
+    const box = el && el.closest && (el.closest('.sbody') || el.closest('#panel.open') || el.closest('#addScrim.open'))
+    const ed = box && [...box.querySelectorAll('.rte')].find(x => x.takeDrop && x.offsetParent)
+    return ed || null
+  }
   document.addEventListener('paste', e => {
-    const X = L(); if (X.onBoard()) return // Shopping takes its own pastes, onto its board
+    if (e.defaultPrevented) return // the note's own editor took it
+    const inNote = e.clipboardData && e.clipboardData.files.length && noteAt(document.activeElement)
+    if (inNote) { e.preventDefault(); inNote.takeFiles([...e.clipboardData.files]); return }
+    const X = L(); if (X.isBrand()) { if (!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) window.__brandPaste(e); return } // a guidebook takes files and colours
+    if (X.onBoard()) return // Shopping takes its own pastes, onto its board
     if (X.isGift()) { if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; const t = (e.clipboardData.getData('text/plain') || '').trim(), fl = imgFiles(e.clipboardData.files || []); if (!t && !fl.length) return; e.preventDefault(); X.giftTake(fl, t); return } // Gifts too
     const list = imgFiles(e.clipboardData ? e.clipboardData.files : [])
     if (!list.length) return
@@ -275,7 +287,10 @@ function files() {
   document.addEventListener('drop', e => {
     e.preventDefault()
     const dt = e.dataTransfer; if (!dt) return
+    const note = dt.files.length && noteAt(e.target)
+    if (note) { note.takeDrop(e, dropped(dt).then(l => l.filter(f => !/(^|\/)\./.test(f.path)).sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true })).map(f => f.file))); return }
     const X = L(), list = imgFiles(dt.files), text = (dt.getData('text/uri-list') || dt.getData('text/plain') || '').trim(), canvas = X.S.view === 'canvas' && X.hasBoard()
+    if (X.isBrand()) { if (dt.files.length) window.__brandDrop(e); return }
     if (X.onBoard()) { X.boardTake(list, text, e); return }
     if (X.isGift()) { X.giftTake(list, text); return }
     window.__addClose()

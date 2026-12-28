@@ -6,6 +6,7 @@ import Tasks from '../tasks/Tasks.jsx'
 import Bored from '../bored/Bored.jsx'
 import Shop from '../shop/Shop.jsx'
 import Gifts from '../gifts/Gifts.jsx'
+import Brand from '../brand/Brand.jsx'
 import Panel from '../panel/Panel.jsx'
 import BoardFrame from '../board/BoardFrame.jsx'
 
@@ -35,6 +36,7 @@ window.__reactContent = {
   bored: () => show(Bored),
   shop: () => show(Shop),
   gifts: () => show(Gifts),
+  brand: () => show(Brand),
   board: id => {
     off()
     const c = document.getElementById('content')

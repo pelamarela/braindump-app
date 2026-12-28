@@ -68,6 +68,8 @@ const isBored = () => __late.S.mode === 'bored' && !__late.S.f.q.trim() && !__la
 const boredH = () => __late.S.horizons.find(h => /bored/i.test(h.name));
 const boredItems = () => { const h = boredH(); return h ? __late.S.items.filter(i => !i.in_import && i.horizon_id === h.id && !i.done) : []; };
 const inArea = () => __late.S.f.area && !__late.S.f.q.trim() && !__late.S.ask ? __late.areaById(__late.S.f.area) : null;
+// an opened brand guidebook (web/src/brand)
+const isBrand = () => { const a = inArea(); return !!a && a.kind === 'brand' && __late.S.view !== 'canvas'; };
 // tasks in a list that is kept out of Tasks only show in that list
 const inMainTasks = i => !(i.list_id && (__late.item(i.list_id) || {}).hide_tasks);
 const openTodos = () => __late.S.items.filter(i => i.kind === 'todo' && !i.done && !i.in_import && inMainTasks(i));
@@ -95,7 +97,7 @@ function areaHead(a) {
     ${kidsList.length ? `<div class="asubs">${kidsList.map(k => `<button data-asub="${k.id}">${ic('folder', 14)}${__late.esc(k.name)}<span>${cnt[k.id] || 0}</span></button>`).join('')}</div>` : ''}</div>
     <div class="aacts"><button class="ghost aset2" data-newlist="${a.id}" aria-label="New list">${ic('plus', 14)}New list</button><button class="ghost aset2" data-areaset="${a.id}" aria-label="Area settings">${ic('settings', 14)}Area settings</button></div></div>`;
 }
-const clearFilters = () => { Object.assign(__late.S.f, { q: '', area: null, horizon: null, tag: null, kind: null, date: null, isNew: false, imported: false, label: 'All' }); __late.S.ask = null; __late.S.searchIds = null; document.getElementById('q').value = ''; window.__search.close(); };
+const clearFilters = () => { Object.assign(__late.S.f, { q: '', area: null, horizon: null, tag: null, kind: null, date: null, isNew: false, imported: false, label: 'All', chap: null }); __late.S.ask = null; __late.S.searchIds = null; document.getElementById('q').value = ''; window.__search.close(); };
 function goHome() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'home'; __late.S.view = 'grid'; __late.render(); }
 function goBored() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'bored'; __late.S.view = 'grid'; __late.S.boredPick = null; __late.render(); }
 function goTasks() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'tasks'; __late.S.view = 'grid'; __late.render(); }
@@ -303,6 +305,7 @@ function renderBody() {
   document.body.classList.toggle('boredpage', isBored());
   document.body.classList.toggle('shoppage', __late.onBoard());
   document.body.classList.toggle('giftpage', __late.isGift());
+  document.body.classList.toggle('brandpage', isBrand());
   // Home is drawn by React (web/src/home/Home.jsx); every other page here still writes the HTML itself
   if (isHome()) { window.__reactContent.home(); c.scrollTop = st; return; }
   // Tasks is drawn by React too (web/src/tasks/Tasks.jsx)
@@ -313,6 +316,7 @@ function renderBody() {
   if (__late.onBoard()) { if (!__late.S.shopDrag) { window.__reactContent.shop(); c.scrollTop = st; } return; }
   // Gifts: people, occasions and Unassigned (web/src/gifts/Gifts.jsx); never mid-drag
   if (__late.isGift()) { if (!__late.S.giftDrag) window.__reactContent.gifts(); return; }
+  if (isBrand()) { window.__reactContent.brand(); c.scrollTop = st; return; }
   // the Library (All items, Areas, Horizons, Tags, Imported, search) is drawn by React (web/src/library/Library.jsx)
   window.__reactContent.library();
   c.scrollTop = st;
@@ -339,6 +343,6 @@ function renderAreaSet(id) {
   window.__extras.areaSet(box, id); // drawn by React (web/src/extras/Extras.jsx)
 }
 // shared with React
-Object.assign(__late, { rollDice, openAreaSet, areaDesign, renderAreaSet, closeAreaSet, STICKY, LS, inMainTasks, tileKind, boardArt, BRICK_ICON, areaInk, shortDate, taskOrder, MAS_W, MAS_GAP, filtersOff, isHome, isTasks, isBored, boredH, boredItems, inArea, openTodos, clearFilters, STAR_PATH, tagClass, folderSVG, areaCounts, goHome, goTasks, goBored, syncTabs });
+Object.assign(__late, { rollDice, openAreaSet, areaDesign, renderAreaSet, closeAreaSet, STICKY, LS, inMainTasks, tileKind, boardArt, BRICK_ICON, areaInk, shortDate, taskOrder, MAS_W, MAS_GAP, filtersOff, isHome, isTasks, isBored, boredH, boredItems, inArea, isBrand, openTodos, clearFilters, STAR_PATH, tagClass, folderSVG, areaCounts, goHome, goTasks, goBored, syncTabs });
 
 export { BRICK_ICON, LS, MAS_GAP, MAS_W, PIPS, STAR_PATH, STICKY, TAGN, WB_COL, WB_SH, addTaskRow, areaCounts, areaDesign, areaHead, areaInk, areaListsHTML, asTimer, bento, boardArt, boardHTML, boredH, boredHTML, boredItems, brickHTML, brickPin, clearFilters, closeAreaSet, dieHTML, filtersOff, folderSVG, goBored, goHome, goTasks, hashN, hexLum, homeHTML, ic, inArea, inMainTasks, initLayout, isBored, isHome, isTasks, kic, layoutMas, lexpRows, listTileHTML, masCols, masLater, masT, miniTile, mosaicHTML, openAreaSet, openTodos, pickBar, renderAreaSet, renderBody, renderChips, renderSide, rollDice, shortDate, sticker, syncTabs, tagBtn, tagClass, tagPill, taskLine, taskOrder, tasksHTML, tile, tileAreas, tileKind, ts }
