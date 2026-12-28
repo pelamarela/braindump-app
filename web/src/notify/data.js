@@ -11,7 +11,7 @@ import { hourOf, onRem, openRem, remById, saveRem } from '../rem/data.js'
 /* ---------- settings ---------- */
 export const SOUNDS = ['Glass', 'Ping', 'Pop', 'Purr', 'Submarine', '']
 export const HOURS = Array.from({ length: 24 }, (_, h) => h + ':00')
-export const LATER = [['10', '10 min'], ['30', '30 min'], ['60', '1 hour'], ['180', '3 hours'], ['tomorrow', 'Tomorrow']]
+export const LATER = [['10', '10 min'], ['30', '30 min'], ['60', '1 hour'], ['180', '3 hours'], ['tomorrow', 'Tomorrow'], ['off', 'Off']]
 const EARLY = [['5', '5 min before'], ['10', '10 min before'], ['30', '30 min before'], ['60', '1 hour before'], ['1440', '1 day before']]
 export const KINDS = [
   { k: 'events', name: 'Events', icon: 'calendar', shade: 'blue', when: [['0', 'At the start'], ...EARLY, ['own', 'The event’s own alert']] },
@@ -66,7 +66,8 @@ const endOf = day => addDays(day, 1).getTime() - 1
 
 // everything between now and `until`, soonest first: { id, key, kind, at, title, body, sound }
 export function plan({ now, until, set, events = [], tasks = [], items = [], gifts = [] }) {
-  const out = [], hour = mins(set.hour)
+  // Off: what has no hour gets no banner (all-day events, tasks with only a day, items and gifts)
+  const out = [], noHour = set.hour === 'off', hour = noHour ? 0 : mins(set.hour)
   const put = (kind, key, at, end, title, body, more) => {
     const t = quietly(at, end, set.quiet)
     if (t > now && t <= until) out.push({ id: key, key, kind, at: t, title: title || 'No name', body: body(t), sound: set[kind].sound, ...more })
@@ -74,23 +75,23 @@ export function plan({ now, until, set, events = [], tasks = [], items = [], gif
   if (set.events.on) for (const e of events) {
     if (set.offCals.includes(e.cal)) continue
     const w = set.events.when, day = new Date(e.start), early = w === 'own' ? e.alert : +w
-    if (early == null) continue
+    if (early == null || (noHour && e.allDay && w !== 'own')) continue
     const at = w === 'own' || !e.allDay ? e.start - early * MIN : onDay(addDays(day, early >= DAY ? -1 : 0), hour)
     put('events', `e:${e.id}@${e.occ}`, at, e.allDay ? endOf(day) : e.start, e.title,
       t => [e.allDay ? dayWord(e.start, t) : `${dayWord(e.start, t)}, ${hm(e.start)} – ${hm(e.end)}`, e.place].filter(Boolean).join('\n'), { start: e.start })
   }
   if (set.tasks.on) for (const i of tasks) {
-    if (i.done || !i.due || set.offLists.includes(i.list)) continue
+    if (i.done || !i.due || set.offLists.includes(i.list) || (noHour && !i.time)) continue
     const early = +set.tasks.when, day = dayOf(i.due), start = i.time ? onDay(day, mins(i.time)) : 0
     put('tasks', i.key, start ? start - early * MIN : onDay(addDays(day, early >= DAY ? -1 : 0), hour), start || endOf(day), i.title,
       t => dayWord(day.getTime(), t) + (i.time ? ', ' + hm(start) : ''))
   }
-  if (set.items.on) for (const i of items) {
+  if (set.items.on && !noHour) for (const i of items) {
     if (i.done || !i.due) continue
     const day = dayOf(i.due)
     put('items', i.key, onDay(addDays(day, -set.items.when), hour), endOf(day), i.title, t => dayWord(day.getTime(), t))
   }
-  if (set.gifts.on) for (const g of gifts) {
+  if (set.gifts.on && !noHour) for (const g of gifts) {
     if (g.done || !g.month) continue
     const [y, m] = g.month.split('-').map(Number), xmas = g.name === 'Christmas', day = new Date(y, m - 1, xmas ? 25 : 1), w = set.gifts.when
     const at = w === 'first' ? new Date(y, m - 1, 1) : w === 'month' ? new Date(y, m - 2, day.getDate()) : addDays(day, -w)
@@ -119,7 +120,9 @@ export function send() {
   const list = plan({ now, until: now + 60 * DAY * MIN, set: ntf.set, ...from }).slice(0, MOST)
   // tasks that are still open: a banner put off with Later goes away once its task is done or deleted
   const open = from.tasks.filter(i => !i.done).map(i => i.key)
-  const msg = { op: 'ntfPlan', list, open, later: ntf.set.later, hour: mins(ntf.set.hour) }, s = JSON.stringify(msg)
+  // Later is off: task banners only have Done ("tasks-done" in notify.swift)
+  if (ntf.set.later === 'off') list.forEach(b => { if (b.kind === 'tasks') b.kind = 'tasks-done' })
+  const msg = { op: 'ntfPlan', list, open, later: ntf.set.later, hour: ntf.set.hour === 'off' ? 540 : mins(ntf.set.hour) }, s = JSON.stringify(msg)
   if (s === last) return
   last = s; ask(msg).catch(() => { last = '' })
 }
@@ -170,7 +173,7 @@ async function act({ act: what, key, start, person }) {
   if (document.getElementById('panel').classList.contains('open')) { X.closePanel(); await new Promise(ok => setTimeout(ok, 400)) }
   if (key.startsWith('e:')) { const k = id.lastIndexOf('@'); S.calAt = keyOf(new Date(start)); S.calOpen = { id: id.slice(0, k), occ: +id.slice(k + 1) }; X.goCal(); setTimeout(() => { S.calOpen = null }, 10000) }
   else if (key.startsWith('g:')) X.goGift(X.person(person) ? person : null)
-  else if (rm) { X.goTasks(); openRem(key, { left: innerWidth / 2 - 170, right: innerWidth / 2 - 170, top: 160, bottom: 160 }) }
+  else if (rm) { X.goTasks(); openRem(key) }
   else if (key.startsWith('t:') || key.startsWith('i:')) X.openItem(+id)
 }
 

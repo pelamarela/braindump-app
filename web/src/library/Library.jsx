@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { L } from '../core/start.js'
-import { allLists, areasOfList, openOnHome } from '../lists/data.js'
+import { allLists, areasOfList, keyOf, openOnHome, setAreasOf } from '../lists/data.js'
 import { Ic, AreaMark } from '../common/bits.jsx'
 import Masonry from '../home/Masonry.jsx'
 import { HomeLists, useGroceries } from '../home/Home.jsx'
-import { useRem } from '../rem/data.js'
+import { idOf, rem, useRem } from '../rem/data.js'
 import When from '../cal/When.jsx'
 import Brick, { Card } from '../home/Brick.jsx'
 import { ListCard, NewListCard } from '../lists/ListCard.jsx'
@@ -31,7 +31,7 @@ export function Thumb({ i, cls }) {
 function AreaHead({ a }) {
   const X = L(), S = X.S, f = S.f, cnt = X.areaCounts()
   const kidsList = X.kids(a.id)
-  const scope = S.items.filter(i => !i.in_import && X.inAreas(i, X.descendants(a.id)))
+  const scope = [...S.items, ...rem.items].filter(i => !i.in_import && X.inAreas(i, X.descendants(a.id)))
   const hz = S.horizons.map(h => [h, scope.filter(i => i.horizon_id === h.id).length]).filter(([h, n]) => n || f.horizon === h.id)
   const tg = {}; scope.forEach(i => i.tags.forEach(t => { tg[t] = (tg[t] || 0) + 1 }))
   const tagList = Object.keys(tg).sort((x, y) => tg[y] - tg[x]).slice(0, 14)
@@ -68,6 +68,12 @@ function AreaHead({ a }) {
 function AreaFlow({ items, a, canDrag, only }) {
   const X = L(), S = X.S, inside = X.descendants(a.id), f = S.f, byAge = (x, y) => (y.pinned ? 1 : 0) - (x.pinned ? 1 : 0) || x.created_at - y.created_at
   const lists = items.filter(i => i.kind === 'list').sort(byAge), rest = only ? [] : items.filter(i => i.kind !== 'list')
+  // a reminder marked with this Area, when its list is not one of those above
+  const shownLists = new Set([...lists.map(i => 'i:' + i.id), ...allLists().filter(l => l.kind === 'rem' && areasOfList(l).some(x => inside.has(x))).map(l => l.key)])
+  if (!only && !f.tag && !f.horizon && !f.date && (!f.kind || f.kind === 'todo')) {
+    const loose = rem.items.filter(i => !i.done && !shownLists.has(keyOf(i)) && setAreasOf(i).some(x => inside.has(x)))
+    if (loose.length) { rest.push(...loose); rest.sort((x, y) => S.sort === 'oldest' ? x.created_at - y.created_at : y.created_at - x.created_at) }
+  }
   const all = [...rest.filter(i => i.pinned), ...rest.filter(i => !i.pinned)], cut = S.restAll ? all : all.slice(0, 120)
   const naming = S.newList === a.id
   // Reminders lists that are set to show in this Area (list menu, Show in Areas)
@@ -125,7 +131,7 @@ function List({ items, canDrag }) {
       {items.map(i => {
         const picked = S.multi.has(i.id)
         return (
-          <div key={i.id} className={'row' + (i.kind === 'todo' && i.done ? ' isdone' : '') + (picked ? ' picked' : '') + (S.sel === i.id ? ' sel' : '')} data-id={i.id} draggable={(canDrag && canDrag(i)) || undefined}>
+          <div key={i.id} className={'row' + (i.kind === 'todo' && i.done ? ' isdone' : '') + (picked ? ' picked' : '') + (S.sel === i.id ? ' sel' : '')} {...idOf(i)} draggable={(canDrag && canDrag(i)) || undefined}>
             <span className="pick">{picked ? '✓' : ''}</span>
             <Thumb i={i} cls="th" />
             <div><div className="rt" style={{ fontWeight: 500 }}>{i.title}</div><div className="m">{i.brand || X.KIND_NAME[i.kind]}</div></div>

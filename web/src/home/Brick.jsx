@@ -1,6 +1,7 @@
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
 import { listByKey } from '../lists/data.js'
+import { idOf, tickOf } from '../rem/data.js'
 import { ListCard } from '../lists/ListCard.jsx'
 
 // The item tile (23 Dec 2026): one coloured, shaped card for every kind of item, used on Home and in the
@@ -20,6 +21,8 @@ export const shuffled = (n, seed) => {
   return a
 }
 let dealt = { key: '', looks: new Map() }
+// a number for any item, also a reminder, whose id is text
+export const num = i => typeof i.id === 'number' ? i.id : [...String(i.id)].reduce((n, x) => (n * 31 + x.charCodeAt(0)) >>> 0, 7) % 1e6
 export function look(i) {
   const all = L().S.items, key = all.length + ':' + (all[0] || {}).id
   if (dealt.key !== key || !dealt.looks.has(i.id)) {
@@ -34,7 +37,7 @@ export function look(i) {
     }
     dealt = { key, looks }
   }
-  return dealt.looks.get(i.id) || { c: i.id % 8, s: 'plain' }
+  return dealt.looks.get(i.id) || { c: num(i) % 8, s: 'plain' }
 }
 // `cover` gives the item its colour (also the dot in the Home week)
 export const cover = i => 'cv cv-' + look(i).c
@@ -131,7 +134,7 @@ function Inner({ i, eager, onImg }) {
     <>
       <Bg s={look(i).s} />
       <div className={'tltitle' + (i.kind === 'todo' && i.done ? ' isdone' : '')}>
-        {i.kind === 'todo' && <button className={'tcheck' + (i.done ? ' done' : '')} data-tick={i.id} aria-label={'Done: ' + i.title}></button>}
+        {i.kind === 'todo' && <button className={'tcheck' + (i.done ? ' done' : '')} {...tickOf(i)} aria-label={'Done: ' + i.title}></button>}
         <h3>{i.title}</h3>
       </div>
       {src && <img className="tlpic" src={src} alt="" loading={eager ? 'eager' : 'lazy'} onLoad={onImg} />}
@@ -157,7 +160,7 @@ export default function Brick({ i, eager, onImg, draggable, live }) {
   const S = L().S, picked = S.multi.has(i.id), l = i.kind === 'list' && listByKey('i:' + i.id)
   if (l) return <ListCard l={l} live={live} draggable={draggable} />
   return (
-    <div className={'mini brick ' + cover(i) + shape(i) + (S.sel === i.id ? ' sel' : '') + (picked ? ' picked' : '')} data-id={i.id} title={i.title} draggable={draggable || undefined}>
+    <div className={'mini brick ' + cover(i) + shape(i) + (S.sel === i.id ? ' sel' : '') + (picked ? ' picked' : '')} {...idOf(i)} title={i.title} draggable={draggable || undefined}>
       <span className="pick">{picked ? '✓' : ''}</span>
       <Pin i={i} />
       <Inner i={i} eager={eager} onImg={onImg} />
@@ -170,7 +173,7 @@ export function Card({ i, draggable }) {
   const S = L().S, picked = S.multi.has(i.id), l = i.kind === 'list' && !i.in_import && listByKey('i:' + i.id)
   if (l) return <ListCard l={l} draggable={draggable} cls="card" />
   return (
-    <div className={'card brick ' + cover(i) + shape(i) + (S.sel === i.id ? ' sel' : '') + (picked ? ' picked' : '')} data-id={i.id} draggable={draggable || undefined}>
+    <div className={'card brick ' + cover(i) + shape(i) + (S.sel === i.id ? ' sel' : '') + (picked ? ' picked' : '')} {...idOf(i)} draggable={draggable || undefined}>
       <span className="pick">{picked ? '✓' : ''}</span>
       {S.f.imported && i.in_import && <button className="place" data-place={i.id} aria-label="Place">✓</button>}
       <Pin i={i} />

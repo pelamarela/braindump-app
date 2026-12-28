@@ -1,3 +1,4 @@
+import { subCall } from '../panel/subs.js'
 import { L } from '../core/start.js'
 import { dropped } from '../brand/data.js'
 
@@ -42,23 +43,23 @@ function panelLists() {
     const X = L(), S = X.S
     const root = e.target.closest && e.target.closest('#subs'); if (!root || S.sel == null) return
     const id = S.sel, b = e.target.closest('button'); if (!b) return; const d = b.dataset
-    if (d.stick) { const x = (X.item(id).subs || []).find(z => z.id === +d.stick); if (x) { x.done = !x.done; X.renderSubs(id); X.syncSubs(id, await X.api('PATCH', '/api/subtasks/' + d.stick, { done: x.done })) } }
+    if (d.stick) { const x = (X.item(id).subs || []).find(z => z.id === +d.stick); if (x) { x.done = !x.done; X.renderSubs(id); X.syncSubs(id, await subCall(id, 'PATCH', +d.stick, { done: x.done })) } }
     else if (d.sexp) { S.subOpen = S.subOpen === +d.sexp ? null : +d.sexp; X.renderSubs(id) }
-    else if (d.srm) { if (S.subOpen === +d.srm) S.subOpen = null; X.syncSubs(id, await X.api('DELETE', '/api/subtasks/' + d.srm)) }
+    else if (d.srm) { if (S.subOpen === +d.srm) S.subOpen = null; X.syncSubs(id, await subCall(id, 'DELETE', +d.srm)) }
   })
   document.addEventListener('change', async e => {
     const X = L(), S = X.S
     if (!e.target.dataset || !e.target.dataset.stitle || S.sel == null) return
     const v = e.target.value.trim(), id = S.sel, x = (X.item(id).subs || []).find(z => z.id === +e.target.dataset.stitle)
     if (!x) return; if (!v) { e.target.value = x.title; return }
-    x.title = v; X.api('PATCH', '/api/subtasks/' + x.id, { title: v })
+    x.title = v; subCall(id, 'PATCH', x.id, { title: v })
   })
   document.addEventListener('keydown', async e => {
     const X = L(), S = X.S, t = e.target; if (!t || S.sel == null) return
     if (t.dataset && t.dataset.stitle && e.key === 'Enter') { e.preventDefault(); t.blur(); return }
     if (t.id !== 'subin' || e.key !== 'Enter' || !t.value.trim()) return
     e.preventDefault(); const id = S.sel, title = t.value.trim(); t.value = ''
-    X.syncSubs(id, await X.api('POST', '/api/subtasks', { parent_id: id, title }))
+    X.syncSubs(id, await subCall(id, 'POST', null, { title }))
     const n = $('#subin'); if (n) n.focus()
   })
 }

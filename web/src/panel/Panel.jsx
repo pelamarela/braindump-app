@@ -1,7 +1,10 @@
 import { Fragment, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { L } from '../core/start.js'
-import { setList } from '../lists/data.js'
+import { allLists, keyOf, listByKey, setList } from '../lists/data.js'
+import { moveToList } from '../common/ItemMenu.jsx'
+import { subCall } from './subs.js'
+import { rem, useRem } from '../rem/data.js'
 import { Ic, AreaMark } from '../common/bits.jsx'
 import { Thumb } from '../library/Library.jsx'
 import TagInput from '../common/TagInput.jsx'
@@ -70,7 +73,7 @@ function Subs({ id }) {
   useLayoutEffect(() => {
     const ed = box.current && box.current.querySelector('#sed'); if (!ed || !open) return
     X.setupRTE(ed, null, { body: open.body }, ed.closest('.sbody'), body => {
-      open.body = body; X.api('PATCH', '/api/subtasks/' + open.id, { body })
+      open.body = body; subCall(id, 'PATCH', open.id, { body })
       const b = box.current && box.current.querySelector(`[data-sexp="${open.id}"]`); if (b) b.classList.toggle('hasn', !!X.bodyPlain(body).trim())
     })
   }, [v, open && open.id]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -99,11 +102,16 @@ function Plist({ id }) {
   const X = L()
   const [, redraw] = useReducer(x => x + 1, 0)
   useEffect(() => { window.__panelPlist = () => flushSync(redraw); return () => { delete window.__panelPlist } }, [])
-  const ts = X.listTasks(id), open = ts.filter(t => !t.done).sort(X.taskOrder), done = ts.filter(t => t.done)
+  useRem()
+  const ts = [...X.listTasks(id), ...rem.items.filter(i => keyOf(i) === 'i:' + id)], open = ts.filter(t => !t.done).sort(X.taskOrder), done = ts.filter(t => t.done)
   return (
     <div className="plist" id="plist">
       <div className="h2">Tasks{ts.length > 0 && <>{' '}<em>{`${done.length}/${ts.length}`}</em></>}</div>
-      {[...open, ...done].map(t => (
+      {[...open, ...done].map(t => t.rem ? (
+        <div key={t.id} data-rem={t.id} className={'srow' + (t.done ? ' isdone' : '')}>
+          <div className="shead"><button className={'tcheck ' + (t.done ? 'done' : '')} data-remtick={t.id} aria-label={'Done: ' + t.title} aria-pressed={!!t.done}></button><button className="lopen">{t.title}</button></div>
+        </div>
+      ) : (
         <div key={t.id} data-task={t.id} className={'srow' + (t.done ? ' isdone' : '')}>
           <div className="shead"><button className={'tcheck ' + (t.done ? 'done' : '')} data-ltick={t.id} aria-label={'Done: ' + t.title} aria-pressed={t.done ? 'true' : 'false'}></button><button className="lopen" data-lopen={t.id}>{t.title}</button></div>
         </div>
@@ -203,6 +211,13 @@ function PanelBody({ id }) {
             <button className="fwhen" id="pwhen" aria-haspopup="dialog" aria-expanded={!!when} onClick={e => { const b = e.currentTarget.getBoundingClientRect(); setWhen({ left: b.right - 336, right: b.right - 344, top: b.bottom + 8, bottom: b.bottom }) }}><span className={i.due || i.horizon_id != null ? '' : 'none'}>{i.due ? euDate(i.due) : X.hName(i.horizon_id) || 'No date'}</span><Ic n="calendar" px={16} /></button>
             {when && <When id={id} rect={when} close={() => setWhen(null)} changed={redraw} />}
           </div>
+          {i.rem && i.due && <div className="field"><label>Hour</label><input type="time" id="phour" aria-label="Hour" defaultValue={i.time || ''} className={'dinput' + (i.time ? '' : ' empty')} onBlur={e => { const t = e.target.value || null; if (t !== (X.item(id).time || null)) X.patch(id, { due: X.item(id).due, time: t }) }} /></div>}
+          {i.rem && i.repeats && <div className="field"><label>Repeats</label><span>Set in Reminders</span></div>}
+          {i.kind === 'todo' && <div className="field"><label>List</label>
+            <select id="plist-of" aria-label="List" value={keyOf(i)} onChange={async e => { const l = listByKey(e.target.value); if (l) { await moveToList(i, l, e.target.getBoundingClientRect()); if (S.sel === id && X.item(id)) open() } }}>
+              {allLists().filter(l => l.writable || l.key === keyOf(i)).map(l => <option key={l.key} value={l.key}>{l.name}</option>)}
+            </select>
+          </div>}
           <div className="field"><label>Date</label><input type="date" id="pdate" aria-label="Date" defaultValue={X.dateInput(i.created_at)} className="dinput" onChange={e => { const t = e.target.value && new Date(e.target.value + 'T12:00:00').getTime(); if (t) { X.patch(id, { created_at: t }); X.refreshLists() } }} /></div>
           <div className="field" style={{ alignItems: 'start' }}><label style={{ paddingTop: 5 }}>Area</label>
             <div className="tagedit areaedit" id="pareas" onClick={async e => { const b = e.target.closest('[data-arm]'); if (!b) return; await X.patch(id, { areas: X.areasOf(i).filter(a => a !== +b.dataset.arm) }); open(); X.refreshLists() }}>

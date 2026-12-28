@@ -24,10 +24,10 @@ function TaskRow({ i, l }) {
       <button className={'tcheck ' + (i.done ? 'done' : '')} {...tickOf(i)} aria-label={'Done: ' + i.title}></button>
       <span className="tt">{i.title}</span>
       <span className="tkin">
-        {l && l.kind !== OWN ? <span className="tkl" style={{ '--cal': l.color || 'var(--ink)' }}>{l.icon ? <span className="kci"><Ic n={l.icon} px={14} /></span> : <Mark l={l} />}{words(l)}</span>
-          : l && X.areaNames(i) && <span className="tkl"><AreaMark id={i.area_id} px={12} />{X.areaNames(i)}</span>}
+        {l ? <span className="tkl" style={{ '--cal': l.color || 'var(--ink)' }}>{l.icon ? <span className="kci"><Ic n={l.icon} px={14} /></span> : <Mark l={l} />}{words(l)}</span> : null}
         {st && <span className="tsteps"><u><b style={{ width: Math.round(100 * st.dn / st.tot) + '%' }}></b></u>{`${st.dn}/${st.tot}`}</span>}
       </span>
+      <span className="tkar">{X.areasOf(i).filter(a => X.areaById(a)).slice(0, 2).map(a => <span key={a} className="tkl"><AreaMark id={a} px={12} />{X.areaName(a)}</span>)}</span>
       <span className="tkdue">{du && !i.done && <span className={'tdue ' + du.cls}>{du.txt.replace(' ' + new Date().getFullYear(), '')}{hour && ' ' + hour}</span>}</span>
     </div>
   )

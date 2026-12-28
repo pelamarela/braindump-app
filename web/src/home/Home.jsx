@@ -7,7 +7,7 @@ import { DayShape } from './DayShape.jsx'
 import { DAYS, addDays, eventsOn, fullOn, hourOn, keyOf, mon3, useCal, weekStart } from '../cal/data.js'
 import { Away } from '../cal/Away.jsx'
 import { EventCard, EventForm, draftOf } from '../cal/Event.jsx'
-import { groceries, keyOf as keyOfList, offHome as listOff, openOnHome } from '../lists/data.js'
+import { groceries, keyOf as keyOfList, offHome as listOff, openOnHome, setAreasOf } from '../lists/data.js'
 import { AddTask, ListCard, TaskLine } from '../lists/ListCard.jsx'
 import { hourOf, idOf, rem, tickOf, useRem } from '../rem/data.js'
 import When from '../cal/When.jsx'
@@ -58,7 +58,7 @@ const WeekEvent = ({ e, k, open }) => (
 // An Area can be kept off Home (Area settings), with everything inside it. Something that is also in another Area still shows.
 const offHome = (X, id) => { for (let a = X.areaById(id), n = 0; a && n < 20; a = a.parent_id != null && X.areaById(a.parent_id), n++) if (a.off_home) return a; return null }
 // so can one task list (lists/data.js), wherever it is
-const onHome = (X, i) => { if (listOff(i)) return false; if (i.rem) return true; const l = X.areasOf(i).filter(a => X.areaById(a)); return !l.length || l.some(a => !offHome(X, a)) }
+const onHome = (X, i) => { if (listOff(i)) return false; const l = setAreasOf(i); return !l.length || l.some(a => !offHome(X, a)) }
 
 function Week({ off, setOff }) {
   const X = L(), S = X.S, today = X.todayStr(), from = addDays(weekStart(new Date()), off * 7), to = addDays(from, 6)

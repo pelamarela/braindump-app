@@ -1,5 +1,5 @@
 import { L } from '../core/start.js'
-import { deleteRemList, iconFor, newRemList, redrawRems, rem, renameRemList } from '../rem/data.js'
+import { deleteRemList, listIcon, newRemList, prefRem, redrawRems, rem, renameRemList, saveRem, taskToRem } from '../rem/data.js'
 
 // Every task list is the same kind of thing, wherever it was made: braindump's loose tasks ('own'), a list in an Area
 // (an item of kind 'list', key 'i:12') and an Apple Reminders list (key: its own id). The Tasks page, Home, folders,
@@ -27,18 +27,38 @@ export function allLists() {
   const X = L(), sh = shades(rem.lists), own = prefs(OWN)
   const made = X.S.items.filter(i => i.kind === 'list').sort((x, y) => x.created_at - y.created_at)
   return [
-    { key: OWN, kind: OWN, name: 'braindump', icon: 'list-checks', shade: 'green', offHome: !!own.off_home, offTasks: !!own.hide_tasks, writable: true },
-    ...made.map(i => ({ key: 'i:' + i.id, kind: 'item', id: i.id, item: i, name: i.title, icon: iconFor(i.title), offHome: !!i.off_home, offTasks: !!i.hide_tasks, writable: true })),
+    { key: OWN, kind: OWN, name: 'braindump', icon: listIcon(OWN, 'braindump'), shade: 'green', offHome: !!own.off_home, offTasks: !!own.hide_tasks, writable: true },
+    ...made.map(i => ({ key: 'i:' + i.id, kind: 'item', id: i.id, item: i, name: i.title, icon: listIcon('i:' + i.id, i.title), offHome: !!i.off_home, offTasks: !!i.hide_tasks, writable: true })),
     ...rem.lists.map(l => ({ key: l.id, kind: 'rem', id: l.id, name: l.name, icon: l.icon, color: l.color, shade: sh.get(l.id), offHome: !!prefs(l.id).off_home, offTasks: !!prefs(l.id).hide_tasks, writable: l.writable })),
   ]
 }
 // the Areas a list is shown in
 export const areasOfList = l => (l.item ? L().areasOf(l.item) : prefs(l.key).areas || []).filter(a => L().areaById(a))
 export const listByKey = k => allLists().find(l => l.key === k)
-// the list a task is in
-export const keyOf = i => i.rem ? i.list : i.list_id && L().item(i.list_id) ? 'i:' + i.list_id : OWN
+// the list a task is in. A reminder can be sorted into a braindump list (S.remPrefs): then it shows there and not in its
+// own list, but it stays in Apple Reminders, so ticking and dates keep working both ways
+const remPref = i => (L().S.remPrefs || {})[i.rid] || {}
+const local = i => { const id = i.rem ? remPref(i).list_id : i.list_id; return id && L().item(id) }
+export const keyOf = i => { const l = local(i); return l ? 'i:' + l.id : i.rem && remPref(i).list_id !== 0 ? i.list : OWN }
+// a reminder's Areas: its own, else those of the braindump list it is in, else those its Reminders list shows in
+const ownAreas = i => remPref(i).areas || (local(i) ? L().areasOf(local(i)) : null)
+export const areasOfRem = i => (ownAreas(i) || (remPref(i).list_id === 0 ? [] : prefs(i.list).areas) || []).filter(a => L().areaById(a))
+// the ones that count for "Hide from Home" and that put it in an opened Area by itself
+export const setAreasOf = i => i.rem ? (ownAreas(i) || []).filter(a => L().areaById(a)) : L().areasOf(i).filter(a => L().areaById(a))
+// what a braindump task can't take along when it becomes a reminder, in words
+export function lostInRem(i) {
+  return [i.image && 'its picture', (i.links || []).length && 'links to other items'].filter(Boolean).join(' and ')
+}
+// into another list, from any page
+export function moveTask(i, l) {
+  if (!i.rem) return l.kind === 'rem' ? taskToRem(i, l.id) : L().patch(i.id, { list_id: l.id || null })
+  if (l.kind !== 'rem') return prefRem(i.id, { list_id: l.id || 0 })
+  if (remPref(i).list_id != null) prefRem(i.id, { list_id: null })
+  if (i.list !== l.id) return saveRem(i.id, { list: l.id })
+}
+export const setAreas = (i, areas) => i.rem ? prefRem(i.id, { areas }) : L().patch(i.id, { areas })
 
-const off = (i, what) => { const l = !i.rem && i.list_id && L().item(i.list_id); return !!(l ? l[what] : prefs(keyOf(i))[what]) }
+const off = (i, what) => { const l = local(i); return !!(l ? l[what] : prefs(keyOf(i))[what]) }
 export const offHome = i => i.kind === 'list' ? !!i.off_home : i.kind === 'todo' && off(i, 'off_home')
 export const offTasks = i => off(i, 'hide_tasks')
 export const allTasks = () => [...L().S.items.filter(i => i.kind === 'todo' && !i.in_import), ...rem.items]

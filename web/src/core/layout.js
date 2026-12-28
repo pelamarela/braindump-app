@@ -1,5 +1,6 @@
 import { offTasks, openInTasks } from '../lists/data.js'
 import { goNotify, isNotify } from '../notify/data.js'
+import { rem } from '../rem/data.js'
 import { __late } from './late.js'
 import { tok, fam } from '../design/tokens.js'
 
@@ -72,7 +73,7 @@ const isBored = () => __late.S.mode === 'bored' && !__late.S.f.q.trim() && !__la
 const isAll = () => { const { S } = __late, f = S.f; return S.mode === 'all' && !f.area && !f.isNew && !f.imported && !f.q.trim() && !S.ask && S.view !== 'canvas' && (f.label === 'All items' || f.label === 'All'); };
 const homeView = () => isHome() ? 'focused' : isAll() ? 'all' : isBored() ? 'bored' : null;
 const boredH = () => __late.S.horizons.find(h => /bored/i.test(h.name));
-const boredItems = () => { const h = boredH(); return h ? __late.S.items.filter(i => !i.in_import && i.horizon_id === h.id && !i.done) : []; };
+const boredItems = () => { const h = boredH(); return h ? [...__late.S.items, ...rem.items].filter(i => !i.in_import && i.horizon_id === h.id && !i.done) : []; };
 const inArea = () => __late.S.f.area && !__late.S.f.q.trim() && !__late.S.ask ? __late.areaById(__late.S.f.area) : null;
 // an opened brand guidebook (web/src/brand)
 const isBrand = () => { const a = inArea(); return !!a && a.kind === 'brand' && __late.S.view !== 'canvas'; };

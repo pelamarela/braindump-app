@@ -1,3 +1,4 @@
+import { rem } from '../rem/data.js'
 import { say } from '../brand/data.js'
 import { useCallback, useEffect, useReducer, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -49,12 +50,12 @@ export default function Side() {
   const cnt = X.areaCounts()
   const folders = {}; imp.forEach(i => i.tags.forEach(t => { folders[t] = (folders[t] || 0) + 1 }))
   const folderRows = Object.entries(folders).sort((x, y) => y[1] - x[1]).slice(0, 8)
-  const pins = S.items.filter(i => i.pinned && !i.in_import).sort((x, y) => y.created_at - x.created_at)
+  const pins = [...S.items, ...rem.items].filter(i => i.pinned && !i.in_import).sort((x, y) => y.created_at - x.created_at)
   const pinShow = S.pinsAll || rail ? pins : pins.slice(0, 5)
   const tops = X.roots().slice().sort((x, y) => (y.pinned ? 1 : 0) - (x.pinned ? 1 : 0))
   const arShow = S.areasAll || rail ? tops : tops.slice(0, 6)
   // a tag opens your own items only (imported ones stay under Imported), so its count is those too
-  const ownTags = {}; live.forEach(i => i.tags.forEach(t => { ownTags[t] = (ownTags[t] || 0) + 1 }))
+  const ownTags = {}; [...live, ...rem.items].forEach(i => i.tags.forEach(t => { ownTags[t] = (ownTags[t] || 0) + 1 }))
   // tags nobody uses are left out of this list (they stay in Manage), and the rest go by number of items
   const tagList = S.tags.map(t => t.name).filter(t => ownTags[t] || f.tag === t).sort((x, y) => (ownTags[y] || 0) - (ownTags[x] || 0))
   const tagShow = S.tagsAll ? tagList : tagList.slice(0, 10)

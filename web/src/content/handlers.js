@@ -1,5 +1,7 @@
 import { L } from '../core/start.js'
-import { isRem, remById, saveRem } from '../rem/data.js'
+import { idFrom, isRem, prefRem, remById, saveRem } from '../rem/data.js'
+import { listByKey, moveTask, OWN } from '../lists/data.js'
+import { moveToList } from '../common/ItemMenu.jsx'
 import { showPop } from './pageHandlers.js'
 
 // Clicks, typing and dragging in the middle area and the filter row. These listen on the two shared
@@ -11,7 +13,7 @@ export function attachHandlers() {
   let dragTask = null
   const dragged = () => (isRem(dragTask) ? remById(dragTask) : L().item(dragTask)) || {}
   const dropZone = e => {
-    const z = e.target.closest && e.target.closest(isRem(dragTask) ? '[data-dropday],[data-dropremlist]' : '[data-droplist],[data-dropday]')
+    const z = e.target.closest && e.target.closest(isRem(dragTask) ? '[data-dropday],[data-dropremlist],[data-droplist]' : dragged().kind === 'todo' ? '[data-droplist],[data-dropday],[data-dropremlist]' : '[data-droplist],[data-dropday]')
     // Home's Inbox takes back only what has a day
     if (z && z.dataset.dropday === '' && !dragged().due) return null
     return z
@@ -39,9 +41,16 @@ export function attachHandlers() {
   c.addEventListener('drop', async e => {
     const X = L(), z = dropZone(e), id = dragTask; dragTask = null; clearDrop(); if (!z || id == null) return
     e.preventDefault()
-    if (isRem(id) && z.dataset.dropremlist) { const r = remById(id); if (r && r.list !== z.dataset.dropremlist) saveRem(id, { list: z.dataset.dropremlist }); return }
+    if (isRem(id) && z.dataset.dropremlist) { const r = remById(id), l = listByKey(z.dataset.dropremlist); if (r && l) moveTask(r, l); return }
+    // a reminder into a braindump list; dropped beside the lists in an Area it goes back to its own list
+    if (isRem(id) && z.dataset.droplist !== undefined) {
+      const r = remById(id), l = z.dataset.droplist ? listByKey('i:' + z.dataset.droplist) : z.closest('.tkb') && listByKey(OWN)
+      if (r && l) moveTask(r, l); else if (r) prefRem(id, { list_id: null })
+      return
+    }
     if (isRem(id)) { const r = remById(id), day = z.dataset.dropday || null; if (r && (r.due || null) !== day) saveRem(id, { due: day }); return }
     const t = X.item(id)
+    if (z.dataset.dropremlist) { const l = listByKey(z.dataset.dropremlist); if (t && l) moveToList(t, l, { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }); return }
     // a day in the Home week: give the item that date (the Tasks box, with an empty day, clears it)
     if (z.dataset.dropday !== undefined) {
       const day = z.dataset.dropday || null
@@ -81,7 +90,7 @@ export function attachHandlers() {
   c.addEventListener('click', async e => {
     const X = L(), S = X.S
     const pb = e.target.closest('[data-pin]')
-    if (pb) { e.stopPropagation(); const id = +pb.dataset.pin, i = X.item(id); if (i) { await X.patch(id, { pinned: !i.pinned }); X.renderSide(); X.renderBody() } return }
+    if (pb) { e.stopPropagation(); const id = idFrom(pb.dataset.pin), i = X.item(id); if (i) { await X.patch(id, { pinned: !i.pinned }); X.renderSide(); X.renderBody() } return }
     if (e.target.closest('[data-restall]')) { S.restAll = true; X.renderBody(); return }
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset
     const stop = () => { e.stopPropagation(); e.preventDefault() }
@@ -100,11 +109,12 @@ export function attachHandlers() {
     if ('roll' in d) { stop(); X.rollDice(); return }
     if ('putback' in d) { stop(); if (window.__boredBack) window.__boredBack(); return }
     if (d.open && X.isBored()) { S.boredPick = null; X.renderBody() }
-    if (d.open) { stop(); X.openItem(+d.open); return }
-    if (d.tick && X.isBored()) {
-      stop(); const i = X.item(+d.tick); if (!i) return
+    if (d.open) { stop(); X.openItem(idFrom(d.open)); return }
+    const bt = d.tick || d.remtick
+    if (bt && X.isBored()) {
+      stop(); const i = X.item(idFrom(bt)); if (!i) return
       if (S.boredPick) { S.boredPick = null; X.renderBody() }
-      const t = c.querySelector(`.wst[data-id="${i.id}"]`); if (t) t.classList.add('pop')
+      const t = c.querySelector(`.wst[data-key="${i.id}"]`); if (t) t.classList.add('pop')
       setTimeout(() => { X.patch(i.id, { done: true }); X.renderSide(); X.renderBody() }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380)
     }
   }, true)
@@ -150,7 +160,7 @@ export function attachHandlers() {
     const t = e.target.closest('[data-tick]')
     if (t) { const i = X.item(+t.dataset.tick); X.patch(i.id, { done: !i.done }); X.renderBody(); return }
     const dt = e.target.closest('[data-details]')
-    if (dt) { X.openPanel(+dt.dataset.details); return }
+    if (dt) { X.openPanel(idFrom(dt.dataset.details)); return }
     if (e.target.closest('.iwhen')) return // the little calendar on a task
     if (e.target.closest('.addt')) return // typing a task into a list tile
     const card = e.target.closest('[data-id]')

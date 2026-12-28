@@ -41,6 +41,9 @@ body.home .content{padding-bottom:0;overflow:hidden}
 .irow:is(:hover,:has(.iwhen:focus-visible)) .iov{opacity:1;pointer-events:auto}
 .iov .tarea{width:auto;height:var(--size-pill);padding:0 var(--space-8);background:color-mix(in srgb,var(--ac) 30%,var(--card));box-shadow:none}
 .iov .tarea>*{display:inline-flex}
+/* a narrow card: list and Area together would cover the task's name, so the list is only its icon */
+.irow{container-type:inline-size}
+@container (max-width:420px){.iov .tarea.tfrom:not(:nth-last-child(2)){padding:0 var(--space-4)}.iov .tarea.tfrom:not(:nth-last-child(2)) .tn{display:none}}
 
 /* a named list: the same card with a header, its icon in the same circle as on the Tasks page */
 .hlists{display:flex;flex-direction:column;gap:var(--space-16)}
@@ -164,6 +167,9 @@ body.home .content{padding-bottom:0;overflow:hidden}
 .tkr .trow .tt{flex:1;min-width:0;font:var(--text-task-title);overflow-wrap:anywhere}
 .tkr .trow.isdone .tt{font-weight:400}
 .tkin{flex:none;display:flex;flex-direction:column;gap:var(--space-4);width:168px;font:var(--text-small);line-height:20px;color:var(--muted)}
+/* the list (only in All), then the Area, then the date; an empty list column closes, the Area column never moves */
+.tkar{flex:none;display:flex;flex-direction:column;gap:var(--space-4);width:128px;font:var(--text-small);line-height:20px;color:var(--muted)}
+.tkin:empty{display:none}
 .tkl{display:flex;align-items:flex-start;gap:var(--space-8);min-width:0;overflow-wrap:anywhere}
 .tkl>:first-child{flex:none;height:20px;display:inline-grid;place-items:center}
 .tkl .tkem{font-size:12px}
@@ -228,7 +234,7 @@ body.home .content{padding-bottom:0;overflow:hidden}
   .tkb nav button{width:auto}
   .tkr{margin:0;padding:0;border:0}
   .tkin2{overflow:visible;margin:0;padding:var(--space-8) 0 0}
-  .tkin{width:104px}.tkdue{width:72px;white-space:normal}
+  .tkar{display:none}.tkin{width:104px}.tkdue{width:72px;white-space:normal}
   .foc{display:block;height:auto}
   .inb{margin:0;padding:0;overflow:visible}
   .wkp{margin:var(--space-24) 0 0}

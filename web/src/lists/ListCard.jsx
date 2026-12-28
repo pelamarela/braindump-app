@@ -6,7 +6,7 @@ import { cover } from '../home/Brick.jsx'
 import { addRem, idOf, tickOf } from '../rem/data.js'
 import { ListMark } from '../rem/RemHost.jsx'
 import When, { under } from '../cal/When.jsx'
-import { allTasks, keyOf } from './data.js'
+import { allTasks, areasOfList, keyOf, listByKey } from './data.js'
 
 // How a task list looks, everywhere outside the Tasks page: one white card with the same rows. Home's task list, the
 // groceries on Home, the lists in an opened Area and a list between other tiles are all made of these pieces.
@@ -33,8 +33,13 @@ export function AddIn({ l }) {
 // `flat` is a list between other tiles: only the tick works, a click opens the list
 export function TaskLine({ i, setWhen, inList, flat }) {
   const X = L(), du = X.dueInfo(i.due)
-  const tail = inList ? null : i.rem ? <span className="tarea" style={{ '--ac': i.l.color }}><ListMark l={i.l} px={12} /><span className="tn">{i.l.name}</span></span>
-    : X.areasOf(i).filter(a => X.areaById(a)).map(a => <span key={a} className="tarea" style={{ '--ac': X.areaColor(a) }}><AreaMark id={a} px={12} /><span className="tn">{X.areaName(a)}</span></span>)
+  const home = inList && i.rem ? listByKey(keyOf(i)) : null, same = home ? areasOfList(home) : []
+  const areas = X.areasOf(i).filter(a => X.areaById(a) && !same.includes(a))
+  const tail = inList && !i.rem ? null : !areas.length ? !inList && i.rem && <span className="tarea" style={{ '--ac': i.l.color }}><ListMark l={i.l} px={12} /><span className="tn">{i.l.name}</span></span>
+    : areas.map(a => <span key={a} className="tarea" style={{ '--ac': X.areaColor(a) }}><AreaMark id={a} px={12} /><span className="tn">{X.areaName(a)}</span></span>)
+  // on hover the list always has its name too, "braindump" as much as any other
+  const l = !inList && listByKey(keyOf(i))
+  const from = l && <span className="tarea tfrom" title={l.name} style={{ '--ac': l.color || (l.shade ? `var(--${l.shade}-dark)` : 'var(--ink)') }}><Mark l={l} px={12} /><span className="tn">{words(l)}</span></span>
   return (
     <div className="irow" {...(flat ? {} : idOf(i))} draggable={!flat || undefined} title={i.title}>
       <button className="tcheck" {...tickOf(i)} aria-label={'Done: ' + i.title}></button>
@@ -42,7 +47,7 @@ export function TaskLine({ i, setWhen, inList, flat }) {
       {du && <span className={'tdue ' + du.cls}>{du.txt}</span>}
       {tail}
       {/* on hover the same things with their names and the calendar, over the end of the row, so the row never changes height */}
-      {!flat && <span className="iov">{tail}<button className="iwhen" aria-label={'Set a date: ' + i.title} title="Set a date" onClick={e => setWhen({ id: i.id, rect: under(e.currentTarget.closest('.irow')) })}><Ic n="calendar" px={16} /></button></span>}
+      {!flat && <span className="iov">{from}{(inList || areas.length > 0) && tail}<button className="iwhen" aria-label={'Set a date: ' + i.title} title="Set a date" onClick={e => setWhen({ id: i.id, rect: under(e.currentTarget.closest('.irow')) })}><Ic n="calendar" px={16} /></button></span>}
     </div>
   )
 }

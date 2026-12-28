@@ -44,7 +44,7 @@ export default function Masonry({ items, canDrag, lead, min, wide }) {
   useLayoutEffect(() => {
     if (!n) return
     const el = ref.current, heights = {}
-    el.querySelectorAll(':scope > .mcol > .mini').forEach(t => { heights[+t.dataset.id] = t.offsetHeight })
+    el.querySelectorAll(':scope > .mcol > .mini').forEach(t => { heights[t.dataset.rem || +t.dataset.id] = t.offsetHeight })
     const lh = lead ? el.querySelector('.mlead').offsetHeight : 0
     if (lh !== leadH) setLeadH(lh)
     const next = place(ids, heights, n, X.MAS_GAP, lh, span)

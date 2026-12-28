@@ -16,8 +16,8 @@ body.notifypage .content{padding-bottom:var(--space-24)}
 .nchip{display:inline-flex;align-items:center;gap:var(--space-8);height:var(--size-row);padding:0 var(--space-12);border:1px solid var(--line);border-radius:var(--radius-round);background:var(--card);color:var(--muted);font:var(--text-body);white-space:nowrap}
 .nchip[aria-pressed=true]{border-color:var(--soft);background:var(--soft);color:var(--ink)}
 .nchip:hover{border-color:var(--focus)}
-.nsel{flex:none;display:inline-flex}
-.nsel.w1{width:112px}.nsel.w2{width:136px}.nsel.w3{width:224px}
+/* every dropdown on the page has one width (she asked, 28 Dec 2026) */
+.nsel{flex:none;display:inline-flex;width:208px}
 .nsel select{box-sizing:border-box;width:100%;height:var(--size-control);padding:0 var(--space-32) 0 var(--space-16);border:1px solid var(--line);border-radius:var(--radius-ui);appearance:none;background:var(--card) url(/icons/chevron-down.svg) no-repeat right 12px center/14px;font:var(--text-body);cursor:pointer}
 .nsel select:hover{background-color:var(--soft)}
 .nsw{flex:none;position:relative;box-sizing:border-box;width:40px;height:var(--size-pill);border:var(--stroke-control) solid var(--muted);border-radius:var(--radius-round);background:var(--card)}
@@ -25,8 +25,8 @@ body.notifypage .content{padding-bottom:var(--space-24)}
 .nsw[aria-checked=true]{border-color:var(--ink);background:var(--ink)}
 .nsw[aria-checked=true]::after{background:var(--card);transform:translateX(15px)}
 .noff :is(select,.nchip){color:var(--muted)}
-.side .nfy{color:var(--ink);border-radius:var(--radius-row)}
-.side .nfy .ic{color:var(--ink)}
-.side .nfy:is(:hover,.on){background:var(--soft)}
+.side .mng{color:var(--ink);border-radius:var(--radius-row)}
+.side .mng .ic{color:var(--ink)}
+.side .mng:is(:hover,.on){background:var(--soft)}
 .nfy+.mng{margin-top:0}
 @media (prefers-reduced-motion:reduce){.nsw::after{transition:none}}

@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
-import { look, shuffled } from '../home/Brick.jsx'
+import { look, num, shuffled } from '../home/Brick.jsx'
+import { idOf, tickOf, useRem } from '../rem/data.js'
 
 // When bored: every item (tasks too) is a big coloured shape with a tick, stacked in the same kind of columns
 // as the tiles in Areas. The dice picks one: it comes to the middle, bigger, with its choices; "Put it back",
@@ -38,8 +39,8 @@ const tall = s => s.box[3] / s.box[2]
 function deal(items) {
   const cols = [], shapes = [], out = new Map()
   ;[...items].reverse().forEach(i => {
-    const c = [look(i).c, ...shuffled(8, i.id)].find(k => !cols.slice(-4).includes(k))
-    const s = shuffled(SHAPES.length, i.id + 3).find(k => !shapes.slice(-5).includes(k) && i.title.length <= (SHAPES[k].fits || 999)) ?? 0
+    const c = [look(i).c, ...shuffled(8, num(i))].find(k => !cols.slice(-4).includes(k))
+    const s = shuffled(SHAPES.length, num(i) + 3).find(k => !shapes.slice(-5).includes(k) && i.title.length <= (SHAPES[k].fits || 999)) ?? 0
     cols.push(c); shapes.push(s)
     out.set(i.id, { c, s: SHAPES[s] })
   })
@@ -64,10 +65,10 @@ const Shape = ({ s }) => <svg className={'wsh wsh-' + s.n} viewBox={s.box.join('
 
 function Sticker({ i, lk, cls }) {
   return (
-    <div className={`wst cv-${lk.c} in-${lk.s.n}` + cls} data-id={i.id} style={{ aspectRatio: 1 / tall(lk.s) }}>
+    <div className={`wst cv-${lk.c} in-${lk.s.n}` + cls} {...idOf(i)} data-key={i.id} style={{ aspectRatio: 1 / tall(lk.s) }}>
       <button className="wsthit" aria-label={'Open ' + i.title}><Shape s={lk.s} /></button>
       <div className="wsti">
-        {i.kind === 'todo' && <button className="tcheck" data-tick={i.id} aria-label={'Done: ' + i.title}></button>}
+        {i.kind === 'todo' && <button className="tcheck" {...tickOf(i)} aria-label={'Done: ' + i.title}></button>}
         <b>{i.title}</b><Area i={i} />
       </div>
     </div>
@@ -77,7 +78,7 @@ function Sticker({ i, lk, cls }) {
 // what the dice picked: the shape grows out of its place on the board into the middle
 function Picked({ i, lk, box }) {
   useLayoutEffect(() => {
-    const el = box.current.querySelector('.wbig'), from = document.querySelector(`#content .wst[data-id="${i.id}"]`)
+    const el = box.current.querySelector('.wbig'), from = document.querySelector(`#content .wst[data-key="${i.id}"]`)
     box.current.querySelector('.wgo').focus({ preventScroll: true })
     if (from && !still()) el.animate([{ transform: fly(from, el) }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.3,1.35,.5,1)' })
   }, [i.id, box])
@@ -103,7 +104,8 @@ function fly(from, el) {
 
 export default function Bored({ v }) {
   const X = L(), S = X.S
-  const all = X.boredItems().sort((x, y) => y.created_at - x.created_at || y.id - x.id)
+  useRem()
+  const all = X.boredItems().sort((x, y) => y.created_at - x.created_at || num(y) - num(x))
   const looks = deal(all)
 
   // the roll: a highlight hops between the shapes, slows down and lands on one
@@ -128,7 +130,7 @@ export default function Bored({ v }) {
     const back = then => {
       const b = box.current, id = S.boredPick
       const done = () => { S.boredPick = null; redraw(x => x + 1); if (then) then(); else if (dice.current) dice.current.focus({ preventScroll: true }) }
-      const el = b && b.querySelector('.wbig'), to = document.querySelector(`#content .wst[data-id="${id}"]`)
+      const el = b && b.querySelector('.wbig'), to = document.querySelector(`#content .wst[data-key="${id}"]`)
       if (!el || !to || still()) { done(); return }
       b.classList.add('off')
       el.animate([{ transform: 'none' }, { transform: fly(to, el) }], { duration: 200, easing: 'ease-in', fill: 'forwards' }).onfinish = done
@@ -143,7 +145,7 @@ export default function Bored({ v }) {
       const hop = () => {
         if (k >= steps) {
           last.current = S.boredPick = ids[end]
-          const el = document.querySelector(`#content .wst[data-id="${ids[end]}"]`)
+          const el = document.querySelector(`#content .wst[data-key="${ids[end]}"]`)
           if (el) el.scrollIntoView({ block: 'nearest' })
           setRoll(null); setFace({ n: anyFace(), v })
           return

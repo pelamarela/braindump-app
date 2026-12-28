@@ -2,6 +2,7 @@ import { setupPics } from './pics.js'
 import { __late, share } from './late.js'
 import { areaDesign, brickHTML, brickPin, closeAreaSet, folderSVG, ic, initLayout, renderBody, renderChips, renderSide, tagPill } from './layout.js'
 import { tok, fam } from '../design/tokens.js'
+import { deleteRem, isRem, patchRem, remById, remsIn } from '../rem/data.js'
 share({ S: () => S, areaById: () => areaById, areaColor: () => areaColor, areaMark: () => areaMark, areaName: () => areaName, areasOf: () => areasOf, bodyPlain: () => bodyPlain, closePanel: () => closePanel, descendants: () => descendants, dueInfo: () => dueInfo, esc: () => esc, filtered: () => filtered, fmtDate: () => fmtDate, inAreas: () => inAreas, item: () => item, kids: () => kids, leaveBoard: () => leaveBoard, listName: () => listName, listTasks: () => listTasks, render: () => render, taskRow: () => taskRow, thumbSrc: () => thumbSrc, todayStr: () => todayStr })
 
 const $ = s => document.querySelector(s);
@@ -48,13 +49,13 @@ async function loadState() {
   if (!st || !st.items) return false;
   // Shopping things come separately and never mix into the library; tags used only there stay out of it too
   S.shop = st.shop || []; S.giftBlocks = st.giftBlocks || []; S.giftPeople = st.giftPeople || [];
-  const libTags = new Set(st.items.flatMap(i => i.tags)); S.shopOnlyTags = new Set(S.shop.flatMap(i => i.tags).filter(t => !libTags.has(t)));
-  setTaxonomy(st); S.items = st.items; S.budgets = st.budgets || []; S.spending = st.spending || []; S.listPrefs = st.listPrefs || {}; S.has_key = !!st.has_key;
+  const libTags = new Set([...st.items.flatMap(i => i.tags), ...Object.values(st.remPrefs || {}).flatMap(p => (p.extra && p.extra.tags) || [])]); S.shopOnlyTags = new Set(S.shop.flatMap(i => i.tags).filter(t => !libTags.has(t)));
+  setTaxonomy(st); S.items = st.items; S.budgets = st.budgets || []; S.spending = st.spending || []; S.listPrefs = st.listPrefs || {}; S.remPrefs = st.remPrefs || {}; S.has_key = !!st.has_key;
   return true;
 }
 
 /* ---------- helpers ---------- */
-const item = id => S.items.find(i => i.id === id);
+const item = id => isRem(id) ? remById(id) : S.items.find(i => i.id === id); // an Apple reminder works like any task
 const areaById = id => S.areas.find(a => a.id === id);
 const areaName = id => (areaById(id) || {}).name || '';
 // an item can sit in several Areas; the first one is its main Area (colour, mark)
@@ -119,6 +120,12 @@ function filtered(skipKind) {
       list = list.filter(i => { const hay = norm([i.title, i.brand, bodyPlain(i.body), i.summary, i.tags.join(' '), areaNames(i)].join(' ')); return q.every(t => hay.includes(t)); });
     }
   }
+  // Apple reminders: found by their words, and under a tag or Horizon like any task
+  if (f.q.trim()) {
+    const q = norm(f.q).split(/\s+/).filter(Boolean), hit = (t, all) => { const h = norm(t); return all.every(x => h.includes(x)); };
+    const inName = remsIn(i => hit(i.title, q)), rest = remsIn(i => !inName.includes(i) && hit([i.title, i.notes, i.tags.join(' '), i.subs.map(x => x.title).join(' '), areaNames(i)].join(' '), q));
+    list = [...inName, ...list, ...rest];
+  } else if ((f.tag || f.horizon) && !f.imported) list = [...list, ...remsIn(i => f.tag ? i.tags.includes(f.tag) : i.horizon_id === f.horizon)];
   const ad = f.area ? descendants(f.area) : null;
   const out = list.filter(i => {
     if (f.imported ? !i.in_import : (i.in_import && !(f.q.trim() || S.ask))) return false;
@@ -138,6 +145,7 @@ function filtered(skipKind) {
 }
 
 async function patch(id, fields) {
+  if (isRem(id)) return patchRem(id, fields);
   const i = item(id); if (!i) return;
   Object.assign(i, fields);
   const r = await api('PATCH', '/api/items/' + id, fields);
@@ -620,6 +628,7 @@ function renderPlist(id) { if (window.__panelPlist) window.__panelPlist(); }
 function renderSubs(id) { if (window.__panelSubs) window.__panelSubs(); }
 const syncSubs = (id, r) => { const i = item(id); if (i && r && r.subs) { i.subs = r.subs; renderSubs(id); refreshLists(); } };
 async function delItem(id) {
+  if (isRem(id)) { if (await deleteRem(id)) { if (S.sel === id) closePanel(); render(); } return; }
   await api('DELETE', '/api/items/' + id);
   S.items = S.items.filter(x => x.id !== id); S.items.forEach(x => x.links = x.links.filter(l => l !== id));
   if (S.board === id) leaveBoard();

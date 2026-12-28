@@ -239,7 +239,7 @@ async function handleApi(req, res, url) {
 
   if (p === '/api/state' && m === 'GET') {
     const all = store.allItems();
-    return send(res, 200, { ...taxonomy(), items: all.filter(i => !store.APART.has(i.source)), shop: all.filter(i => store.APART.has(i.source)), giftBlocks: store.giftBlocks(), giftPeople: store.giftPeople(), budgets: store.budgets(), spending: store.spending(), listPrefs: store.listPrefs(), has_key: hasKey() });
+    return send(res, 200, { ...taxonomy(), items: all.filter(i => !store.APART.has(i.source)), shop: all.filter(i => store.APART.has(i.source)), giftBlocks: store.giftBlocks(), giftPeople: store.giftPeople(), budgets: store.budgets(), spending: store.spending(), listPrefs: store.listPrefs(), remPrefs: store.remPrefs(), has_key: hasKey() });
   }
 
   // ----- settings of a task list that is not an item (Apple Reminders lists, tasks without a list) -----
@@ -249,6 +249,19 @@ async function handleApi(req, res, url) {
     for (const k of ['off_home', 'hide_tasks']) if (k in b) f[k] = !!b[k];
     if (Array.isArray(b.areas)) f.areas = [...new Set(b.areas.map(Number))].filter(areaExists);
     return send(res, 200, { listPrefs: store.setListPrefs(b.id, f) });
+  }
+
+  // ----- what braindump adds to one Apple reminder: a braindump list and Areas -----
+  if (p === '/api/rem-prefs' && m === 'PATCH') {
+    const b = await readJson(req), f = {};
+    if (typeof b.id !== 'string' || !b.id || b.id.length > 200) throw new HttpError(400, 'Unknown reminder');
+    if ('list_id' in b) {
+      const l = b.list_id == null ? null : Number(b.list_id);
+      if (l && (store.getItem(l) || {}).kind !== 'list') throw new HttpError(400, 'Unknown list');
+      f.list_id = l;
+    }
+    if ('areas' in b) f.areas = Array.isArray(b.areas) ? [...new Set(b.areas.map(Number))].filter(areaExists) : null;
+    return send(res, 200, { remPrefs: store.setRemPrefs(b.id, f) });
   }
 
   // ----- Outside links: always the Mac's default browser -----
