@@ -2,46 +2,49 @@ import { useRef, useState } from 'react'
 import { L } from '../core/start.js'
 import { Ic, AreaMark } from '../common/bits.jsx'
 import { AddTask } from '../home/Home.jsx'
+import { cover } from '../home/Brick.jsx'
 import { Pop } from '../gifts/Pop.jsx'
-import { addRem, connectRem, hourOf, idOf, newRemList, rem, remSettings, renameRemList, tickOf, useRem } from '../rem/data.js'
-import { ListMark } from '../rem/RemHost.jsx'
+import { openListMenu } from '../common/ItemMenu.jsx'
+import { OWN, allLists, allTasks, keyOf, newList } from '../lists/data.js'
+import { addRem, connectRem, hourOf, idOf, rem, remSettings, tickOf, useRem } from '../rem/data.js'
 
-// The Tasks page. On top: All, braindump's own tasks, then every Apple Reminders list. Below: the tasks of the chosen
-// one, grouped Overdue / Today / Later, then done ones behind "Show done". A task typed into a list is saved in that list.
-// One line per task across the page: title, then Area and list, tags, and the date, each in its own column
-// (on phones they wrap under the title). A lone "Later" group gets no heading. Ticking, adding (Enter), "Show done", opening a task and
-// picking several are handled by the shared handlers on the middle area; for reminders by rem/RemHost.jsx.
+// The Tasks page. On the left every task list, wherever it was made (lists/data.js): All, braindump's loose tasks, the
+// lists from Areas, the Apple Reminders lists. On the right the chosen one, grouped Overdue / Today / Later, done ones
+// behind "Show done"; only that side scrolls. A task typed into a list is saved in that list, and a task can be dragged
+// onto a list. Right click on a task or a list (or the list's "…") opens its menu: common/ItemMenu.jsx.
+// Ticking, adding (Enter), "Show done", opening, dragging and picking several are handled by the shared handlers on the
+// middle area; for reminders by rem/RemHost.jsx.
 
-function TaskRow({ i, inList }) {
+const EMOJI = /\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/u
+const words = l => l.icon ? l.name : l.name.replace(EMOJI, '').trim()
+const Mark = ({ l, px }) => l.icon ? <Ic n={l.icon} px={px} /> : <span className="tkem">{(l.name.match(EMOJI) || [''])[0]}</span>
+
+function TaskRow({ i, l }) {
   const X = L(), S = X.S
-  const du = X.dueInfo(i.due), st = i.rem ? null : X.steps(i), ln = i.rem ? '' : X.listName(i), picked = S.multi.has(i.id), hour = hourOf(i)
+  const du = X.dueInfo(i.due), st = i.rem ? null : X.steps(i), picked = S.multi.has(i.id), hour = hourOf(i)
   const sel = S.sel === i.id && document.getElementById('panel').classList.contains('open')
   return (
-    <div className={'trow' + (i.done ? ' isdone' : '') + (sel ? ' sel' : '') + (picked ? ' picked' : '')} {...idOf(i)}>
+    <div className={'trow' + (i.done ? ' isdone' : '') + (sel ? ' sel' : '') + (picked ? ' picked' : '')} {...idOf(i)} draggable>
       <span className="pick">{picked ? '✓' : ''}</span>
       <button className={'tcheck ' + (i.done ? 'done' : '')} {...tickOf(i)} aria-label={'Done: ' + i.title}></button>
-      <div className="tmain">
-        <div className="tt">{i.title}</div>
-        <div className="tm">
-          <span className="tc">
-            {i.rem ? !inList && <span className="tlist"><ListMark l={i.l} px={12} />{i.l.name}</span> : X.areaNames(i) && <span className="tarea"><AreaMark id={i.area_id} px={12} />{X.areaNames(i)}</span>}
-            {ln && <span className="tlist"><Ic n="list-todo" px={12} />{ln}</span>}
-          </span>
-          <span className="tc">
-            {i.tags.slice(0, 2).map(t => <span key={t} className={'pill ' + X.tagClass(t)}>{t}</span>)}
-            {st && <span className="tsteps"><u><b style={{ width: Math.round(100 * st.dn / st.tot) + '%' }}></b></u>{`${st.dn}/${st.tot}`}</span>}
-          </span>
-          <span className="tc tcdue">{du && !i.done && <span className={'tdue ' + du.cls}>{du.txt}{hour && ' ' + hour}</span>}</span>
-        </div>
-      </div>
+      <span className="tt">{i.title}</span>
+      <span className="tkin">
+        {l && l.kind !== OWN ? <span className="tkl" style={{ '--cal': l.color || 'var(--ink)' }}>{l.icon ? <span className="kci"><Ic n={l.icon} px={14} /></span> : <Mark l={l} />}{words(l)}</span>
+          : l && X.areaNames(i) && <span className="tkl"><AreaMark id={i.area_id} px={12} />{X.areaNames(i)}</span>}
+        {st && <span className="tsteps"><u><b style={{ width: Math.round(100 * st.dn / st.tot) + '%' }}></b></u>{`${st.dn}/${st.tot}`}</span>}
+      </span>
+      <span className="tkdue">{du && !i.done && <span className={'tdue ' + du.cls}>{du.txt.replace(' ' + new Date().getFullYear(), '')}{hour && ' ' + hour}</span>}</span>
     </div>
   )
 }
 
-// a new task in one Reminders list
-function AddRem({ l }) {
+// a new task in one list
+function AddIn({ l }) {
+  const label = 'Add a task to ' + l.name
   const add = e => { const v = e.target.value.trim(); if (e.key !== 'Enter' || !v) return; e.target.value = ''; addRem(l.id, v) }
-  return <div className="addt"><span className="tcheck ghost"></span><input placeholder="Add a task" aria-label={'Add a task to ' + l.name} autoComplete="off" onKeyDown={add} /></div>
+  return <div className="addt"><span className="tcheck ghost"></span>{l.kind === 'rem'
+    ? <input placeholder="Add a task" aria-label={label} autoComplete="off" onKeyDown={add} />
+    : <input data-listin={l.id} placeholder="Add a task" aria-label={label} autoComplete="off" />}</div>
 }
 
 function Connect() {
@@ -56,44 +59,59 @@ const lastTab = () => { try { return localStorage.getItem(TAB) || 'all' } catch 
 
 export default function Tasks() {
   const X = L(), S = X.S
-  const [tab, setTab] = useState(lastTab), [pop, setPop] = useState(null), close = useRef(() => setPop(null)).current
+  const [tab, setTab] = useState(lastTab), [pop, setPop] = useState(null), [hid, setHid] = useState(false), close = useRef(() => setPop(null)).current
   useRem()
   const go = t => { setTab(t); try { localStorage.setItem(TAB, t) } catch { /* ignore */ } }
-  const l = rem.lists.find(x => x.id === tab), at = l ? tab : tab === 'own' && rem.lists.length ? 'own' : 'all'
-  const own = S.items.filter(i => i.kind === 'todo' && !i.in_import && X.inMainTasks(i))
-  const all = l ? rem.items.filter(i => i.list === l.id) : at === 'own' ? own : [...own, ...rem.items]
-  const open = all.filter(i => !i.done), done = all.filter(i => i.done), left = f => f.filter(i => !i.done).length
+  const lists = allLists(), by = new Map(lists.map(l => [l.key, l])), tasks = allTasks().map(i => [i, by.get(keyOf(i))])
+  const chosen = by.get(tab), shown = lists.filter(l => !l.offTasks), hidden = lists.filter(l => l.offTasks)
+  // the chosen list was hidden or deleted: back to All
+  const l = chosen && (!chosen.offTasks || hid) ? chosen : null
+  const all = tasks.filter(([, x]) => l ? x === l : x && !x.offTasks), open = all.filter(([i]) => !i.done), done = all.filter(([i]) => i.done)
+  const left = x => tasks.filter(([i, y]) => !i.done && (x ? y === x : y && !y.offTasks)).length
   const t = X.todayStr()
-  const groups = [['Overdue', open.filter(i => i.due && i.due < t)], ['Today', open.filter(i => i.due === t)], ['Later', open.filter(i => !i.due || i.due > t)]]
-  const lone = groups.slice(0, 2).every(([, g]) => !g.length)
-  const when = i => i.doneAt || i.created_at
-  const name = (e, old, submit) => { e.preventDefault(); setPop({ rect: e.currentTarget.getBoundingClientRect(), align: 'left', label: 'List', rename: { title: old, submit } }) }
-  const make = async n => { const r = await newRemList(n); if (r && r.id) go(r.id) }
-  const Tab = ({ id, children, n, ...more }) => <button className={at === id ? 'on' : ''} aria-pressed={at === id} onClick={() => go(id)} {...more}>{children}<em>{n}</em></button>
+  const groups = [['Overdue', open.filter(([i]) => i.due && i.due < t)], ['Today', open.filter(([i]) => i.due === t)], ['Later', open.filter(([i]) => !i.due || i.due > t)]]
+  const lone = groups.slice(0, 2).every(([, g]) => !g.length), when = i => i.doneAt || i.created_at
+  const add = e => {
+    const at = { rect: e.currentTarget.getBoundingClientRect(), align: 'left', label: 'New list' }
+    const name = inRem => setPop({ ...at, rename: { title: '', submit: async n => { const k = await newList(n, inRem); if (k) go(k) } } })
+    if (rem.access !== 'full') { name(false); return }
+    setPop({ ...at, items: [{ label: 'In braindump', icon: 'list-checks', keep: true, act: () => name(false) }, { label: 'In Reminders', icon: 'smartphone', keep: true, act: () => name(true) }] })
+  }
+  const Row = x => {
+    const on = l === x, drop = x.kind === 'rem' ? (x.writable ? { 'data-dropremlist': x.id } : {}) : { 'data-droplist': x.id || '' }
+    return (
+      <button key={x.key} className={on ? 'on' : ''} aria-pressed={on} aria-label={`${x.name}, ${left(x)}`} data-list={x.key} {...drop} onClick={() => go(x.key)}>
+        <span className={'tkb1 ' + (x.item ? cover(x.item) : '')} style={x.shade && { '--cv-bg': `var(--${x.shade}-light)` }}><Mark l={x} px={16} /></span>
+        <b>{words(x)}</b><em>{left(x)}</em>
+      </button>
+    )
+  }
+  const rows = g => g.map(([i, x]) => <TaskRow key={i.id} i={i} l={l ? null : x} />)
+  const sorted = g => g.sort(([a], [b]) => X.taskOrder(a, b))
   return (
-    <>
-      <div className="crumbs"><button data-aback="">Home</button><Ic n="chevron-right" px={13} /><b>Tasks</b></div>
-      <div className="heading"><h1>Tasks</h1><span>{`${open.length} open`}</span></div>
-      <Connect />
-      {rem.lists.length > 0 && <div className="tklists" role="group" aria-label="Lists">
-        {Tab({ id: 'all', n: left(own) + left(rem.items), children: 'All' })}
-        {Tab({ id: 'own', n: left(own), children: 'braindump' })}
-        {rem.lists.map(x => <span key={x.id}>{Tab({ id: x.id, n: left(rem.items.filter(i => i.list === x.id)), onContextMenu: x.writable ? e => name(e, x.name, v => renameRemList(x.id, v)) : undefined, children: <><ListMark l={x} />{x.name}</> })}</span>)}
-        <button className="ib" title="New list" aria-label="New list" onClick={e => name(e, '', make)}><Ic n="plus" px={16} /></button>
-      </div>}
-      <div className="tpage">
-        {l ? l.writable && <AddRem key={l.id} l={l} /> : <AddTask />}
-        {groups.map(([n, g]) => g.length > 0 && [
-          !lone && <div key={n} className="tg">{n}</div>,
-          ...g.sort(X.taskOrder).map(i => <TaskRow key={i.id} i={i} inList={!!l} />),
-        ])}
-        {!open.length && <div className="tempty">Nothing to do</div>}
-        {done.length > 0 && <>
-          <button className="sd" data-showdone=""><span>{S.showDone ? 'Hide done' : 'Show done'}</span><span>{done.length}</span></button>
-          {S.showDone && done.sort((a, b) => when(b) - when(a)).map(i => <TaskRow key={i.id} i={i} inList={!!l} />)}
-        </>}
-      </div>
+    <div className="tkb">
+      <nav aria-label="Task lists">
+        <div className="tkh"><h1>Tasks</h1><button className="ib" title="New list" aria-label="New list" aria-haspopup="menu" onClick={add}><Ic n="plus" px={16} /></button></div>
+        <button className={l ? '' : 'on'} aria-pressed={!l} onClick={() => go('all')}><span className="tkb1"><Ic n="inbox" px={16} /></span><b>All</b><em>{left()}</em></button>
+        {shown.map(Row)}
+        {hidden.length > 0 && <button className="tkmore" aria-expanded={hid} onClick={() => setHid(!hid)}><span className="tkb1"><Ic n={hid ? 'chevron-up' : 'chevron-down'} px={16} /></span><b>Hidden lists</b><em>{hidden.length}</em></button>}
+        {hid && hidden.map(Row)}
+      </nav>
+      <section className="tkr" aria-label={l ? l.name : 'All'}>
+        <header>
+          <h2>{l ? l.name : 'All'}</h2><span>{`${open.length} open`}</span>
+          {done.length > 0 && <button className="tksd" data-showdone="" aria-pressed={!!S.showDone}>{S.showDone ? 'Hide done' : 'Show done'}</button>}
+          {l && <button className="ib" title="List settings" aria-label="List settings" aria-haspopup="menu" onClick={e => { const r = e.currentTarget.getBoundingClientRect(); openListMenu(l.key, { left: r.left, right: r.right, top: r.top, bottom: r.bottom }) }}><Ic n="ellipsis" px={16} /></button>}
+        </header>
+        <div className="tkin2" key={l ? l.key : 'all'}>
+          <Connect />
+          {!l || l.kind === OWN ? (l || !by.get(OWN).offTasks) && <AddTask /> : l.writable && <AddIn l={l} />}
+          {groups.map(([n, g]) => g.length > 0 && [!lone && <h3 key={n}>{n}</h3>, ...rows(sorted(g))])}
+          {!open.length && <div className="tempty">Nothing to do</div>}
+          {S.showDone && done.length > 0 && <><h3>Done</h3>{rows(done.sort(([a], [b]) => when(b) - when(a)))}</>}
+        </div>
+      </section>
       <Pop pop={pop} close={close} />
-    </>
+    </div>
   )
 }

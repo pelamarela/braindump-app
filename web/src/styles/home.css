@@ -89,21 +89,55 @@ body.home .content{padding-bottom:0;overflow:hidden}
 .wki time{flex:none;color:var(--muted);font-variant-numeric:tabular-nums}
 .wki.isdone .wkt{color:var(--muted);text-decoration:line-through}
 
-/* Apple Reminders: the lists on the Tasks page, and an opened reminder */
+/* an opened reminder */
 .irow .tarea .kci{color:inherit}
-.tklists{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4);margin:0 0 var(--space-16)}
-.tklists>span{display:contents}
-.tklists button:not(.ib){display:flex;align-items:center;gap:var(--space-8);height:var(--size-control);padding:0 var(--space-16);border-radius:var(--radius-ui);font:var(--text-button);color:var(--muted)}
-.tklists button:not(.ib):is(:hover,.on){color:var(--ink)}
-.tklists button.on{background:var(--soft)}
-.tklists em{font-style:normal;font-weight:400;font-variant-numeric:tabular-nums;color:var(--muted)}
-.trow[data-rem] .tlist .kci{display:inline-grid}
-@media (min-width:861px){.tpage .tmain{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) 120px}}
 .rnote{align-items:flex-start}
 .rnote>.ic{margin-top:var(--space-8)}
 .rnote textarea{flex:1;min-width:0;box-sizing:border-box;padding:6px var(--space-8);margin-left:calc(var(--space-8) * -1);border:var(--stroke-line) solid transparent;border-radius:var(--space-8);background:none;outline:0;resize:none;field-sizing:content;max-height:160px;font:var(--text-body)}
 .rnote textarea:hover{background:var(--soft)}
 .rnote textarea:focus{border-color:var(--ink);background:none}
+
+/* ---------- Tasks: the lists on the left, the chosen one on the right after a line ---------- */
+/* the lists have the same 8 px on both sides: to the side column's line and to the line of the chosen list */
+.tkb{display:grid;grid-template-columns:248px minmax(0,1fr);column-gap:var(--space-8);height:100%;margin-left:calc(var(--space-16) * -1)}
+.tkb nav{display:flex;flex-direction:column;gap:var(--space-4);min-height:0;overflow-x:hidden;overflow-y:auto;padding-bottom:96px}
+.tkh{flex:none;position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;box-sizing:content-box;height:40px;padding:0 var(--space-8) var(--space-16) calc(var(--space-8) + var(--stroke-control));background:var(--page)}
+.tkh h1{margin:0;font:var(--text-page-title)}
+.tkb nav .tkh .ib{min-height:0;border:0}
+.tkb nav button{flex:none;display:flex;align-items:center;gap:var(--space-12);box-sizing:border-box;width:100%;min-height:48px;padding:var(--space-8) var(--space-16) var(--space-8) var(--space-8);border:var(--stroke-control) solid transparent;border-radius:var(--radius-ui);background-clip:padding-box;font:var(--text-task-title);text-align:left}
+.tkb nav button:is(:hover,.on,.dropon){background-color:var(--soft)}
+.tkb nav .dropon{border:var(--stroke-control) dashed var(--ink)}
+.tkb nav b{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}
+.tkb nav em{font-style:normal;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.tkb1{display:grid;place-items:center;flex:none;width:var(--size-row);height:var(--size-row);border-radius:var(--radius-round);background:var(--cv-bg,var(--card));color:var(--cv-fg,var(--ink))}
+.tkem{font-size:var(--fs-reading);line-height:1}
+.tkb nav .tkmore{color:var(--muted)}
+.tkb nav .tkmore b{font-weight:400}
+.tkmore .tkb1{background:none;color:inherit}
+.tkr{display:flex;flex-direction:column;min-width:0;min-height:0;box-sizing:border-box;margin-bottom:var(--space-24);padding-left:var(--space-24);border-left:1px solid var(--hair)}
+.tkr>header{flex:none;display:flex;align-items:center;gap:var(--space-12);height:40px}
+.tkr h2{min-width:0;margin:0;font:var(--text-section-title);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tkr>header span:not(.ic){flex:1;color:var(--muted);font:var(--text-body);white-space:nowrap}
+.tksd{flex:none;height:var(--size-row);min-height:0;font:var(--text-button);color:var(--muted)}
+.tksd:hover{color:var(--ink)}
+.tkr>header .ib{margin-right:calc(var(--space-8) * -1)}
+/* the scroller runs in the empty space beside the rows */
+.tkin2{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;margin:0 calc(var(--space-24) * -1) 0 0;padding:var(--space-8) var(--space-24) 96px 0}
+.tkr h3{margin:var(--space-24) 0 var(--space-4);font:var(--text-card-title)}
+.tkr :is(.trow,.addt){display:flex;align-items:flex-start;gap:var(--space-12);box-sizing:border-box;margin:0;padding:10px 0;border:0;border-bottom:1px solid var(--hair);border-radius:0;background:none!important;box-shadow:none!important;font:var(--text-task-title)}
+.tkr .addt{align-items:center}
+.tkr .addt:focus-within{border-color:var(--ink)}
+.tkr .addt input,.tkr #taskin{min-height:0!important;height:20px;padding:0;font:var(--text-task-title);font-weight:400}
+.tkr .tcheck{box-sizing:border-box;width:var(--size-icon);height:var(--size-icon);min-height:0;margin:2px 0;font-size:9px;line-height:1}
+.tkr .trow .tt{flex:1;min-width:0;font:var(--text-task-title);overflow-wrap:anywhere}
+.tkr .trow.isdone .tt{font-weight:400}
+.tkin{flex:none;display:flex;flex-direction:column;gap:var(--space-4);width:168px;font:var(--text-small);line-height:20px;color:var(--muted)}
+.tkl{display:flex;align-items:flex-start;gap:var(--space-8);min-width:0;overflow-wrap:anywhere}
+.tkl>:first-child{flex:none;height:20px;display:inline-grid;place-items:center}
+.tkl .tkem{font-size:12px}
+.tkdue{flex:none;width:104px;text-align:right;font:var(--text-small);line-height:20px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tkdue .late{color:var(--danger)}
+@media (min-width:861px){body.taskspage .content{padding-bottom:0;overflow:hidden}}
 
 /* what follows the cursor while dragging */
 .dragcard{position:fixed;left:-999px;top:0;display:flex;align-items:center;gap:var(--space-12);box-sizing:border-box;max-width:320px;height:48px;padding:0 var(--space-16);border-radius:var(--radius-row);background:var(--card);border:1px solid var(--line);font:var(--text-task-title);white-space:nowrap}
@@ -156,6 +190,13 @@ body.home .content{padding-bottom:0;overflow:hidden}
 /* narrow windows and phones: one under the other, the page scrolls */
 @media (max-width:860px){
   body.home .content{overflow:auto}
+  .tkb{display:block;height:auto;margin-left:0}
+  .tkb nav{flex-direction:row;flex-wrap:wrap;overflow:visible;padding:0 0 var(--space-16)}
+  .tkh{width:100%}
+  .tkb nav button{width:auto}
+  .tkr{margin:0;padding:0;border:0}
+  .tkin2{overflow:visible;margin:0;padding:var(--space-8) 0 0}
+  .tkin{width:104px}.tkdue{width:72px}
   .foc{display:block;height:auto}
   .inb{margin:0;padding:0;overflow:visible}
   .wkp{margin:var(--space-24) 0 0}

@@ -49,7 +49,7 @@ async function loadState() {
   // Shopping things come separately and never mix into the library; tags used only there stay out of it too
   S.shop = st.shop || []; S.giftBlocks = st.giftBlocks || []; S.giftPeople = st.giftPeople || [];
   const libTags = new Set(st.items.flatMap(i => i.tags)); S.shopOnlyTags = new Set(S.shop.flatMap(i => i.tags).filter(t => !libTags.has(t)));
-  setTaxonomy(st); S.items = st.items; S.budgets = st.budgets || []; S.spending = st.spending || []; S.has_key = !!st.has_key;
+  setTaxonomy(st); S.items = st.items; S.budgets = st.budgets || []; S.spending = st.spending || []; S.listPrefs = st.listPrefs || {}; S.has_key = !!st.has_key;
   return true;
 }
 

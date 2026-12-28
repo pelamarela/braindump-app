@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { L } from '../core/start.js'
+import { setList } from '../lists/data.js'
 import { Ic, AreaMark } from '../common/bits.jsx'
 import { Thumb } from '../library/Library.jsx'
 import TagInput from '../common/TagInput.jsx'
@@ -103,7 +104,7 @@ function Plist({ id }) {
     <div className="plist" id="plist">
       <div className="h2">Tasks{ts.length > 0 && <>{' '}<em>{`${done.length}/${ts.length}`}</em></>}</div>
       {[...open, ...done].map(t => (
-        <div key={t.id} className={'srow' + (t.done ? ' isdone' : '')}>
+        <div key={t.id} data-task={t.id} className={'srow' + (t.done ? ' isdone' : '')}>
           <div className="shead"><button className={'tcheck ' + (t.done ? 'done' : '')} data-ltick={t.id} aria-label={'Done: ' + t.title} aria-pressed={t.done ? 'true' : 'false'}></button><button className="lopen" data-lopen={t.id}>{t.title}</button></div>
         </div>
       ))}
@@ -213,11 +214,13 @@ function PanelBody({ id }) {
             </div>
           </div>
           {i.kind === 'list' && (
-            <div className="field"><label>Tasks</label>
-              <select id="phide" aria-label="Show in Tasks" defaultValue={i.hide_tasks ? '1' : ''} onChange={async e => { await X.patch(id, { hide_tasks: !!e.target.value }); X.renderSide(); X.renderBody() }}>
-                <option value="">Show in Tasks</option><option value="1">Keep out of Tasks</option>
-              </select>
-            </div>
+            [['Home', 'off_home', 'Show on Home', 'Hide from Home'], ['Tasks', 'hide_tasks', 'Show in Tasks', 'Hide from Tasks']].map(([n, k, yes, no]) => (
+              <div key={k} className="field"><label>{n}</label>
+                <select id={'p' + k} aria-label={yes} value={i[k] ? '1' : ''} onChange={async e => { await setList({ kind: 'item', id }, { [k]: !!e.target.value }); redraw() }}>
+                  <option value="">{yes}</option><option value="1">{no}</option>
+                </select>
+              </div>
+            ))
           )}
           <div className="field" style={{ alignItems: 'start' }}><label style={{ paddingTop: 5 }}>Tags</label>
             <div className="tagedit" id="ptags" onClick={e => { const b = e.target.closest('[data-rm]'); if (b) { X.patch(id, { tags: i.tags.filter(t => t !== b.dataset.rm) }); open(); X.refreshLists() } }}>

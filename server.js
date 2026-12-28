@@ -81,7 +81,7 @@ function noteLines(body) {
 }
 
 const URL_ONLY = /^(https?:\/\/\S+)$/i;
-const EDITABLE = ['kind', 'title', 'body', 'url', 'brand', 'price', 'area_id', 'horizon_id', 'summary', 'keywords', 'image_desc', 'done', 'is_new', 'in_import', 'pinned', 'tags', 'created_at', 'due', 'areas', 'list_id', 'hide_tasks', 'month', 'cost', 'bought', 'shop_x', 'shop_y', 'shop_small', 'gift_for', 'gift_person'];
+const EDITABLE = ['kind', 'title', 'body', 'url', 'brand', 'price', 'area_id', 'horizon_id', 'summary', 'keywords', 'image_desc', 'done', 'is_new', 'in_import', 'pinned', 'tags', 'created_at', 'due', 'areas', 'list_id', 'hide_tasks', 'off_home', 'month', 'cost', 'bought', 'shop_x', 'shop_y', 'shop_small', 'gift_for', 'gift_person'];
 // a picture that is already in braindump (dragged out of a note, for example): its file, or null
 function ownPicture(link) {
   let u; try { u = new URL(link); } catch { return null; }
@@ -239,7 +239,15 @@ async function handleApi(req, res, url) {
 
   if (p === '/api/state' && m === 'GET') {
     const all = store.allItems();
-    return send(res, 200, { ...taxonomy(), items: all.filter(i => !store.APART.has(i.source)), shop: all.filter(i => store.APART.has(i.source)), giftBlocks: store.giftBlocks(), giftPeople: store.giftPeople(), budgets: store.budgets(), spending: store.spending(), has_key: hasKey() });
+    return send(res, 200, { ...taxonomy(), items: all.filter(i => !store.APART.has(i.source)), shop: all.filter(i => store.APART.has(i.source)), giftBlocks: store.giftBlocks(), giftPeople: store.giftPeople(), budgets: store.budgets(), spending: store.spending(), listPrefs: store.listPrefs(), has_key: hasKey() });
+  }
+
+  // ----- settings of a task list that is not an item (Apple Reminders lists, tasks without a list) -----
+  if (p === '/api/list-prefs' && m === 'PATCH') {
+    const b = await readJson(req), f = {};
+    if (typeof b.id !== 'string' || !b.id || b.id.length > 200) throw new HttpError(400, 'Unknown list');
+    for (const k of ['off_home', 'hide_tasks']) if (k in b) f[k] = !!b[k];
+    return send(res, 200, { listPrefs: store.setListPrefs(b.id, f) });
   }
 
   // ----- Outside links: always the Mac's default browser -----

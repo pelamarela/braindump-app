@@ -28,11 +28,11 @@ export function Pop({ pop, close }) {
     if (!pop) return
     setSure(null)
     const out = e => { if (ref.current && !ref.current.contains(e.target)) close() }
-    const key = e => { if (e.key === 'Escape') { e.preventDefault(); close() } }
+    const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close() } }
     const scroll = e => { if (ref.current && !ref.current.contains(e.target)) close() }
-    document.addEventListener('pointerdown', out, true); document.addEventListener('keydown', key); document.addEventListener('scroll', scroll, true)
+    document.addEventListener('pointerdown', out, true); document.addEventListener('keydown', key, true); document.addEventListener('scroll', scroll, true)
     const f = ref.current && ref.current.querySelector('input,button'); if (f) f.focus({ preventScroll: true })
-    return () => { document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', key); document.removeEventListener('scroll', scroll, true) }
+    return () => { document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', key, true); document.removeEventListener('scroll', scroll, true) }
   }, [pop, close])
   if (!pop) return null
   const style = at ? { left: at.x, top: at.y } : { left: -9999, top: 0 }
@@ -47,7 +47,7 @@ export function Pop({ pop, close }) {
           {it.person && <Av p={it.person} />}
           {it.svg && <span className="gpf" dangerouslySetInnerHTML={{ __html: it.svg }}></span>}
           {it.icon && <Ic n={it.icon} px={16} />}
-          <span className="gpl">{it.danger && sure === k ? 'Click again to delete' : it.label}</span>
+          <span className="gpl">{it.danger && sure === k ? it.sure || 'Click again to delete' : it.label}</span>
           {it.on && <Ic n="check" px={16} />}
           {it.right && <span className="gpr">{it.right}</span>}
         </button>

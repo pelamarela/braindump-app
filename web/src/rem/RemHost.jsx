@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Ic } from '../common/bits.jsx'
 import { Float } from '../cal/Event.jsx'
-import { Pop } from '../gifts/Pop.jsx'
 import { deleteRem, openRem, rem, remById, saveRem, setOpener, useRem } from './data.js'
 
 export const ListMark = ({ l, px = 16 }) => l.icon ? <span className="kci" style={{ '--cal': l.color }}><Ic n={l.icon} px={px} /></span> : null
@@ -38,10 +37,9 @@ function RemCard({ i, rect, close }) {
   )
 }
 
-// One place for every reminder on any page: a tick, a click (opens it) and a right click (the same menu as other items)
+// One place for every reminder on any page: a tick and a click (opens it); right click is in common/ItemMenu.jsx
 export default function RemHost() {
-  const [card, setCard] = useState(null), [pop, setPop] = useState(null)
-  const close = useCallback(() => setPop(null), [])
+  const [card, setCard] = useState(null)
   useRem()
   useEffect(() => {
     setOpener((id, rect) => setCard({ id, rect }))
@@ -51,21 +49,9 @@ export default function RemHost() {
       const el = e.target.closest('#content [data-rem]')
       if (el && !e.target.closest('.iwhen')) { const b = el.getBoundingClientRect(); openRem(el.dataset.rem, { left: e.clientX, right: e.clientX, top: b.bottom, bottom: b.bottom }) }
     }
-    const menu = e => {
-      const el = e.target.closest('#content [data-rem]'), i = el && remById(el.dataset.rem); if (!i) return
-      e.preventDefault()
-      const rect = { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY - 8 }, at = { rect, align: 'left', label: i.title }
-      const open = { label: 'Open', icon: 'maximize-2', act: () => openRem(i.id, rect) }
-      setPop({ ...at, items: i.l.writable ? [
-        open,
-        { label: 'Rename', icon: 'pencil', keep: true, act: () => setPop({ ...at, rename: { title: i.title, submit: title => saveRem(i.id, { title }) } }) },
-        ...(rem.lists.filter(l => l.writable).length > 1 ? [{ label: 'Move to list', icon: 'folder-input', keep: true, act: () => setPop({ ...at, items: rem.lists.filter(l => l.writable).map(l => ({ label: l.name, icon: l.icon, on: l.id === i.list, act: () => l.id !== i.list && saveRem(i.id, { list: l.id }) })) }) }] : []),
-        { label: 'Delete', icon: 'trash-2', danger: true, act: () => deleteRem(i.id) },
-      ] : [open] })
-    }
-    document.addEventListener('click', click); document.addEventListener('contextmenu', menu)
-    return () => { setOpener(null); document.removeEventListener('click', click); document.removeEventListener('contextmenu', menu) }
+    document.addEventListener('click', click)
+    return () => { setOpener(null); document.removeEventListener('click', click) }
   }, [])
   const i = card && remById(card.id)
-  return <>{i && <RemCard key={i.id} i={i} rect={card.rect} close={() => setCard(null)} />}<Pop pop={pop} close={close} /></>
+  return i ? <RemCard key={i.id} i={i} rect={card.rect} close={() => setCard(null)} /> : null
 }

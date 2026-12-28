@@ -9,13 +9,14 @@ import { say } from '../brand/data.js'
 export const rem = { access: 'none', lists: [], items: [], error: '' }
 const subs = new Set()
 const tell = () => { subs.forEach(f => f()); const X = L(); if (X && X.renderSide) X.renderSide() }
+export const redrawRems = tell
 export const onRem = f => { subs.add(f); start(); return () => { subs.delete(f) } }
 
 const plain = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 const WORDS = [[/essential|grocer|hrana|spar|mercator|lidl/, 'shopping-basket'], [/shop|nakup|buy|kupi/, 'shopping-bag'], [/some ?day|later|enkrat/, 'calendar-days'], [/job|work|sluzb|delo|office/, 'briefcase'],
   [/home|\bdom\b|doma|house/, 'house'], [/gift|daril/, 'gift'], [/famil|druzin|friend|prijatel/, 'users'], [/travel|trip|potovan/, 'plane'], [/read|book|knjig/, 'bookmark'], [/health|zdrav/, 'heart']]
 // a list named with an emoji already has its own picture
-const iconFor = n => /\p{Extended_Pictographic}/u.test(n) ? null : (WORDS.find(([r]) => r.test(plain(n))) || [0, 'list-todo'])[1]
+export const iconFor = n => /\p{Extended_Pictographic}/u.test(n) ? null : (WORDS.find(([r]) => r.test(plain(n))) || [0, 'list-todo'])[1]
 
 const shape = r => ({ ...r, rid: r.id, id: 'r:' + r.id, rem: true, kind: 'todo', created_at: r.created, tags: [], l: rem.lists.find(l => l.id === r.list) })
 let turn = 0
@@ -46,7 +47,6 @@ export function useRem() { const [, redraw] = useReducer(x => x + 1, 0); useEffe
 
 export const isRem = id => typeof id === 'string' && id.startsWith('r:')
 export const remById = id => rem.items.find(i => i.id === id)
-export const openRems = () => rem.items.filter(i => !i.done)
 export const remsOn = k => rem.items.filter(i => i.due === k)
 
 /* ---------- changing: shows at once, goes back if Reminders says no ---------- */
@@ -65,6 +65,7 @@ export function saveRem(id, f) {
 export const addRem = (list, title) => change({ op: 'remSave', list, title })
 export const deleteRem = id => { const i = remById(id); return i && change({ op: 'remDelete', id: i.rid }, l => l.filter(x => x.id !== id)) }
 export const newRemList = name => change({ op: 'remNewList', name })
+export const deleteRemList = list => change({ op: 'remDeleteList', list }, l => l.filter(x => x.list !== list))
 export const renameRemList = (list, name) => change({ op: 'remRenameList', list, name })
 
 /* ---------- what any row with a task carries, so the shared handlers know whose it is ---------- */

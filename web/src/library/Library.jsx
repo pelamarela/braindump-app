@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { L } from '../core/start.js'
+import { openOnHome } from '../lists/data.js'
 import { Ic, AreaMark } from '../common/bits.jsx'
 import Masonry from '../home/Masonry.jsx'
 import { TaskTile } from '../home/Home.jsx'
-import { openRems, useRem } from '../rem/data.js'
+import { useRem } from '../rem/data.js'
 import When from '../cal/When.jsx'
 import Brick, { Card, NewListTile } from '../home/Brick.jsx'
 
@@ -150,7 +151,7 @@ export default function Library() {
   // All on Home: the open tasks are one list on top, as in Focused; the filters show them as tiles again
   let lead
   if (all && mosaic && !narrowed && !S.f.kind && !S.selMode) {
-    const open = [...X.openTodos(), ...openRems()].sort(X.taskOrder), inList = new Set(open.map(i => i.id))
+    const open = openOnHome().sort(X.taskOrder), inList = new Set(open.map(i => i.id))
     items = items.filter(i => !inList.has(i.id)); lead = <TaskTile tasks={open} setWhen={setWhen} />
   }
   // in an opened Area, tasks can be dragged into a list, between lists, or back out

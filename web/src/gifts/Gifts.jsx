@@ -87,6 +87,8 @@ export default function Gifts() {
     setPop({ ...at(el, e), label: 'Gift', items })
   }
   const tileMenu = (el, e, o) => setPop({ ...at(el, e), label: 'Occasion', items: [
+    // one whose month has passed is over by itself, so there is nothing to reopen
+    ...(!X.isPast(o) ? [{ label: 'Complete', icon: 'circle-check', act: () => X.completeOccasion(o.id, true) }] : o.done && !X.monthOver(o) ? [{ label: 'Reopen', icon: 'undo-2', act: () => X.completeOccasion(o.id, false) }] : []),
     { label: 'Change', icon: 'pencil', keep: true, act: () => setPop({ ...at(el, e), form: { name: o.name, month: o.month, button: 'Save', submit: (name, month) => X.changeOccasion(o.id, name, month) } }) },
     { label: 'Delete occasion', icon: 'trash-2', danger: true, act: () => X.deleteOccasion(o.id) },
   ] })
@@ -167,10 +169,10 @@ export default function Gifts() {
   /* ---------- everyone ---------- */
   const forP = S.giftFor && X.person(S.giftFor)
   const ideasText = n => n === 1 ? '1 idea' : n + ' ideas'
-  const sections = {}, waiting = []
+  const sections = {}, waiting = [], over = []
   X.occasions().forEach(o => {
     const who = X.person(o.person_id); if (!who) return
-    if (X.isPast(o)) return
+    if (X.isPast(o)) { over.push(o); return }
     (sections[o.month || ''] = sections[o.month || ''] || []).push(o)
   })
   X.people().forEach(q => { if (!X.upcomingOf(q.id).length) waiting.push(q) })
@@ -182,7 +184,7 @@ export default function Gifts() {
       <div className="gtile" data-gdrop={'person:' + who.id} role="button" tabIndex={0} aria-label={who.name + (o ? ', ' + X.occName(o) : '')}
         onClick={() => X.goGift(who.id)} onKeyDown={e => { if (e.key === 'Enter') X.goGift(who.id) }}
         onContextMenu={o ? e => { e.preventDefault(); tileMenu(e.currentTarget, e, o) } : undefined}>
-        <div className="gtth"><Av p={who} /><b>{who.name}</b>{o && o.name && <span className="gpill">{done && <Ic n="check" px={14} />}{done ? X.occDone(o) : o.name}</span>}{o && !o.name && done && <span className="gpill"><Ic n="check" px={14} />{X.occDone(o)}</span>}{o && <More label="Change or delete occasion" menu={el => tileMenu(el, null, o)} />}</div>
+        <div className="gtth"><Av p={who} /><b>{who.name}</b>{o && o.name && <span className="gpill">{done && <Ic n="check" px={14} />}{done ? X.occDone(o) : o.name}</span>}{o && !o.name && done && <span className="gpill"><Ic n="check" px={14} />{X.occDone(o)}</span>}{o && <More label="Complete, change or delete" menu={el => tileMenu(el, null, o)} />}</div>
         {its.length
           ? <div className="gtil">{its.map(i => <div key={i.id} className="gti"><Thumb i={i} /><Text i={i} /></div>)}</div>
           : <div className="gempty"><span className="gslot"><Ic n="gift" px={16} /></span><span>{empty}</span></div>}
@@ -213,6 +215,10 @@ export default function Gifts() {
           </section>
         ))}
         {waiting.length > 0 && <section className="gsec"><h2>No occasion yet</h2><div className="gtiles">{waiting.map(q => <Tile key={q.id} q={q} />)}</div></section>}
+        {over.length > 0 && <section className="gsec">
+          <button className="gover" aria-expanded={!!S.giftOver} onClick={() => { S.giftOver = !S.giftOver; again(n => n + 1) }}>{S.giftOver ? 'Hide completed' : 'Show completed'}<em>{over.length}</em></button>
+          {S.giftOver && <div className="gtiles">{over.sort((a, b) => (b.month || '').localeCompare(a.month || '') || byName(a, b)).map(o => <Tile key={o.id} o={o} done />)}</div>}
+        </section>}
         {!X.people().length && <p className="gnone">Nothing here</p>}
       </section>
       {Tray}

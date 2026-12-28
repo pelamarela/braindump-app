@@ -1,4 +1,4 @@
-import { openRems } from '../rem/data.js'
+import { offTasks, openInTasks } from '../lists/data.js'
 import { __late } from './late.js'
 import { tok, fam } from '../design/tokens.js'
 
@@ -75,8 +75,8 @@ const boredItems = () => { const h = boredH(); return h ? __late.S.items.filter(
 const inArea = () => __late.S.f.area && !__late.S.f.q.trim() && !__late.S.ask ? __late.areaById(__late.S.f.area) : null;
 // an opened brand guidebook (web/src/brand)
 const isBrand = () => { const a = inArea(); return !!a && a.kind === 'brand' && __late.S.view !== 'canvas'; };
-// tasks in a list that is kept out of Tasks only show in that list
-const inMainTasks = i => !(i.list_id && (__late.item(i.list_id) || {}).hide_tasks);
+// tasks in a list that is kept out of Tasks (lists/data.js) only show in that list
+const inMainTasks = i => !offTasks(i);
 const openTodos = () => __late.S.items.filter(i => i.kind === 'todo' && !i.done && !i.in_import && inMainTasks(i));
 function initLayout() { __late.S.lexp = new Set(); __late.S.mode = 'home'; __late.S.pinsAll = false; __late.S.areasAll = false; __late.S.restAll = false; }
 
@@ -84,7 +84,7 @@ function initLayout() { __late.S.lexp = new Set(); __late.S.mode = 'home'; __lat
 // The left column itself is drawn by React (web/src/side/Side.jsx); this asks it to redraw.
 function renderSide() {
   if (window.__renderSide) window.__renderSide();
-  const n = openTodos().length + openRems().length, tb = document.getElementById('tabn'); if (tb) tb.textContent = n || '';
+  const n = openInTasks().length, tb = document.getElementById('tabn'); if (tb) tb.textContent = n || '';
   syncTabs();
 }
 // An opened Area: its folder, name and count on top of the items; its horizons, tags and sub-areas narrow it

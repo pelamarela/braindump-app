@@ -65,6 +65,11 @@ button.gpill:hover{background:var(--hair)!important}
 .gempty{display:flex;align-items:center;gap:var(--space-12);font:var(--text-meta);color:var(--muted);min-width:0}
 .gslot{flex:none;width:var(--size-control);height:var(--size-control);border-radius:var(--radius-row);border:var(--stroke-control) dashed var(--focus);display:grid;place-items:center;color:var(--faint)}
 
+.gover{display:flex;align-items:center;gap:var(--space-8);height:var(--size-row);font:var(--text-button)!important;color:var(--muted)!important}
+.gover:hover{color:var(--ink)!important}
+.gover em{font-style:normal;font-weight:400;font-variant-numeric:tabular-nums}
+.gover+.gtiles{margin-top:var(--space-12)}
+
 /* a person's letter */
 .gav{flex:none;display:grid;place-items:center;border-radius:var(--radius-round);background:var(--pl);color:var(--pd);font-weight:var(--fw-button);line-height:1}
 .gav-xs{width:var(--size-icon);height:var(--size-icon);font-size:var(--fs-caps-label)}

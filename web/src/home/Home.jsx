@@ -7,7 +7,8 @@ import { DayShape } from './DayShape.jsx'
 import { DAYS, addDays, eventsOn, fullOn, hourOn, keyOf, mon3, useCal, weekStart } from '../cal/data.js'
 import { Away } from '../cal/Away.jsx'
 import { EventCard, EventForm, draftOf } from '../cal/Event.jsx'
-import { hourOf, idOf, openRems, rem, tickOf, useRem } from '../rem/data.js'
+import { offHome as listOff, openOnHome } from '../lists/data.js'
+import { hourOf, idOf, rem, tickOf, useRem } from '../rem/data.js'
 import { ListMark } from '../rem/RemHost.jsx'
 import When, { under } from '../cal/When.jsx'
 
@@ -68,7 +69,8 @@ const WeekEvent = ({ e, k, open }) => (
 
 // An Area can be kept off Home (Area settings), with everything inside it. Something that is also in another Area still shows.
 const offHome = (X, id) => { for (let a = X.areaById(id), n = 0; a && n < 20; a = a.parent_id != null && X.areaById(a.parent_id), n++) if (a.off_home) return a; return null }
-const onHome = (X, i) => { const l = X.areasOf(i).filter(a => X.areaById(a)); return !l.length || l.some(a => !offHome(X, a)) }
+// so can one task list (lists/data.js), wherever it is
+const onHome = (X, i) => { if (listOff(i)) return false; if (i.rem) return true; const l = X.areasOf(i).filter(a => X.areaById(a)); return !l.length || l.some(a => !offHome(X, a)) }
 
 function Week({ off, setOff }) {
   const X = L(), S = X.S, today = X.todayStr(), from = addDays(weekStart(new Date()), off * 7), to = addDays(from, 6)
@@ -77,7 +79,7 @@ function Week({ off, setOff }) {
   const days = DAYS.map((name, n) => { const d = addDays(from, n); return { name, n, d, k: keyOf(d) } })
   const on = new Map(days.map(d => [d.k, []]))
   S.items.forEach(i => { if (i.due && on.has(i.due) && !i.in_import && onHome(X, i)) on.get(i.due).push(i) })
-  rem.items.forEach(i => { if (on.has(i.due)) on.get(i.due).push(i) })
+  rem.items.forEach(i => { if (on.has(i.due) && onHome(X, i)) on.get(i.due).push(i) })
   // today is always in sight, however full the days before it are
   const box = useRef(null), first = days[0].k
   useEffect(() => {
@@ -119,7 +121,7 @@ export default function Home() {
   useRem()
   // no day yet; a task whose day passed before this week comes back here, so it is never lost
   const monday = keyOf(weekStart(new Date()))
-  const tasks = [...X.openTodos().filter(i => onHome(X, i)), ...openRems()].filter(i => !i.due || i.due < monday).sort(X.taskOrder)
+  const tasks = openOnHome().filter(i => onHome(X, i)).filter(i => !i.due || i.due < monday).sort(X.taskOrder)
   const recent = S.items.filter(i => !i.in_import && !i.due && !i.done && i.kind !== 'todo' && onHome(X, i)).sort((x, y) => y.created_at - x.created_at).slice(0, 12)
   return (
     <div className="foc">

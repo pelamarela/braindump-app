@@ -16,7 +16,9 @@ const people = () => (S.giftPeople || []).slice().sort((a, b) => a.id - b.id)
 const person = id => (S.giftPeople || []).find(p => p.id === id)
 const occasions = () => S.giftBlocks || []
 const occasion = id => occasions().find(o => o.id === id)
-const isPast = o => !!(o && o.month && o.month < nowKey())
+// over: its month has passed, or it was marked as completed
+const monthOver = o => !!(o && o.month && o.month < nowKey())
+const isPast = o => !!(o && (o.done || monthOver(o)))
 const upcomingOf = pid => occasions().filter(o => o.person_id === pid && !isPast(o)).sort(byMonth)
 const byMonth = (a, b) => (a.month || '9999').localeCompare(b.month || '9999') || a.id - b.id
 const byNew = (a, b) => b.created_at - a.created_at
@@ -49,11 +51,13 @@ function chooseOptions(pid) {
   const mine = upcomingOf(pid), out = mine.map(o => ({ id: o.id, name: occName(o), when: occWhen(o) }))
   const has = n => mine.some(o => o.name === n)
   const year = new Date().getFullYear()
-  if (!has('Christmas')) out.push({ make: { name: 'Christmas', month: year + '-12' }, name: 'Christmas', when: '25 Dec' })
+  // one that is already completed is offered for the year after
+  const over = (n, month) => occasions().some(o => o.person_id === pid && o.done && o.name === n && o.month === month)
+  if (!has('Christmas')) out.push({ make: { name: 'Christmas', month: (over('Christmas', year + '-12') ? year + 1 : year) + '-12' }, name: 'Christmas', when: '25 Dec' })
   const lastBday = occasions().filter(o => o.person_id === pid && o.name === 'Birthday' && o.month).sort(byMonth).pop()
   if (!has('Birthday') && lastBday) {
     let y = Number(lastBday.month.slice(0, 4)); const m = lastBday.month.slice(5)
-    while (y + '-' + m < nowKey()) y++
+    while (y + '-' + m < nowKey() || over('Birthday', y + '-' + m)) y++
     out.push({ make: { name: 'Birthday', month: y + '-' + m }, name: 'Birthday', when: monthShort(y + '-' + m) })
   }
   return out
@@ -114,6 +118,7 @@ async function addOccasion(pid, name, month) {
   return r.giftBlocks.slice().sort((a, b) => a.id - b.id).pop().id
 }
 async function changeOccasion(id, name, month) { const r = await api('PATCH', '/api/giftblocks/' + id, { name, month }); if (r && r.giftBlocks) S.giftBlocks = r.giftBlocks; redraw() }
+async function completeOccasion(id, done) { const r = await api('PATCH', '/api/giftblocks/' + id, { done }); if (r && r.giftBlocks) S.giftBlocks = r.giftBlocks; redraw() }
 async function deleteOccasion(id) {
   const r = await api('DELETE', '/api/giftblocks/' + id); if (r && r.giftBlocks) S.giftBlocks = r.giftBlocks
   S.shop.forEach(i => { if (i.gift_for === id) { i.gift_for = null; i.bought = false } }); redraw()
@@ -176,7 +181,7 @@ document.addEventListener('pointercancel', endDrag)
 const isGift = () => S.mode === 'gift' && !S.f.q.trim() && !S.ask
 
 Object.assign(__late, {
-  isGift, goGift, giftTake, people, person, occasion, occasions, isPast, upcomingOf, unassigned, ideasOf, chosenFor, giftsOf,
+  isGift, goGift, giftTake, people, person, occasion, occasions, isPast, monthOver, completeOccasion, upcomingOf, unassigned, ideasOf, chosenFor, giftsOf,
   monthTitle, monthShort, occName, occDone, occWhen, nextMonths, chooseOptions, addGift, forPerson, choose, backToIdeas, editGift, deleteGift,
   addOccasion, changeOccasion, deleteOccasion, addPerson, renamePerson, deletePerson, gitem,
 })

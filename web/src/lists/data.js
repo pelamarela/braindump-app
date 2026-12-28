@@ -1,0 +1,69 @@
+import { L } from '../core/start.js'
+import { deleteRemList, iconFor, newRemList, redrawRems, rem, renameRemList } from '../rem/data.js'
+
+// Every task list is the same kind of thing, wherever it was made: braindump's loose tasks ('own'), a list in an Area
+// (an item of kind 'list', key 'i:12') and an Apple Reminders list (key: its own id). The Tasks page, Home, folders,
+// menus and settings all go through here. A list can be kept off Home (off_home) and out of Tasks (hide_tasks):
+// for a list in braindump that is saved on the item, for the others in list_prefs (S.listPrefs).
+export const OWN = 'own'
+const prefs = k => (L().S.listPrefs || {})[k] || {}
+
+// Reminders colours become the nearest soft shade of the app; two lists get two shades while there are enough
+const SHADES = [['orange', 28], ['yellow', 50], ['teal', 185], ['blue', 205], ['purple', 270], ['pink', 340]]
+function hue(hex) {
+  const [r, g, b] = [1, 3, 5].map(k => parseInt(String(hex).slice(k, k + 2), 16) / 255), top = Math.max(r, g, b), d = top - Math.min(r, g, b)
+  return !d ? 0 : 60 * (top === r ? ((g - b) / d + 6) % 6 : top === g ? (b - r) / d + 2 : (r - g) / d + 4)
+}
+function shades(lists) {
+  const used = new Set(), out = new Map()
+  lists.forEach(l => {
+    const h = hue(l.color), near = SHADES.map(([n, x]) => [n, Math.min(Math.abs(x - h), 360 - Math.abs(x - h))]).sort((a, b) => a[1] - b[1]).map(([n]) => n)
+    const n = near.find(x => !used.has(x)) || near[0]; used.add(n); out.set(l.id, n)
+  })
+  return out
+}
+
+export function allLists() {
+  const X = L(), sh = shades(rem.lists), own = prefs(OWN)
+  const made = X.S.items.filter(i => i.kind === 'list').sort((x, y) => x.created_at - y.created_at)
+  return [
+    { key: OWN, kind: OWN, name: 'braindump', icon: 'list-checks', shade: 'green', offHome: !!own.off_home, offTasks: !!own.hide_tasks, writable: true },
+    ...made.map(i => ({ key: 'i:' + i.id, kind: 'item', id: i.id, item: i, name: i.title, icon: iconFor(i.title), offHome: !!i.off_home, offTasks: !!i.hide_tasks, writable: true })),
+    ...rem.lists.map(l => ({ key: l.id, kind: 'rem', id: l.id, name: l.name, icon: l.icon, color: l.color, shade: sh.get(l.id), offHome: !!prefs(l.id).off_home, offTasks: !!prefs(l.id).hide_tasks, writable: l.writable })),
+  ]
+}
+export const listByKey = k => allLists().find(l => l.key === k)
+// the list a task is in
+export const keyOf = i => i.rem ? i.list : i.list_id && L().item(i.list_id) ? 'i:' + i.list_id : OWN
+
+const off = (i, what) => { const l = !i.rem && i.list_id && L().item(i.list_id); return !!(l ? l[what] : prefs(keyOf(i))[what]) }
+export const offHome = i => i.kind === 'list' ? !!i.off_home : i.kind === 'todo' && off(i, 'off_home')
+export const offTasks = i => off(i, 'hide_tasks')
+export const allTasks = () => [...L().S.items.filter(i => i.kind === 'todo' && !i.in_import), ...rem.items]
+export const openInTasks = () => allTasks().filter(i => !i.done && !offTasks(i))
+export const openOnHome = () => allTasks().filter(i => !i.done && !offHome(i))
+
+/* ---------- settings of one list ---------- */
+const again = () => { L().refreshLists(); redrawRems() }
+export async function setList(l, f) {
+  const X = L(), S = X.S
+  if (l.kind === 'item') { const p = X.patch(l.id, f); again(); await p; again(); return }
+  S.listPrefs = { ...S.listPrefs, [l.key]: { ...prefs(l.key), ...f } }; again()
+  const r = await X.api('PATCH', '/api/list-prefs', { id: l.key, ...f }); if (r && r.listPrefs) { S.listPrefs = r.listPrefs; again() }
+}
+export async function renameList(l, name) {
+  if (l.kind === 'rem') return renameRemList(l.id, name)
+  const X = L(); await X.patch(l.id, { title: name }); again(); if (X.S.sel === l.id) X.openPanel(l.id)
+}
+// the tasks of a braindump list stay, without a list; a Reminders list takes its reminders with it (Reminders has no loose ones)
+export async function deleteList(l) {
+  if (l.kind === 'rem') return deleteRemList(l.id)
+  await L().delItem(l.id)
+  L().S.items.forEach(i => { if (i.list_id === l.id) i.list_id = null }); again()
+}
+// a new list, in braindump or in Reminders; answers with its key
+export async function newList(name, inRem) {
+  if (inRem) { const r = await newRemList(name); return r && r.id }
+  const X = L(), it = await X.api('POST', '/api/items', { kind: 'list', text: name }); if (!it || it.kind !== 'list') return null
+  X.S.items.unshift(it); again(); return 'i:' + it.id
+}

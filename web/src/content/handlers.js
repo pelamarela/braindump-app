@@ -11,7 +11,7 @@ export function attachHandlers() {
   let dragTask = null
   const dragged = () => (isRem(dragTask) ? remById(dragTask) : L().item(dragTask)) || {}
   const dropZone = e => {
-    const z = e.target.closest && e.target.closest(isRem(dragTask) ? '[data-dropday]' : '[data-droplist],[data-dropday]')
+    const z = e.target.closest && e.target.closest(isRem(dragTask) ? '[data-dropday],[data-dropremlist]' : '[data-droplist],[data-dropday]')
     // Home's Inbox takes back only what has a day
     if (z && z.dataset.dropday === '' && !dragged().due) return null
     return z
@@ -27,7 +27,7 @@ export function attachHandlers() {
   c.addEventListener('dragstart', e => {
     const el = e.target.closest && e.target.closest('[data-id][draggable="true"],[data-rem][draggable="true"]'); if (!el) return
     dragTask = el.dataset.rem || +el.dataset.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragTask))
-    if (el.closest('.foc')) dragCard(e, dragged())
+    if (el.closest('.foc,.tkb')) dragCard(e, dragged())
     setTimeout(() => el.classList.add('dragging'))
   })
   c.addEventListener('dragover', e => {
@@ -39,6 +39,7 @@ export function attachHandlers() {
   c.addEventListener('drop', async e => {
     const X = L(), z = dropZone(e), id = dragTask; dragTask = null; clearDrop(); if (!z || id == null) return
     e.preventDefault()
+    if (isRem(id) && z.dataset.dropremlist) { const r = remById(id); if (r && r.list !== z.dataset.dropremlist) saveRem(id, { list: z.dataset.dropremlist }); return }
     if (isRem(id)) { const r = remById(id), day = z.dataset.dropday || null; if (r && (r.due || null) !== day) saveRem(id, { due: day }); return }
     const t = X.item(id)
     // a day in the Home week: give the item that date (the Tasks box, with an empty day, clears it)

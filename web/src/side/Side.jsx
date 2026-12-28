@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
 import { Av, Pop } from '../gifts/Pop.jsx'
-import { openRems } from '../rem/data.js'
+import { openInTasks } from '../lists/data.js'
 
 // The left column: pages, pinned items, Areas, Horizons, Tags, Imported, Manage.
 // Same look and behaviour as the old one (layout.js sideRoot); the data still lives in the old scripts' state.
@@ -149,7 +149,7 @@ export default function Side() {
         <button className="brand" data-act="home" onClick={() => go({ act: 'home' })}>braindump</button>
         <button className="sbt" title={rail ? 'Show sidebar' : 'Collapse sidebar'} aria-label={rail ? 'Show sidebar' : 'Collapse sidebar'} aria-expanded={!rail} onClick={() => { setRail(!rail); redraw() }}><Ic n={rail ? 'chevron-right' : 'chevron-left'} px={16} /></button>
         <Nv on={!!X.homeView()} act="home" icon="house" label="Home" onGo={go} />
-        <Nv on={X.isTasks()} act="tasks" icon="list-checks" label="Tasks" n={X.openTodos().length + openRems().length} onGo={go} />
+        <Nv on={X.isTasks()} act="tasks" icon="list-checks" label="Tasks" n={openInTasks().length} onGo={go} />
         <Nv on={X.isCal()} act="calendar" icon="calendar" label="Calendar" onGo={go} />
       </div>
       {pins.length > 0 && (

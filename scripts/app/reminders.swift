@@ -55,6 +55,15 @@ extension CalendarBridge {
                 try store.saveCalendar(c, commit: true)
                 return ["ok": true]
             }
+        // the list with everything in it, on every device: the page asks for a second click first
+        case "remDeleteList":
+            run {
+                try remNeed()
+                guard let id = b["list"] as? String, let c = store.calendar(withIdentifier: id),
+                      c.allowedEntityTypes.contains(.reminder), !c.isImmutable else { throw CalError(text: "This list can’t be deleted") }
+                try store.removeCalendar(c, commit: true)
+                return ["ok": true]
+            }
         default: reply(nil, "Unknown")
         }
     }
