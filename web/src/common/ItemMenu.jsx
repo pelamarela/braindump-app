@@ -97,7 +97,7 @@ export default function ItemMenu() {
     const menu = e => {
       const X = L(), el = X && e.target.closest('#content :is([data-id],[data-rem],[data-list]), #side [data-item], #panel :is([data-task],[data-rem])')
       if (!el || e.target.closest('input,textarea,[contenteditable]')) return
-      if (el.closest('#content') && (X.S.view === 'canvas' || X.onBoard() || X.isGift() || X.isBrand())) return
+      if (el.closest('#content') && (X.S.view === 'canvas' || X.onBoard() || X.isGift() || X.isBrand() || X.isPregled())) return
       const d = el.dataset
       if (show({ id: d.rem || (d.list ? null : idFrom(d.id || d.item || d.task)), list: d.list, rect: { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY - 8 } })) e.preventDefault()
     }

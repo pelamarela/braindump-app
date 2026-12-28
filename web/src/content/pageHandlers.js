@@ -1,6 +1,7 @@
 import { subCall } from '../panel/subs.js'
 import { L } from '../core/start.js'
 import { dropped } from '../brand/data.js'
+import { importFiles } from '../pregled/data.js'
 
 // Everything that listens across the page: the item panel's lists, pick-several, Manage, little menus,
 // the phone tab bar, dialogs, date fields, and files pasted or dropped anywhere.
@@ -206,7 +207,7 @@ function manage() {
       if (!row || bad.has(+row.dataset.row)) return
       const r = row.getBoundingClientRect(), y = (ev.clientY - r.top) / r.height
       tgt = +row.dataset.row
-      zone = y < 0.28 ? 'before' : y > 0.72 ? 'after' : 'into'; if (zone === 'into' && (X.areaById(tgt) || {}).kind === 'brand') zone = 'after' // a guidebook holds no Areas
+      zone = y < 0.28 ? 'before' : y > 0.72 ? 'after' : 'into'; if (zone === 'into' && (X.areaById(tgt) || {}).kind) zone = 'after' // a guidebook or Pregled holds no Areas
       row.classList.add('drop-' + zone)
     }
     const up = async () => {
@@ -277,6 +278,7 @@ function files() {
     const inNote = e.clipboardData && e.clipboardData.files.length && noteAt(document.activeElement)
     if (inNote) { e.preventDefault(); inNote.takeFiles([...e.clipboardData.files]); return }
     const X = L(); if (X.isBrand()) { if (!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) window.__brandPaste(e); return } // a guidebook takes files and colours
+    if (X.isPregled()) return // nothing to paste there
     if (X.onBoard()) return // Shopping takes its own pastes, onto its board
     if (X.isGift()) { if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; const t = (e.clipboardData.getData('text/plain') || '').trim(), fl = imgFiles(e.clipboardData.files || []); if (!t && !fl.length) return; e.preventDefault(); X.giftTake(fl, t); return } // Gifts too
     const list = imgFiles(e.clipboardData ? e.clipboardData.files : [])
@@ -292,6 +294,7 @@ function files() {
     if (note) { note.takeDrop(e, dropped(dt).then(l => l.filter(f => !/(^|\/)\./.test(f.path)).sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true })).map(f => f.file))); return }
     const X = L(), list = imgFiles(dt.files), text = (dt.getData('text/uri-list') || dt.getData('text/plain') || '').trim(), canvas = X.S.view === 'canvas' && X.hasBoard()
     if (X.isBrand()) { if (dt.files.length) window.__brandDrop(e); return }
+    if (X.isPregled()) { importFiles(dt.files); return } // a bank statement
     if (X.onBoard()) { X.boardTake(list, text, e); return }
     if (X.isGift()) { X.giftTake(list, text); return }
     window.__addClose()

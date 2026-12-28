@@ -10,6 +10,7 @@ import Gifts from '../gifts/Gifts.jsx'
 import Notify from '../notify/Notify.jsx'
 import { Manage } from '../extras/Extras.jsx'
 import Brand from '../brand/Brand.jsx'
+import Pregled from '../pregled/Pregled.jsx'
 import Panel from '../panel/Panel.jsx'
 import BoardFrame from '../board/BoardFrame.jsx'
 
@@ -41,6 +42,7 @@ window.__reactContent = {
   shop: () => show(Shop),
   gifts: () => show(Gifts),
   brand: () => show(Brand),
+  pregled: () => show(Pregled),
   notify: () => show(Notify),
   manage: () => show(Manage),
   board: id => {

@@ -68,8 +68,8 @@ const listName = i => i.list_id ? (item(i.list_id) || {}).title || '' : '';
 const hName = id => (S.horizons.find(h => h.id === id) || {}).name || '';
 const roots = () => S.areas.filter(a => a.parent_id == null || !areaById(a.parent_id));
 const kids = id => S.areas.filter(a => a.parent_id === id);
-// brand guidebooks hold files, not items, so they are left out unless asked for
-function areaRows(brands) { const out = []; const walk = (a, d) => { if (a.kind === 'brand' && !brands) return; out.push({ a, d }); kids(a.id).forEach(c => walk(c, d + 1)); }; roots().forEach(a => walk(a, 0)); return out; }
+// brand guidebooks and Pregled hold no items, so they are left out unless asked for
+function areaRows(brands) { const out = []; const walk = (a, d) => { if (a.kind && !brands) return; out.push({ a, d }); kids(a.id).forEach(c => walk(c, d + 1)); }; roots().forEach(a => walk(a, 0)); return out; }
 function topAreaOf(id) { let a = areaById(id); let n = 0; while (a && a.parent_id != null && areaById(a.parent_id) && n++ < 20) a = areaById(a.parent_id); return a; }
 // An Area's mark: its icon if it has one, otherwise a dot. Both take the Area's colour.
 function areaMark(id, px) {

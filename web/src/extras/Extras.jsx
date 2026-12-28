@@ -59,7 +59,7 @@ export function Manage() {
           <button className="cmark" data-mfold={a.id} title="Folder" aria-label={'Folder for ' + a.name}><AreaMark id={a.id} px={24} /></button>
           <Name v={a.name} data-an={a.id} aria-label="Area name" />
           <button className={'pinb ' + (a.pinned ? 'on' : '')} data-pin={'area:' + a.id} title="Pin to top of sidebar" aria-label={'Pin ' + a.name} aria-pressed={a.pinned ? 'true' : 'false'}><Pin /></button>
-          {a.kind !== 'brand' && <button className="x" data-sub={a.id} title="Add sub-area" aria-label={'Add sub-area to ' + a.name}><Ic n="plus" px={15} /></button>}
+          {!a.kind && <button className="x" data-sub={a.id} title="Add sub-area" aria-label={'Add sub-area to ' + a.name}><Ic n="plus" px={15} /></button>}
           <button className="x" data-rma={a.id} aria-label={'Remove area ' + a.name}><Ic n="x" px={14} /></button>
         </div>
       ))}
@@ -122,16 +122,16 @@ export function AreaSet({ id }) {
           {opts.map(({ a: x, d }) => <option key={x.id} value={x.id}>{'— '.repeat(d) + x.name}</option>)}
         </select></label>
       </div>
-      <div id="asFolder"><FolderDesigner design={X.areaDesign(a)} name={a.name} count={a.kind === 'brand' ? null : X.areaCounts()[id] || 0} onChange={design => {
+      <div id="asFolder"><FolderDesigner design={X.areaDesign(a)} name={a.name} count={a.kind ? null : X.areaCounts()[id] || 0} onChange={design => {
         a.design = JSON.stringify(design); a.color = window.FOLDER.repColor(design)
         X.renderSide(); X.renderBody()
         clearTimeout(saveT.current); saveT.current = setTimeout(async () => { X.setTaxonomy(await X.api('PATCH', '/api/areas/' + id, { design, color: a.color })) }, 250)
       }} /></div>
       <div className="abtns">
         <button className="ghost" id="asPin" onClick={async () => { X.setTaxonomy(await X.api('PATCH', '/api/areas/' + id, { pinned: a.pinned ? 0 : 1 })); X.render(); again() }}><Ic n="pin" px={14} />{a.pinned ? 'Unpin from the top' : 'Pin to the top'}</button>
-        {a.kind !== 'brand' && <button className="ghost" id="asHome" disabled={!!up} onClick={async () => { X.setTaxonomy(await X.api('PATCH', '/api/areas/' + id, { off_home: a.off_home ? 0 : 1 })); X.render(); again() }}><Ic n={up || a.off_home ? 'eye' : 'eye-off'} px={14} />{up ? `Hidden from Home with ${up.name}` : a.off_home ? 'Show on Home' : 'Hide from Home'}</button>}
-        {a.kind !== 'brand' && <button className="ghost" id="asSub" onClick={async () => { X.setTaxonomy(await X.api('POST', '/api/areas', { name: 'New sub-area', parent_id: id })); await X.loadState(); X.render(); again() }}><Ic n="folder-plus" px={14} />Add sub-area</button>}
-        <button className="ghost danger" id="asDel" onClick={del}>{sure ? (a.kind === 'brand' ? 'Delete with all its files?' : 'Delete? Items move up') : <><Ic n="trash-2" px={14} />Delete</>}</button>
+        {!a.kind && <button className="ghost" id="asHome" disabled={!!up} onClick={async () => { X.setTaxonomy(await X.api('PATCH', '/api/areas/' + id, { off_home: a.off_home ? 0 : 1 })); X.render(); again() }}><Ic n={up || a.off_home ? 'eye' : 'eye-off'} px={14} />{up ? `Hidden from Home with ${up.name}` : a.off_home ? 'Show on Home' : 'Hide from Home'}</button>}
+        {!a.kind && <button className="ghost" id="asSub" onClick={async () => { X.setTaxonomy(await X.api('POST', '/api/areas', { name: 'New sub-area', parent_id: id })); await X.loadState(); X.render(); again() }}><Ic n="folder-plus" px={14} />Add sub-area</button>}
+        <button className="ghost danger" id="asDel" onClick={del}>{sure ? (a.kind === 'brand' ? 'Delete with all its files?' : a.kind ? 'Delete this page?' : 'Delete? Items move up') : <><Ic n="trash-2" px={14} />Delete</>}</button>
       </div>
     </>
   )

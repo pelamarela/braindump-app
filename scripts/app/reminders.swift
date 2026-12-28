@@ -110,6 +110,13 @@ extension CalendarBridge {
         if let t = b["title"] as? String { r.title = t }
         if let n = b["notes"] as? String { r.notes = n.isEmpty ? nil : n }
         if b.keys.contains("due") { try setDue(r, b["due"] as? String, b["time"] as? String) }
+        // { every: 1, unit: "year" | "month" | "week" | "day" }, only sent for a new reminder that repeats
+        if let p = b["repeat"] as? [String: Any], let n = p["every"] as? Int, n > 0 {
+            let units: [String: EKRecurrenceFrequency] = ["year": .yearly, "month": .monthly, "week": .weekly, "day": .daily]
+            guard let u = units[p["unit"] as? String ?? ""], r.dueDateComponents != nil else { throw CalError(text: "A repeating reminder needs a date") }
+            for old in r.recurrenceRules ?? [] { r.removeRecurrenceRule(old) }
+            r.addRecurrenceRule(EKRecurrenceRule(recurrenceWith: u, interval: n, end: nil))
+        }
         if let d = b["done"] as? Bool, d != r.isCompleted { r.isCompleted = d }
         try store.save(r, commit: true)
         return remShape(r)

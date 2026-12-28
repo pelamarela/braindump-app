@@ -18,6 +18,7 @@ try {
 const store = require('./lib/db');
 const capture = require('./lib/capture');
 const brand = require('./lib/brand');
+const pregled = require('./lib/pregled');
 const month = require('./lib/month');
 const { db, FILES_DIR } = store;
 // The screens are the React build (web/dist, made by `npm --prefix web run build`). The old screens are retired (archive/old-screens).
@@ -93,14 +94,14 @@ const KINDS = ['bookmark', 'note', 'image', 'board', 'todo', 'list'];
 
 const idOrNull = v => (v === null || v === undefined || v === '' ? null : Number.isInteger(Number(v)) ? Number(v) : null);
 const areaExists = id => id != null && !!db.prepare('SELECT 1 FROM areas WHERE id = ?').get(id);
-// a brand guidebook is an Area that holds files, never items
-const itemArea = id => areaExists(id) && !brand.isBrand(id);
+// a brand guidebook holds files and Pregled holds money, never items
+const itemArea = id => areaExists(id) && !brand.isBrand(id) && !pregled.isPregled(id);
 const horizonExists = id => id != null && !!db.prepare('SELECT 1 FROM horizons WHERE id = ?').get(id);
 const areaList = t => [...new Set((Array.isArray(t) ? t : []).map(idOrNull).filter(itemArea))];
 const listExists = id => id != null && !!db.prepare("SELECT 1 FROM items WHERE id = ? AND kind = 'list'").get(id);
 const nameList = t => (Array.isArray(t) ? t : []).map(x => String(x).trim()).filter(Boolean);
 const taxonomy = () => store.taxonomy();
-const filingTaxonomy = () => { const t = taxonomy(); return { ...t, areas: t.areas.filter(a => a.kind !== 'brand') }; };
+const filingTaxonomy = () => { const t = taxonomy(); return { ...t, areas: t.areas.filter(a => !a.kind) }; };
 
 // Plain typed lists ("- a", "1. a", "[] a") become real lists in the note.
 const escHtml = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -236,6 +237,7 @@ async function handleApi(req, res, url) {
 
   if (await brand.handle(req, res, url, { send, readBody, readJson, HttpError })) return;
   if (await month.handle(req, res, url, { send, readBody, readJson, HttpError })) return;
+  if (await pregled.handle(req, res, url, { send, readJson, HttpError })) return;
 
   if (p === '/api/state' && m === 'GET') {
     const all = store.allItems();
@@ -315,6 +317,7 @@ async function handleApi(req, res, url) {
 
   // ----- Shopping: spending per month from Pregled (sent by the weekly sync) -----
   if (p === '/api/spending' && m === 'PUT') {
+    if (pregled.inUse()) return send(res, 200, { spending: store.spending() }); // Pregled lives here now and keeps this itself; an old copy must not replace it
     const b = await readJson(req), num = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
     const rows = (Array.isArray(b.months) ? b.months : []).filter(r => r && /^\d{4}-\d{2}$/.test(String(r.month)) && num(r.spend) != null && num(r.nakupi) != null)
       .map(r => ({ month: String(r.month), spend: num(r.spend), shopping: num(r.nakupi), income: num(r.inc), banks: (Array.isArray(r.banks) ? r.banks : []).map(String).join(',') }));

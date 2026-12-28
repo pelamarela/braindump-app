@@ -128,7 +128,7 @@ export default function Side() {
   // a guidebook goes inside the Area you are in, and opens at once
   const addBrand = async () => {
     if (!S.areas.some(x => 'kind' in x)) { say('Quit and reopen braindump first'); return } // the server from before guidebooks is still running
-    const at = X.inArea(), inside = at && at.kind === 'brand' ? at.parent_id : at && at.id
+    const at = X.inArea(), inside = at && at.kind ? at.parent_id : at && at.id
     const t = await X.api('POST', '/api/areas', { name: 'brand guidebook', kind: 'brand', parent_id: inside })
     if (!t || !t.made || !t.areas.some(a => a.id === t.made && a.kind === 'brand')) return
     X.setTaxonomy(t); S.areasAll = true
@@ -198,7 +198,7 @@ export default function Side() {
           <button key={a.id} className={'nv ar ' + (d ? 'kid ' : '') + (openA && openA.id === a.id ? 'on' : '')} data-area={a.id} style={{ paddingLeft: 8 + d * 20 }} title={a.name} onClick={() => go({ area: a.id })}>
             <span className="afm" dangerouslySetInnerHTML={{ __html: X.folderSVG(a) }}></span><span className="an">{a.name}</span>
             {kidsOf[a.id] && <span className="afold" role="button" tabIndex={0} aria-label={S.areaFold.has(a.id) ? 'Show sub-areas' : 'Hide sub-areas'} aria-expanded={!S.areaFold.has(a.id)} onClick={e => fold(e, a.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fold(e, a.id) } }}><Ic n={S.areaFold.has(a.id) ? 'chevron-right' : 'chevron-down'} px={14} /></span>}
-            {a.kind !== 'brand' && <b>{cnt[a.id] || 0}</b>}
+            {!a.kind && <b>{cnt[a.id] || 0}</b>}
           </button>
         ))}
         {rail && plus}

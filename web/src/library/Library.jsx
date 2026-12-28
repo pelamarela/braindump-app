@@ -8,6 +8,8 @@ import { idOf, rem, useRem } from '../rem/data.js'
 import When from '../cal/When.jsx'
 import Brick, { Card } from '../home/Brick.jsx'
 import { ListCard, NewListCard } from '../lists/ListCard.jsx'
+import Food from '../pregled/Food.jsx'
+import { usePregled } from '../pregled/data.js'
 
 // The Library: All items, an opened Area, a Horizon or Tag, Imported, New, and search results.
 // Same as the old renderBody (the part after Home, Tasks, When bored and Shopping), areaHead,
@@ -51,7 +53,7 @@ function AreaHead({ a }) {
           <div className="achips">
             {hz.map(([h, n]) => <button key={h.id} className={'ach2 ' + (f.horizon === h.id ? 'on' : '')} data-ahor={h.id}><Ic n={horIcon(h.name)} px={13} />{h.name + ' '}<em>{n}</em></button>)}
             {tagList.map(t => <button key={t} className={`pill ${X.tagClass(t)}${f.tag === t ? ' on' : ''}`} data-atag={t}>{t}</button>)}
-            {kidsList.map(k => <button key={'a' + k.id} className="asub" data-asub={k.id}><Ic n="folder" px={14} />{k.name}{k.kind !== 'brand' && <em>{cnt[k.id] || 0}</em>}</button>)}
+            {kidsList.map(k => <button key={'a' + k.id} className="asub" data-asub={k.id}><Ic n="folder" px={14} />{k.name}{!k.kind && <em>{cnt[k.id] || 0}</em>}</button>)}
           </div>
         </div>
         <div className="aacts">
@@ -76,9 +78,10 @@ function AreaFlow({ items, a, canDrag, only }) {
   }
   const all = [...rest.filter(i => i.pinned), ...rest.filter(i => !i.pinned)], cut = S.restAll ? all : all.slice(0, 120)
   const naming = S.newList === a.id
+  const fd = usePregled().food, food = fd && fd.area === a.id && !f.tag && !f.horizon && !f.date && !f.kind ? fd : null // Oli's food leads its Area
   // Reminders lists that are set to show in this Area (list menu, Show in Areas)
   const rems = f.tag || f.horizon || f.date || (f.kind && f.kind !== 'list') ? [] : allLists().filter(l => l.kind === 'rem' && areasOfList(l).some(x => inside.has(x)))
-  if (!all.length && !lists.length && !rems.length && !naming) return only ? null : <div className="empty">Nothing here</div>
+  if (!all.length && !lists.length && !rems.length && !naming && !food) return only ? null : <div className="empty">Nothing here</div>
   return (
     <>
       {(naming || lists.length > 0 || rems.length > 0) && (
@@ -88,7 +91,8 @@ function AreaFlow({ items, a, canDrag, only }) {
           {rems.map(l => <ListCard key={l.key} l={l} live />)}
         </div>
       )}
-      {all.length > 0 && <Masonry items={cut} canDrag={canDrag} />}
+      {only && food && <Food f={food} alone />}
+      {!only && (all.length > 0 || food) && <Masonry items={cut} canDrag={canDrag} lead={food && <Food f={food} />} />}
       {all.length > cut.length && <button className="showall" data-restall="">{`Show all ${all.length}`}</button>}
     </>
   )

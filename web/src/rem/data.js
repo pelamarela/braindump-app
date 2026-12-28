@@ -63,6 +63,24 @@ const shape = r => {
     get body() { return body ?? noteOf(this.rid, this.notes) }, set body(v) { body = v },
   }
 }
+// Dates that wait on the server to become repeating reminders (moved from Pregled, 28 Dec 2026). Each is added once: a reminder
+// with the same name is never doubled, and the server forgets the date as soon as Reminders has it.
+let asked = false
+async function waiting() {
+  const X = L(); if (asked || !X || !(X.S.areas || []).length) return // the page is still starting: the next load does it
+  asked = true
+  const r = await X.api('GET', '/api/pregled/dates'), list = (r && r.dates) || []; if (!list.length) return
+  const have = new Set(rem.items.map(i => plain(i.title).trim())), to = rem.lists.find(l => l.writable && plain(l.name).trim() === 'personal'), made = []
+  for (const d of list) {
+    try {
+      if (!have.has(plain(d.title).trim())) made.push([(await ask({ op: 'remSave', ...(to ? { list: to.id } : {}), title: d.title, due: d.due, time: null, repeat: { every: d.every, unit: d.unit } })).id, d.area])
+      await X.api('DELETE', '/api/pregled/dates/' + d.id)
+    } catch (e) { say(e.message); break }
+  }
+  if (!made.length) return
+  await load()
+  for (const [rid, area] of made) if (X.areaById(area)) await prefRid(rid, { areas: [area] })
+}
 let turn = 0
 async function load() {
   const n = ++turn, seen = shownRem(), was = seen && raw(seen)
@@ -70,6 +88,7 @@ async function load() {
     const r = await ask({ op: 'remList' }); if (n !== turn) return
     rem.lists = r.lists.map(l => ({ ...l, icon: listIcon(l.id, l.name) }))
     rem.items = r.items.map(shape).filter(i => i.l); rem.access = 'full'; rem.error = ''; await findAgain(); if (n !== turn) return
+    waiting()
   } catch (e) { if (n !== turn) return; rem.error = e.message }
   tell()
   if (seen && L().S.sel === seen.id) { const now = remById(seen.id); if (!now) L().closePanel(); else if (raw(now) !== was) drawPanel(seen.id) }

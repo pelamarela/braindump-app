@@ -38,7 +38,7 @@ export function Pop({ pop, close }) {
   const style = at ? { left: at.x, top: at.y } : { left: -9999, top: 0 }
   return createPortal(
     <div className="gpop" ref={ref} style={style} role={pop.items ? 'menu' : 'dialog'} aria-label={pop.label || 'Menu'}>
-      {pop.rename ? <NameForm form={pop.rename} close={close} /> : pop.edit ? <GiftForm item={pop.edit} close={close} /> : pop.form ? <OccForm form={pop.form} close={close} /> : pop.items.map((it, k) => (
+      {pop.body ? pop.body : pop.rename ? <NameForm form={pop.rename} close={close} /> : pop.edit ? <GiftForm item={pop.edit} close={close} /> : pop.form ? <OccForm form={pop.form} close={close} /> : pop.items.map((it, k) => (
         <button key={k} role="menuitem" className={(it.danger && sure === k ? 'sure' : '') + (it.muted ? ' muted' : '')} style={it.depth ? { paddingLeft: 12 + it.depth * 20 } : undefined} onClick={() => {
           if (it.danger && sure !== k) { setSure(k); return }
           if (!it.keep) close()
