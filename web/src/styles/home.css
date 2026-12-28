@@ -64,6 +64,10 @@ body.home .content{padding-bottom:0;overflow:hidden}
 .lcm:hover{color:var(--ink)}
 .lcard.dropon{outline:var(--stroke-select) dashed var(--ink);outline-offset:3px}
 .tllists .lcard{flex:1 1 260px;min-width:0;align-self:flex-start}
+/* one list in an opened Area: half the width (she asked, 28 Dec 2026) */
+.tllists.one .lcard{flex:0 0 calc(50% - var(--space-8))}
+.mhalf .lcard{width:100%}
+
 .card.lcard{margin:0 0 var(--space-16);padding:0 var(--space-16)}
 
 /* the groceries on Home: a receipt with a torn edge on top and at the bottom */
@@ -95,7 +99,7 @@ body.home .content{padding-bottom:0;overflow:hidden}
 
 /* a long name wraps everywhere, so it can always be read in full; in All the list is two columns wide */
 .mas:has(>.mlead.wide){position:relative}
-.mlead.wide{position:absolute;top:0;left:0;width:calc((100% - (var(--n) - 1)*var(--space-16))/var(--n)*2 + var(--space-16))}
+.mlead.wide{position:absolute;top:0;left:0;width:calc((100% - (var(--n) - 1)*var(--space-16))/var(--n)*var(--span,2) + (var(--span,2) - 1)*var(--space-16))}
 
 /* the week */
 .wkp{display:flex;flex-direction:column;min-width:0;min-height:0;box-sizing:border-box;margin:0 0 var(--space-24);border:1px solid var(--hair);border-radius:var(--radius-ui);background:var(--card);overflow:hidden}

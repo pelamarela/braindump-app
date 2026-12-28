@@ -82,17 +82,14 @@ function AreaFlow({ items, a, canDrag, only }) {
   // Reminders lists that are set to show in this Area (list menu, Show in Areas)
   const rems = f.tag || f.horizon || f.date || (f.kind && f.kind !== 'list') ? [] : allLists().filter(l => l.kind === 'rem' && areasOfList(l).some(x => inside.has(x)))
   if (!all.length && !lists.length && !rems.length && !naming && !food) return only ? null : <div className="empty">Nothing here</div>
+  const cards = [naming && <NewListCard key="new" />, ...lists.map(i => <Brick key={i.id} i={i} live eager draggable={canDrag && canDrag(i)} />), ...rems.map(l => <ListCard key={l.key} l={l} live />)].filter(Boolean)
+  // a list on its own takes half the width, with the tiles beside and under it (she asked, 28 Dec 2026)
+  const beside = cards.length === 1 && !only && !food && all.length > 0
   return (
     <>
-      {(naming || lists.length > 0 || rems.length > 0) && (
-        <div className="tllists">
-          {naming && <NewListCard />}
-          {lists.map(i => <Brick key={i.id} i={i} live eager draggable={canDrag && canDrag(i)} />)}
-          {rems.map(l => <ListCard key={l.key} l={l} live />)}
-        </div>
-      )}
+      {cards.length > 0 && !beside && <div className={cards.length === 1 ? 'tllists one' : 'tllists'}>{cards}</div>}
       {only && food && <Food f={food} alone />}
-      {!only && (all.length > 0 || food) && <Masonry items={cut} canDrag={canDrag} lead={food && <Food f={food} />} />}
+      {!only && (all.length > 0 || food) && <Masonry items={cut} canDrag={canDrag} half={beside} lead={beside ? <div className="mhalf">{cards}</div> : food && <Food f={food} />} />}
       {all.length > cut.length && <button className="btn b-plain b-sm showall" data-restall="">{`Show all ${all.length}`}</button>}
     </>
   )

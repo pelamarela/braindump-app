@@ -8,7 +8,8 @@ import Brick from './Brick.jsx'
 // picture arrives, because pictures change a brick's height.
 
 // `lead` is something that always stays on top of the first column (Home's task list); `min` is the narrowest
-// a column may get, and then one column is allowed too. With `wide` the lead takes two columns, and tiles go on under it
+// a column may get, and then one column is allowed too. With `wide` the lead takes two columns, and tiles go on under it;
+// with `half` (a list in an opened Area) it takes half of them, whatever their number
 const place = (ids, heights, n, gap, lead, span) => {
   const cols = Array.from({ length: n }, () => ({ ids: [], h: 0 }))
   if (lead) cols.slice(0, span).forEach(c => { c.h = lead + gap })
@@ -20,10 +21,11 @@ const place = (ids, heights, n, gap, lead, span) => {
   return cols.map(c => c.ids)
 }
 
-export default function Masonry({ items, canDrag, lead, min, wide }) {
-  const X = L(), span = wide ? 2 : 1
+export default function Masonry({ items, canDrag, lead, min, wide: two, half }) {
+  const X = L(), wide = two || half
   const ref = useRef(null)
   const [n, setN] = useState(0)
+  const span = half ? Math.max(1, Math.round(n / 2)) : wide ? 2 : 1
   const [cols, setCols] = useState(null)
   const [, bump] = useState(0)
   const [leadH, setLeadH] = useState(0)
@@ -33,12 +35,13 @@ export default function Masonry({ items, canDrag, lead, min, wide }) {
   // how many columns fit
   useLayoutEffect(() => {
     const el = ref.current
-    const count = () => Math.max(min ? 1 : 2, Math.floor((el.clientWidth + X.MAS_GAP) / ((min || X.MAS_W) + X.MAS_GAP)))
+    const fit = () => Math.max(min ? 1 : 2, Math.floor((el.clientWidth + X.MAS_GAP) / ((min || X.MAS_W) + X.MAS_GAP)))
+    const count = () => half ? fit() - fit() % 2 : fit() // an even number, so half is really half
     setN(count())
     const ro = new ResizeObserver(() => setN(count()))
     ro.observe(el)
     return () => ro.disconnect()
-  }, [X.MAS_GAP, X.MAS_W, min])
+  }, [X.MAS_GAP, X.MAS_W, min, half])
 
   // after every draw: measure each brick and place them again; only redraw if the places changed
   useLayoutEffect(() => {
@@ -50,6 +53,14 @@ export default function Masonry({ items, canDrag, lead, min, wide }) {
     const next = place(ids, heights, n, X.MAS_GAP, lh, span)
     if (JSON.stringify(next) !== JSON.stringify(cols)) setCols(next)
   })
+
+  // the lead grew or shrank by itself (a task added, a name on two lines)
+  useEffect(() => {
+    const el = half && ref.current.querySelector('.mlead'); if (!el) return
+    const ro = new ResizeObserver(() => bump(x => x + 1))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [half, n])
 
   // a picture arrived: measure again a moment later (several arrive together)
   const timer = useRef(null)
@@ -63,11 +74,11 @@ export default function Masonry({ items, canDrag, lead, min, wide }) {
 
   return (
     <div className="mas" data-react="" ref={ref}>
-      {n > 0 && lead && wide && <div className="mlead wide" style={{ '--n': n }}>{lead}</div>}
+      {n > 0 && lead && wide && <div className="mlead wide" style={{ '--n': n, '--span': span }}>{lead}</div>}
       {n > 0 && shown.map((col, c) => (
         <div className="mcol" key={c}>
           {lead && !wide && c === 0 && <div className="mlead">{lead}</div>}
-          {lead && wide && c < 2 && <div aria-hidden="true" style={{ height: leadH }}></div>}
+          {lead && wide && c < span && <div aria-hidden="true" style={{ height: leadH }}></div>}
           {col.map(id => byId.get(id) && <Brick key={id} i={byId.get(id)} eager onImg={onImg} draggable={canDrag && canDrag(byId.get(id))} />)}
         </div>
       ))}
