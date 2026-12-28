@@ -8,7 +8,7 @@ export function attachHandlers() {
 
   /* tasks dragged into a list, between lists, or back out */
   let dragTask = null
-  const dropZone = e => e.target.closest && e.target.closest('[data-droplist]')
+  const dropZone = e => e.target.closest && e.target.closest('[data-droplist],[data-dropday]')
   const clearDrop = () => document.querySelectorAll('.dropon').forEach(x => x.classList.remove('dropon'))
   c.addEventListener('dragstart', e => {
     const el = e.target.closest && e.target.closest('[data-id][draggable="true"]'); if (!el) return
@@ -23,7 +23,14 @@ export function attachHandlers() {
   c.addEventListener('dragleave', e => { const z = dropZone(e); if (z && !z.contains(e.relatedTarget)) z.classList.remove('dropon') })
   c.addEventListener('drop', async e => {
     const X = L(), z = dropZone(e), id = dragTask; dragTask = null; clearDrop(); if (!z || id == null) return
-    e.preventDefault(); const t = X.item(id), to = z.dataset.droplist ? +z.dataset.droplist : null
+    e.preventDefault(); const t = X.item(id)
+    // a day in the Home week: give the item that date (the Tasks box, with an empty day, clears it)
+    if (z.dataset.dropday !== undefined) {
+      const day = z.dataset.dropday || null
+      if (t && (t.due || null) !== day) { await X.patch(id, { due: day }); X.renderSide() }
+      X.renderBody(); return
+    }
+    const to = z.dataset.droplist ? +z.dataset.droplist : null
     if (!t || (t.list_id || null) === to) { X.renderBody(); return }
     await X.patch(id, { list_id: to }); X.renderSide(); X.renderBody()
   })
@@ -73,10 +80,13 @@ export function attachHandlers() {
     if (d.atag) { stop(); S.f.tag = S.f.tag === d.atag ? null : d.atag; X.render(); return }
     if ('showdone' in d) { stop(); S.showDone = !S.showDone; X.renderBody(); return }
     if ('roll' in d) { stop(); X.rollDice(); return }
+    if ('putback' in d) { stop(); if (window.__boredBack) window.__boredBack(); return }
+    if (d.open && X.isBored()) { S.boredPick = null; X.renderBody() }
     if (d.open) { stop(); X.openItem(+d.open); return }
     if (d.tick && X.isBored()) {
-      stop(); const t = b.closest('.wtk'), i = X.item(+d.tick); if (!i) return
-      t.classList.add('pop'); if (S.boredPick === i.id) S.boredPick = null
+      stop(); const i = X.item(+d.tick); if (!i) return
+      if (S.boredPick) { S.boredPick = null; X.renderBody() }
+      const t = c.querySelector(`.wst[data-id="${i.id}"]`); if (t) t.classList.add('pop')
       setTimeout(() => { X.patch(i.id, { done: true }); X.renderSide(); X.renderBody() }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380)
     }
   }, true)
@@ -123,6 +133,7 @@ export function attachHandlers() {
     if (t) { const i = X.item(+t.dataset.tick); X.patch(i.id, { done: !i.done }); X.renderBody(); return }
     const dt = e.target.closest('[data-details]')
     if (dt) { X.openPanel(+dt.dataset.details); return }
+    if (e.target.closest('.tladd')) return // typing a task into a list tile
     const card = e.target.closest('[data-id]')
     if (!card) return
     if (S.selMode || e.metaKey || e.ctrlKey || e.shiftKey) { e.preventDefault(); if (!S.selMode) X.enterSelect(); X.pickItem(+card.dataset.id, e.shiftKey); return }

@@ -1,12 +1,11 @@
 import { L } from '../core/start.js'
 import { Ic, AreaMark } from '../common/bits.jsx'
 import Masonry from '../home/Masonry.jsx'
-import { Card } from '../home/Brick.jsx'
-import { TaskLine } from '../home/Home.jsx'
+import Brick, { Card, NewListTile } from '../home/Brick.jsx'
 
 // The Library: All items, an opened Area, a Horizon or Tag, Imported, New, and search results.
 // Same as the old renderBody (the part after Home, Tasks, When bored and Shopping), areaHead,
-// areaListsHTML, mosaicHTML, renderGrid and renderList. Clicks, typing into lists and dragging
+// mosaicHTML, renderGrid and renderList. Clicks, typing into lists and dragging
 // tasks are still handled by the old shared handlers on the middle area, which ask this to redraw.
 
 const horIcon = name => /today/i.test(name) ? 'sun' : /some/i.test(name) ? 'calendar-days' : 'clock'
@@ -62,39 +61,25 @@ function AreaHead({ a }) {
   )
 }
 
-// an opened Area: each of its task lists in full, with its own add row; tasks can be dragged between them
-function AreaLists({ a }) {
-  const X = L(), S = X.S
-  const d = X.descendants(a.id)
-  const lists = S.items.filter(i => i.kind === 'list' && !i.in_import && X.inAreas(i, d)).sort((x, y) => x.created_at - y.created_at)
-  if (!lists.length && S.newList !== a.id) return null
+// an opened Area: its task lists in a row of their own (you can work in them), then, a bit apart,
+// all other tiles in one flow: pinned first, then the rest (the first 120 until "Show all")
+function AreaFlow({ items, a, canDrag, only }) {
+  const S = L().S, byAge = (x, y) => (y.pinned ? 1 : 0) - (x.pinned ? 1 : 0) || x.created_at - y.created_at
+  const lists = items.filter(i => i.kind === 'list').sort(byAge), rest = only ? [] : items.filter(i => i.kind !== 'list')
+  const all = [...rest.filter(i => i.pinned), ...rest.filter(i => !i.pinned)], cut = S.restAll ? all : all.slice(0, 120)
+  const naming = S.newList === a.id
+  if (!all.length && !lists.length && !naming) return only ? null : <div className="empty">Nothing here</div>
   return (
-    <section className="alists" aria-label="Task lists">
-      {lists.map(l => {
-        const ts = X.listTasks(l.id), open = ts.filter(t => !t.done).sort(X.taskOrder)
-        return (
-          <div key={l.id} className="alist" data-droplist={l.id}>
-            <div className="hbox">
-              <div className="alh">
-                <h2><button className="alt" data-open={l.id}><Ic n="list-todo" px={15} />{l.title}</button></h2>
-                <span>{`${open.length} open`}</span>
-              </div>
-              {open.length ? open.map(t => <TaskLine key={t.id} i={t} inList draggable />) : <div className="tempty">Nothing to do</div>}
-              <div className="addt"><span className="tcheck ghost"></span><input data-listin={l.id} placeholder="Add a task" aria-label={'Add a task to ' + l.title} autoComplete="off" /></div>
-            </div>
-          </div>
-        )
-      })}
-      {S.newList === a.id && (
-        <div className="alist alnew">
-          <div className="addt">
-            <span className="ic" style={{ '--i': 'url(/icons/list-todo.svg)', width: 18, height: 18 }}></span>
-            <input id="newlistin" placeholder="List name" aria-label="New list name" autoComplete="off" />
-            <button className="btn alnewb" data-savelist="">Save list</button>
-          </div>
+    <>
+      {(naming || lists.length > 0) && (
+        <div className="tllists">
+          {naming && <NewListTile />}
+          {lists.map(i => <Brick key={i.id} i={i} live eager draggable={canDrag && canDrag(i)} />)}
         </div>
       )}
-    </section>
+      {all.length > 0 && <Masonry items={cut} canDrag={canDrag} />}
+      {all.length > cut.length && <button className="showall" data-restall="">{`Show all ${all.length}`}</button>}
+    </>
   )
 }
 
@@ -135,13 +120,13 @@ function List({ items, canDrag }) {
       {items.map(i => {
         const picked = S.multi.has(i.id)
         return (
-          <div key={i.id} className={'row' + (picked ? ' picked' : '') + (S.sel === i.id ? ' sel' : '')} data-id={i.id} draggable={(canDrag && canDrag(i)) || undefined}>
+          <div key={i.id} className={'row' + (i.kind === 'todo' && i.done ? ' isdone' : '') + (picked ? ' picked' : '') + (S.sel === i.id ? ' sel' : '')} data-id={i.id} draggable={(canDrag && canDrag(i)) || undefined}>
             <span className="pick">{picked ? '✓' : ''}</span>
             <Thumb i={i} cls="th" />
-            <div><div style={{ fontWeight: 500 }}>{i.title}</div><div className="m">{i.brand || X.KIND_NAME[i.kind]}</div></div>
+            <div><div className="rt" style={{ fontWeight: 500 }}>{i.title}</div><div className="m">{i.brand || X.KIND_NAME[i.kind]}</div></div>
             <div className="m">{X.areaNames(i) && <><span style={{ marginRight: 7, display: 'inline-flex', verticalAlign: 'middle' }}><AreaMark id={i.area_id} px={14} /></span>{X.areaNames(i)}</>}</div>
             <div className="m">{X.hName(i.horizon_id)}</div>
-            <div className="m" title={X.ago(i.created_at)}>{X.fmtDate(i.created_at)}</div>
+            <div className="m" title={X.ago(i.created_at)}>{X.fmtDate(i.created_at)}{i.kind !== 'todo' && !!i.done && <span className="rok" title="Done"><Ic n="check" px={14} /></span>}</div>
             <button className="dots rowdots" data-details={i.id} aria-label="Details">…</button>
           </div>
         )
@@ -157,16 +142,16 @@ export default function Library() {
   const area = X.inArea()
   const count = items.length
   // tasks that sit in a list show inside their list, not as bricks of their own (search still finds them);
-  // in an opened Area the lists themselves show above as whole lists
   // (but under a tag, Horizon or date filter their list is not shown, so they must show here or the count would promise items that are not there)
   const narrowed = S.f.tag || S.f.horizon || S.f.date
   if (!searching && !narrowed && S.f.kind !== 'todo') items = items.filter(i => !(i.kind === 'todo' && i.list_id && X.item(i.list_id)))
-  if (area && !searching) items = items.filter(i => i.kind !== 'list')
   // in an opened Area, tasks can be dragged into a list, between lists, or back out
   const canDrag = area && !searching ? i => i.kind === 'todo' : null
 
   let body
-  if (!items.length) body = S.ask && S.ask.answer ? null : <div className="empty">Nothing here</div>
+  if (area && !searching && S.view === 'grid') body = <AreaFlow items={items} a={area} canDrag={canDrag} />
+  else if (area && !searching) body = <><AreaFlow items={items} a={area} only /><List items={items.filter(i => i.kind !== 'list')} canDrag={canDrag} /></>
+  else if (!items.length) body = S.ask && S.ask.answer ? null : <div className="empty">Nothing here</div>
   else if (S.view === 'list') body = <List items={items} canDrag={canDrag} />
   else if (mosaic) body = <Mosaic items={items} canDrag={canDrag} />
   else body = <Grid items={items} canDrag={canDrag} />
@@ -174,7 +159,7 @@ export default function Library() {
   return (
     <>
       {area && !searching
-        ? <><AreaHead a={area} /><AreaLists a={area} /></>
+        ? <AreaHead a={area} />
         : <div className="heading"><h1>{S.f.q ? 'Results' : S.f.label}</h1><span>{count}</span></div>}
       {S.ask && <div className="ans">{S.ask.answer}</div>}
       {S.notice && <p className="line">{S.notice}</p>}

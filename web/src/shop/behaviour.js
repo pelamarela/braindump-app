@@ -56,7 +56,7 @@ function usualShop() {
 const ownBudget = key => { const o = (S.budgets || []).find(b => b.month === key); return o ? o.amount : null; };
 const suggested = () => { const u = usualShop(); return u ? u.suggest : null; };
 const budgetFor = key => ownBudget(key) ?? suggested();
-const boardItems = () => S.shop.filter(i => i.source === src() && !(isGift() ? i.gift_for : i.month)).sort((x, y) => x.created_at - y.created_at);
+const boardItems = () => S.shop.filter(i => i.source === src() && !(isGift() ? i.gift_for : i.month)).sort((x, y) => y.created_at - x.created_at);
 const byBought = (x, y) => (x.bought - y.bought) || x.created_at - y.created_at;
 const monthItems = key => S.shop.filter(i => i.source === 'shop' && i.month === key).sort(byBought);
 const giftItems = id => S.shop.filter(i => i.source === 'gift' && i.gift_for === id).sort(byBought);
@@ -193,8 +193,8 @@ function listRow(i) {
     ${i.url ? `<a class="shsz" href="${esc(i.url)}" target="_blank" rel="noopener" aria-label="Open the shop's page" title="Open the shop's page">${ic('external-link', 14)}</a>` : '<span></span>'}</div>`;
 }
 // click a column title to sort by it; click again to flip. Items with no euro price go last either way
-const SORTS = { name: i => i.title.toLowerCase(), price: i => costOf(i), shop: i => shopOf(i).toLowerCase() || null };
-const listSort = () => { if (S.shopSort == null || !SORTS[S.shopSort.by]) S.shopSort = (s => SORTS[s.by] ? s : { by: 'name', dir: 1 })(LS.get('shopSort', { by: 'name', dir: 1 })); return S.shopSort; };
+const SORTS = { added: i => -i.created_at, name: i => i.title.toLowerCase(), price: i => costOf(i), shop: i => shopOf(i).toLowerCase() || null };
+const listSort = () => { if (S.shopSort == null || !SORTS[S.shopSort.by]) S.shopSort = (s => SORTS[s.by] ? s : { by: 'added', dir: 1 })(LS.get('shopSort', { by: 'added', dir: 1 })); return S.shopSort; };
 function sortRows(rows) {
   const { by, dir } = listSort(), key = SORTS[by];
   return rows.slice().sort((a, b) => { const x = key(a), y = key(b); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * dir; });
@@ -223,12 +223,16 @@ function shopHTML() {
     <div class="shfloat"><div class="fsrch shaddf">${ic('link', 18)}<input id="shopin" placeholder="${isGift() ? 'Paste a link, or type a gift idea' : 'Paste a link, or type a thing to buy'}" aria-label="Add to the board" autocomplete="off"></div></div></div></div>`;
 }
 
+const content = document.getElementById('content');
+
 /* ---------- adding ---------- */
+// a new thing shows on top: back to newest first, and no tag filter that would hide it
+function showNewest() { S.shopSort = { by: 'added', dir: 1 }; LS.set('shopSort', S.shopSort); S.shopTags = []; }
 async function shopAdd(text, at) {
   const it = await api('POST', '/api/items', { text, source: src() });
   if (!it || !it.id) return;
   if (at) { it.shop_x = at.x; it.shop_y = at.y; spatch(it.id, { shop_x: at.x, shop_y: at.y }); }
-  S.shop.unshift(it); renderSide(); renderBody(); startPoll();
+  showNewest(); S.shop.unshift(it); renderSide(); renderBody(); startPoll();
   if (it.url && (!it.image || !it.price)) setTimeout(() => browserFill(sitem(it.id) || it), 1500);
 }
 // A paste or drop on Shopping or Gifts lands on that board, never in the library.
@@ -237,17 +241,38 @@ async function boardUpload(file, at) {
   const it = await fetch('/api/upload', { method: 'POST', headers: { 'x-filename': safeName(file.name), 'x-source': src() }, body: file }).then(r => r.json()).catch(() => null);
   if (!it || !it.id) return;
   if (at) { it.shop_x = at.x; it.shop_y = at.y; spatch(it.id, { shop_x: at.x, shop_y: at.y }); }
-  S.shop.unshift(it); renderBody();
+  showNewest(); S.shop.unshift(it); renderBody();
 }
+// a picture dropped or pasted onto a thing becomes its picture
+async function setPicture(id, pic) {
+  const url = '/api/items/' + id + '/image';
+  const r = typeof pic === 'string' ? await api('POST', url, { image_url: pic })
+    : await fetch(url, { method: 'POST', headers: { 'content-type': pic.type }, body: pic }).then(x => x.json()).catch(() => null);
+  const k = r && r.id === id ? S.shop.findIndex(x => x.id === id) : -1;
+  if (k >= 0) { S.shop[k] = r; renderBody(); }
+}
+const thingAt = el => { const c = el && el.closest && el.closest('#content [data-shc], #content [data-shr]'); return c ? { el: c, id: +(c.dataset.shc || c.dataset.shr) } : null; };
+const isPicUrl = t => /^https:\/\/\S+\.(jpe?g|png|gif|webp|avif)(\?\S*)?$/i.test(t || '');
+// a picture dragged out of a web page brings its address inside a bit of HTML (the plain link may be the page around it)
+const draggedPic = (dt, text) => { const m = dt && /<img\b[^>]*?\ssrc="(https:[^"]+)"/i.exec(dt.getData('text/html') || ''); return m ? m[1].replace(/&amp;/g, '&') : isPicUrl(text) ? text : null; };
+content.addEventListener('dragover', e => { if (!onBoard()) return; clearDrop(); const t = thingAt(e.target); if (t) t.el.classList.add('dropon'); });
+content.addEventListener('dragleave', e => { if (!content.contains(e.relatedTarget)) clearDrop(); });
 function boardTake(files, text, e) {
+  clearDrop();
+  const on = e && thingAt(e.target), pic = on && (files[0] || draggedPic(e.dataTransfer, text));
+  if (pic) { setPicture(on.id, pic); return; }
   let at = null; const cards = e && e.clientX != null && document.querySelector('#content .shcards'), canvas = cards && cards.querySelector('.shz');
   if (cards) { const v = cards.getBoundingClientRect(), r = canvas.getBoundingClientRect(), z = zoom(); if (e.clientX >= v.left && e.clientY >= v.top) at = { x: Math.round(Math.max(0, (e.clientX - r.left) / z - CW / 2)), y: Math.round(Math.max(0, (e.clientY - r.top) / z - 40)) }; }
   if (text) { shopAdd(text, at); return; }
   files.forEach((f, k) => boardUpload(f, at && { x: at.x + k * 24, y: at.y + k * 24 }));
 }
 document.addEventListener('paste', e => {
-  if (!onBoard() || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable) return;
+  if (!onBoard()) return;
   const cd = e.clipboardData || window.clipboardData, t = (cd.getData('text/plain') || '').trim(), files = imgFiles(cd.files || []);
+  // with the pointer on a thing, a pasted picture is its picture (even while the add field has the cursor)
+  const on = thingAt(content.querySelector('[data-shc]:hover, [data-shr]:hover')), pic = on && (files[0] || (isPicUrl(t) ? t : null));
+  if (pic) { e.preventDefault(); setPicture(on.id, pic); return; }
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable) return;
   if (!t && !files.length) return;
   e.preventDefault(); boardTake(files, t);
 });
@@ -270,7 +295,6 @@ async function browserFill(i) {
 }
 
 /* ---------- clicks, prices and money ---------- */
-const content = document.getElementById('content');
 const focusCost = id => { const f = content.querySelector(`[data-cost="${id}"]`); if (f) { f.focus(); f.select(); } };
 const saveBudget = async (key, amount) => { const r = await api('PUT', '/api/budgets/' + key, { amount }); if (r && r.budgets) S.budgets = r.budgets; renderBody(); };
 content.addEventListener('click', async e => {
@@ -408,6 +432,8 @@ content.addEventListener('pointerdown', e => {
   drag = { el, onName: !!e.target.closest('.shc > b, .shln'), id: +(el.dataset.shc || el.dataset.shr), sx: e.clientX, sy: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, moved: false };
   el.setPointerCapture(e.pointerId);
 });
+// while something is picked up the mouse must not select text (preventDefault also keeps focus, so leave the field by hand)
+content.addEventListener('mousedown', e => { if (!drag) return; e.preventDefault(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); });
 content.addEventListener('pointermove', e => {
   if (!drag) return;
   if (!drag.moved) {

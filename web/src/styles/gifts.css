@@ -39,6 +39,10 @@ body.giftpage #float{display:none}
 .gtt{font:var(--text-task-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gmt{font:var(--text-meta);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .grt{flex:none;display:flex;align-items:center;gap:var(--space-8);position:relative}
+.gmore{flex:none;display:grid;place-items:center;width:var(--size-pill);height:var(--size-pill);border:0;padding:0;border-radius:var(--radius-round);background:none;color:var(--muted);cursor:pointer}
+.gmore:hover,.gmore:focus-visible{background:var(--hair);color:var(--ink)}
+.gcell{position:relative}
+.gcell .gmore{position:absolute;top:var(--space-4);right:var(--space-4);background:var(--card)}
 @media (hover:hover){.grow .gchoose{opacity:0}.grow:hover .gchoose,.grow .gchoose:focus-visible{opacity:1}}
 .gpill{flex:none;display:inline-flex;align-items:center;gap:var(--space-4);height:var(--size-pill);padding:0 var(--space-12)!important;border-radius:var(--radius-round);background:var(--soft)!important;font:var(--text-meta)!important;white-space:nowrap}
 .gpill .ic{color:var(--done)}

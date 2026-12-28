@@ -188,13 +188,14 @@ function bodyPlain(b) {
   if (!b.startsWith(RTE)) return b.replace(/￼/g, '');
   const doc = new DOMParser().parseFromString('<body>' + cleanHTML(b.slice(RTE.length)) + '</body>', 'text/html');
   let out = '';
+  const nl = () => { if (out && !out.endsWith('\n')) out += '\n'; }; // headings and lists always start on their own line
   (function walk(n, ctx) {
     n.childNodes.forEach(c => {
       if (c.nodeType === 3) out += c.textContent;
       else if (c.tagName === 'BR') out += '\n';
       else if (c.tagName === 'IMG') out += '';
-      else if (c.tagName === 'UL' || c.tagName === 'OL') { let k = 0; c.childNodes.forEach(li => { k++; out += (c.classList.contains('cl') ? (li.hasAttribute && li.hasAttribute('data-done') ? '☑ ' : '☐ ') : c.tagName === 'OL' ? k + '. ' : '• '); walk(li, c); out += '\n'; }); }
-      else { walk(c, ctx); if (c.tagName === 'DIV' || c.tagName === 'P') out += '\n'; }
+      else if (c.tagName === 'UL' || c.tagName === 'OL') { nl(); let k = 0; c.childNodes.forEach(li => { if (li.tagName === 'UL' || li.tagName === 'OL') { walk({ childNodes: [li] }, c); return; } k++; out += (c.classList.contains('cl') ? (li.hasAttribute && li.hasAttribute('data-done') ? '☑ ' : '☐ ') : c.tagName === 'OL' ? k + '. ' : '• '); walk(li, c); nl(); }); }
+      else { const block = /^(DIV|P|LI|H[1-6]|BLOCKQUOTE|PRE)$/.test(c.tagName); if (block) nl(); walk(c, ctx); if (block) out += '\n'; }
     });
   })(doc.body);
   return out.replace(/￼/g, '').replace(/\n{3,}/g, '\n\n').trim();

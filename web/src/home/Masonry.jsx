@@ -17,7 +17,7 @@ const place = (ids, heights, n, gap) => {
   return cols.map(c => c.ids)
 }
 
-export default function Masonry({ items, canDrag }) {
+export default function Masonry({ items, canDrag, still }) {
   const X = L()
   const ref = useRef(null)
   const [n, setN] = useState(0)
@@ -59,7 +59,7 @@ export default function Masonry({ items, canDrag }) {
     <div className="mas" data-react="" ref={ref}>
       {n > 0 && shown.map((col, c) => (
         <div className="mcol" key={c}>
-          {col.map(id => byId.get(id) && <Brick key={id} i={byId.get(id)} eager onImg={onImg} draggable={canDrag && canDrag(byId.get(id))} />)}
+          {col.map(id => byId.get(id) && <Brick key={id} i={byId.get(id)} still={still} eager onImg={onImg} draggable={canDrag && canDrag(byId.get(id))} />)}
         </div>
       ))}
     </div>

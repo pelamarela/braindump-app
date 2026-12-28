@@ -124,11 +124,11 @@ export function AreaSet({ id }) {
 }
 
 export function BulkBar() {
-  const S = L().S, n = S.multi.size, off = !n
+  const X = L(), S = X.S, n = S.multi.size, off = !n
   return (
     <>
       <span className="bn">{n ? n + ' selected' : 'Pick items'}</span><button data-b="all">All</button><span className="bsep"></span>
-      <button data-b="area" disabled={off}>Area</button><button data-b="horizon" disabled={off}>Horizon</button><button data-b="tags" disabled={off}>Tags</button><button data-b="rename" disabled={off}>Rename</button><button className="danger" data-b="delete" disabled={off}>Delete</button><span className="bsep"></span><button data-b="done">Done</button>
+      <button data-b="area" disabled={off}>Area</button><button data-b="horizon" disabled={off}>Horizon</button><button data-b="tags" disabled={off}>Tags</button><button data-b="rename" disabled={off}>Rename</button><button className="danger" data-b="delete" disabled={off}>Delete</button><span className="bsep"></span><button data-b="done">Close</button>
     </>
   )
 }

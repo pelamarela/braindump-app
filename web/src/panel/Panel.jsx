@@ -175,6 +175,7 @@ function PanelBody({ id }) {
       <div className="phead">
         <span className="kicker" style={{ justifyContent: 'flex-start' }}>{kicker}</span>
         <span className="acts">
+          {i.kind !== 'todo' && i.kind !== 'list' && <button className="pdone" id="pdone" aria-pressed={i.done ? 'true' : 'false'} title={i.done ? 'Mark as not done' : undefined} onClick={async () => { await X.patch(id, { done: !i.done }); X.renderSide(); X.refreshLists(); open() }}><Ic n="check" px={14} />{i.done ? 'Done' : 'Mark as done'}</button>}
           {(i.kind === 'note' || i.kind === 'todo') && <button className="ib" id="psend" aria-label="Send to Claude" title="Send to Claude" onClick={send}><Ico n="sparkles" px={16} /></button>}
           {i.kind === 'note' && <button className="ib" id="ptolist" aria-label="Turn into task list" title="Turn into task list" onClick={toList}><Ic n="list-todo" px={16} /></button>}
           <button className={'ib' + (i.pinned ? ' pinned' : '')} id="ppin" aria-label="Pin" title={i.pinned ? 'Unpin' : 'Pin'} onClick={async () => { await X.patch(id, { pinned: !i.pinned }); X.renderSide(); X.renderBody(); open() }}><Ic n="pin" px={16} /></button>

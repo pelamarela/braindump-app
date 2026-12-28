@@ -66,7 +66,7 @@ const isHome = () => __late.S.mode === 'home' && filtersOff() && __late.S.view =
 const isTasks = () => __late.S.mode === 'tasks' && !__late.S.f.q.trim() && !__late.S.ask;
 const isBored = () => __late.S.mode === 'bored' && !__late.S.f.q.trim() && !__late.S.ask;
 const boredH = () => __late.S.horizons.find(h => /bored/i.test(h.name));
-const boredItems = () => { const h = boredH(); return h ? __late.S.items.filter(i => !i.in_import && i.horizon_id === h.id && !(i.kind === 'todo' && i.done)) : []; };
+const boredItems = () => { const h = boredH(); return h ? __late.S.items.filter(i => !i.in_import && i.horizon_id === h.id && !i.done) : []; };
 const inArea = () => __late.S.f.area && !__late.S.f.q.trim() && !__late.S.ask ? __late.areaById(__late.S.f.area) : null;
 // tasks in a list that is kept out of Tasks only show in that list
 const inMainTasks = i => !(i.list_id && (__late.item(i.list_id) || {}).hide_tasks);

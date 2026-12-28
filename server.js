@@ -172,6 +172,7 @@ async function createBookmark(url, f) {
     kind: 'bookmark', title: url, url, area_id: f.area_id, horizon_id: f.horizon_id, tags: f.tags, source: f.source || 'typed'
   });
   const id = item.id;
+  if (f.gift_person) store.updateItem(id, { gift_person: f.gift_person }); // before the page fetch, so it never waits in Unassigned
   const job = (async () => {
     try {
       const meta = await capture.fetchLinkMeta(url);
@@ -303,8 +304,9 @@ async function handleApi(req, res, url) {
         return send(res, 200, item);
       }
     }
+    const gift_person = shop === 'gift' ? personOk(b.gift_person) : null;
     if (link && (!kind || kind === 'bookmark')) {
-      return send(res, 200, await createBookmark(link, { area_id, horizon_id, tags, source: shop || undefined }));
+      return send(res, 200, await createBookmark(link, { area_id, horizon_id, tags, source: shop || undefined, gift_person }));
     }
     if (!text && !ownTitle) throw new HttpError(400, 'Nothing to save');
     if (!kind) kind = 'note';
@@ -312,8 +314,9 @@ async function handleApi(req, res, url) {
     const { title, body: rawBody } = ownTitle ? { title: ownTitle, body: text } : splitNote(text);
     const body = kind === 'note' ? richBody(rawBody) : rawBody;
     const item = store.createItem({ kind, title, body, area_id, areas, list_id: kind === 'todo' ? list_id : null, horizon_id, tags, url: kind === 'bookmark' ? link : null, source: shop || undefined });
+    if (gift_person) store.updateItem(item.id, { gift_person });
     fileInBackground(item.id, { keepArea: area_id != null, keepHorizon: horizon_id != null });
-    return send(res, 200, item);
+    return send(res, 200, gift_person ? store.getItem(item.id) : item);
   }
 
   if (p === '/api/upload' && m === 'POST') {
@@ -326,8 +329,10 @@ async function handleApi(req, res, url) {
     const title = hint.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 200) || 'Image';
     const apart = store.APART.has(String(req.headers['x-source'] || '')) ? String(req.headers['x-source']) : null; // a picture dropped on Shopping or Gifts
     const item = store.createItem({ kind: 'image', title, image_file: file, source: apart || 'upload' });
+    const forWho = apart === 'gift' ? personOk(req.headers['x-gift-person']) : null;
+    if (forWho) store.updateItem(item.id, { gift_person: forWho });
     fileInBackground(item.id);
-    return send(res, 200, item);
+    return send(res, 200, forWho ? store.getItem(item.id) : item);
   }
 
   if (p === '/api/pin' && m === 'POST') {
@@ -382,6 +387,20 @@ async function handleApi(req, res, url) {
     lines.forEach((l, k) => fileInBackground(store.createItem({ kind: 'todo', title: l.title.slice(0, 300), done: l.done, is_new: false, list_id: id, areas: note.areas, created_at: t0 - k }).id, { keepArea: true }));
     store.updateItem(id, { kind: 'list', body: '' });
     return send(res, 200, { ok: true });
+  }
+
+  // A picture dropped or pasted onto a thing you already have: a file, or the address of one
+  if ((g = /^\/api\/items\/(\d+)\/image$/.exec(p)) && m === 'POST') {
+    const id = Number(g[1]); if (!store.getItem(id)) throw new HttpError(404, 'Not found');
+    const type = String(req.headers['content-type'] || '');
+    let file = null;
+    if (/^image\//.test(type)) {
+      const buf = await readBody(req); if (buf.length) file = capture.saveAttachment(buf, 'picture', type).file;
+    } else {
+      const b = await readJson(req); if (/^https:\/\//.test(b.image_url || '')) file = await capture.saveRemoteImage(b.image_url);
+    }
+    if (!file) throw new HttpError(400, 'That is not a picture');
+    return send(res, 200, store.updateItem(id, { image_file: file }));
   }
 
   // Details a browser read from a shop that blocks this server; fills only what the item is still missing

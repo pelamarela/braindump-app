@@ -3,7 +3,8 @@ import { Ic, AreaMark } from '../common/bits.jsx'
 import { AddTask } from '../home/Home.jsx'
 
 // The Tasks page: every task, grouped Overdue / Today / Later, then done tasks behind "Show done".
-// Same as the old tasksHTML and taskRow. Ticking, adding (Enter), "Show done", opening a task and
+// One line per task across the page: title, then Area and list, tags, and the date, each in its own column
+// (on phones they wrap under the title). A lone "Later" group gets no heading. Ticking, adding (Enter), "Show done", opening a task and
 // picking several are still handled by the old shared handlers on the middle area.
 
 function TaskRow({ i }) {
@@ -17,11 +18,15 @@ function TaskRow({ i }) {
       <div className="tmain">
         <div className="tt">{i.title}</div>
         <div className="tm">
-          {X.areaNames(i) && <span className="tarea"><AreaMark id={i.area_id} px={12} />{X.areaNames(i)}</span>}
-          {ln && <span className="tlist"><Ic n="list-todo" px={12} />{ln}</span>}
-          {du && !i.done && <span className={'tdue ' + du.cls}>{du.txt}</span>}
-          {st && <span className="tsteps"><u><b style={{ width: Math.round(100 * st.dn / st.tot) + '%' }}></b></u>{`${st.dn}/${st.tot}`}</span>}
-          {i.tags.slice(0, 2).map(t => <span key={t} className={'pill ' + X.tagClass(t)}>{t}</span>)}
+          <span className="tc">
+            {X.areaNames(i) && <span className="tarea"><AreaMark id={i.area_id} px={12} />{X.areaNames(i)}</span>}
+            {ln && <span className="tlist"><Ic n="list-todo" px={12} />{ln}</span>}
+          </span>
+          <span className="tc">
+            {i.tags.slice(0, 2).map(t => <span key={t} className={'pill ' + X.tagClass(t)}>{t}</span>)}
+            {st && <span className="tsteps"><u><b style={{ width: Math.round(100 * st.dn / st.tot) + '%' }}></b></u>{`${st.dn}/${st.tot}`}</span>}
+          </span>
+          <span className="tc tcdue">{du && !i.done && <span className={'tdue ' + du.cls}>{du.txt}</span>}</span>
         </div>
       </div>
     </div>
@@ -33,6 +38,7 @@ export default function Tasks() {
   const all = S.items.filter(i => i.kind === 'todo' && !i.in_import && X.inMainTasks(i)), open = all.filter(i => !i.done), done = all.filter(i => i.done)
   const t = X.todayStr()
   const groups = [['Overdue', open.filter(i => i.due && i.due < t)], ['Today', open.filter(i => i.due === t)], ['Later', open.filter(i => !i.due || i.due > t)]]
+  const lone = groups.slice(0, 2).every(([, l]) => !l.length)
   return (
     <>
       <div className="crumbs"><button data-aback="">Home</button><Ic n="chevron-right" px={13} /><b>Tasks</b></div>
@@ -40,7 +46,7 @@ export default function Tasks() {
       <div className="tpage">
         <AddTask />
         {groups.map(([n, l]) => l.length > 0 && [
-          <div key={n} className="tg">{n}</div>,
+          !lone && <div key={n} className="tg">{n}</div>,
           ...l.sort(X.taskOrder).map(i => <TaskRow key={i.id} i={i} />),
         ])}
         {!open.length && <div className="tempty">Nothing to do</div>}

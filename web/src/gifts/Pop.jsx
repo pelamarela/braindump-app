@@ -38,7 +38,7 @@ export function Pop({ pop, close }) {
   const style = at ? { left: at.x, top: at.y } : { left: -9999, top: 0 }
   return createPortal(
     <div className="gpop" ref={ref} style={style} role="menu" aria-label={pop.label || 'Menu'}>
-      {pop.form ? <OccForm form={pop.form} close={close} /> : pop.items.map((it, k) => (
+      {pop.edit ? <GiftForm item={pop.edit} close={close} /> : pop.form ? <OccForm form={pop.form} close={close} /> : pop.items.map((it, k) => (
         <button key={k} role="menuitem" className={(it.danger && sure === k ? 'sure' : '') + (it.muted ? ' muted' : '')} onClick={() => {
           if (it.danger && sure !== k) { setSure(k); return }
           if (!it.keep) close()
@@ -52,6 +52,26 @@ export function Pop({ pop, close }) {
         </button>
       ))}
     </div>, document.body)
+}
+
+// a gift's own words: name, link and price
+function GiftForm({ item, close }) {
+  const X = L()
+  const [title, setTitle] = useState(item.title || ''), [url, setUrl] = useState(item.url || '')
+  const [cost, setCost] = useState(item.cost != null ? String(item.cost).replace('.', ',') : '')
+  const go = e => {
+    e.preventDefault(); if (!title.trim()) return
+    let link = url.trim(); if (link && !/^[a-z]+:\/\//i.test(link)) link = 'https://' + link
+    close(); X.editGift(item.id, { title: title.trim(), url: link || null, cost: cost.trim() ? cost.trim().replace(',', '.') : null })
+  }
+  return (
+    <form className="gform" onSubmit={go}>
+      <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Name" aria-label="Name" autoComplete="off" maxLength={300} />
+      <input value={url} onChange={e => setUrl(e.target.value)} placeholder="Link" aria-label="Link" autoComplete="off" />
+      <input value={cost} onChange={e => setCost(e.target.value)} placeholder="Price in €" aria-label="Price in euros" autoComplete="off" inputMode="decimal" />
+      <button type="submit" className="gbtn" disabled={!title.trim()}>Save</button>
+    </form>
+  )
 }
 
 // a new or changed occasion: its name and its month

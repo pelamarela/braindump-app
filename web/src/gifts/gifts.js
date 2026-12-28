@@ -76,18 +76,19 @@ async function gpatch(id, fields) {
   if (r && r.id === id) { const k = S.shop.findIndex(x => x.id === id); if (k >= 0) S.shop[k] = r }
 }
 async function addGift(text, pid) {
-  const it = await api('POST', '/api/items', { text, source: 'gift' })
+  // the person goes with the new gift, so it is theirs from the first save
+  const it = await api('POST', '/api/items', { text, source: 'gift', gift_person: pid })
   if (!it || !it.id) return
   S.shop.unshift(it)
-  if (pid) await gpatch(it.id, { gift_person: pid })
+  if (pid && it.gift_person !== pid) await gpatch(it.id, { gift_person: pid })
   redraw(); startPoll()
   if (it.url && (!it.image || !it.price)) setTimeout(() => __late.browserFill(gitem(it.id) || it), 1500)
 }
 async function uploadGift(file, pid) {
-  const it = await fetch('/api/upload', { method: 'POST', headers: { 'x-filename': safeName(file.name), 'x-source': 'gift' }, body: file }).then(r => r.json()).catch(() => null)
+  const it = await fetch('/api/upload', { method: 'POST', headers: { 'x-filename': safeName(file.name), 'x-source': 'gift', 'x-gift-person': String(pid || '') }, body: file }).then(r => r.json()).catch(() => null)
   if (!it || !it.id) return
   S.shop.unshift(it)
-  if (pid) await gpatch(it.id, { gift_person: pid })
+  if (pid && it.gift_person !== pid) await gpatch(it.id, { gift_person: pid })
   redraw()
 }
 // a paste or a drop on the Gifts page: for the person you're looking at, else for whoever "For…" says
@@ -103,6 +104,7 @@ async function choose(id, opt) {
   if (oid) { await gpatch(id, { gift_for: oid }); redraw() }
 }
 async function backToIdeas(id) { await gpatch(id, { gift_for: null }); redraw() }
+async function editGift(id, fields) { await gpatch(id, fields); redraw() }
 async function deleteGift(id) { await api('DELETE', '/api/items/' + id); S.shop = S.shop.filter(x => x.id !== id); redraw() }
 
 async function addOccasion(pid, name, month) {
@@ -175,6 +177,6 @@ const isGift = () => S.mode === 'gift' && !S.f.q.trim() && !S.ask
 
 Object.assign(__late, {
   isGift, goGift, giftTake, people, person, occasion, occasions, isPast, upcomingOf, unassigned, ideasOf, chosenFor, giftsOf,
-  monthTitle, monthShort, occName, occDone, occWhen, nextMonths, chooseOptions, addGift, forPerson, choose, backToIdeas, deleteGift,
+  monthTitle, monthShort, occName, occDone, occWhen, nextMonths, chooseOptions, addGift, forPerson, choose, backToIdeas, editGift, deleteGift,
   addOccasion, changeOccasion, deleteOccasion, addPerson, renamePerson, deletePerson, gitem,
 })
