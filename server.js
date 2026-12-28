@@ -18,6 +18,7 @@ try {
 const store = require('./lib/db');
 const capture = require('./lib/capture');
 const brand = require('./lib/brand');
+const month = require('./lib/month');
 const { db, FILES_DIR } = store;
 // The screens are the React build (web/dist, made by `npm --prefix web run build`). The old screens are retired (archive/old-screens).
 const WEB_DIST = path.join(__dirname, 'web', 'dist');
@@ -227,6 +228,7 @@ async function handleApi(req, res, url) {
   let g;
 
   if (await brand.handle(req, res, url, { send, readBody, readJson, HttpError })) return;
+  if (await month.handle(req, res, url, { send, readBody, readJson, HttpError })) return;
 
   if (p === '/api/state' && m === 'GET') {
     const all = store.allItems();
@@ -493,6 +495,7 @@ async function handleApi(req, res, url) {
         }
         db.prepare('UPDATE areas SET parent_id = ? WHERE id = ?').run(parent, id);
       }
+      if ('off_home' in b) db.prepare('UPDATE areas SET off_home = ? WHERE id = ?').run(b.off_home ? 1 : 0, id);
       if ('pinned' in b) db.prepare('UPDATE areas SET pinned = ? WHERE id = ?').run(b.pinned ? 1 : 0, id);
       if ('design' in b) {
         let v = null;

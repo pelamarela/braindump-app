@@ -91,7 +91,7 @@ export default function Add({ api }) {
 
   const dictate = () => {
     if (rec.current) { rec.current.stop(); return }
-    const r = rec.current = new SR(); r.interimResults = false; r.lang = navigator.language || 'en-US'
+    const r = rec.current = new SR(); r.interimResults = false; r.lang = 'en-US' // not the app's language: that one is Slovenian, for the date fields
     r.onresult = e => {
       const t = [...e.results].map(x => x[0].transcript).join(' ').trim()
       if (rich()) { ed.current.focus(); document.execCommand('insertText', false, t) } else { const a = text.current; a.value = (a.value ? a.value + ' ' : '') + t }

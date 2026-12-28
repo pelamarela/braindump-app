@@ -64,6 +64,7 @@ function areaCounts() {
 const filtersOff = () => { const f = __late.S.f; return !f.area && !f.horizon && !f.tag && !f.kind && !f.date && !f.isNew && !f.imported && !f.q.trim() && !__late.S.ask; };
 const isHome = () => __late.S.mode === 'home' && filtersOff() && __late.S.view === 'grid';
 const isTasks = () => __late.S.mode === 'tasks' && !__late.S.f.q.trim() && !__late.S.ask;
+const isCal = () => __late.S.mode === 'calendar' && !__late.S.f.q.trim() && !__late.S.ask;
 const isBored = () => __late.S.mode === 'bored' && !__late.S.f.q.trim() && !__late.S.ask;
 const boredH = () => __late.S.horizons.find(h => /bored/i.test(h.name));
 const boredItems = () => { const h = boredH(); return h ? __late.S.items.filter(i => !i.in_import && i.horizon_id === h.id && !i.done) : []; };
@@ -100,6 +101,7 @@ function areaHead(a) {
 const clearFilters = () => { Object.assign(__late.S.f, { q: '', area: null, horizon: null, tag: null, kind: null, date: null, isNew: false, imported: false, label: 'All', chap: null }); __late.S.ask = null; __late.S.searchIds = null; document.getElementById('q').value = ''; window.__search.close(); };
 function goHome() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'home'; __late.S.view = 'grid'; __late.render(); }
 function goBored() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'bored'; __late.S.view = 'grid'; __late.S.boredPick = null; __late.render(); }
+function goCal() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'calendar'; __late.S.view = 'grid'; __late.render(); }
 function goTasks() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'tasks'; __late.S.view = 'grid'; __late.render(); }
 // clicks in the left column are handled in React (web/src/side/Side.jsx)
 
@@ -302,6 +304,7 @@ function renderBody() {
   c.style.padding = '';
   document.body.classList.toggle('home', isHome());
   document.body.classList.toggle('taskspage', isTasks());
+  document.body.classList.toggle('calpage', isCal());
   document.body.classList.toggle('boredpage', isBored());
   document.body.classList.toggle('shoppage', __late.onBoard());
   document.body.classList.toggle('giftpage', __late.isGift());
@@ -310,6 +313,8 @@ function renderBody() {
   if (isHome()) { window.__reactContent.home(); c.scrollTop = st; return; }
   // Tasks is drawn by React too (web/src/tasks/Tasks.jsx)
   if (isTasks()) { window.__reactContent.tasks(); c.scrollTop = st; return; }
+  // Calendar: Apple Calendar, items with a date and the planner month (web/src/cal/Calendar.jsx)
+  if (isCal()) { window.__reactContent.calendar(); c.scrollTop = st; return; }
   // When bored is drawn by React too (web/src/bored/Bored.jsx)
   if (isBored()) { window.__reactContent.bored(); c.scrollTop = st; return; }
   // Shopping and Gifts are drawn by React too (web/src/shop/Shop.jsx); never mid-drag
@@ -325,7 +330,7 @@ function renderBody() {
 function renderChips() {
   const f = __late.S.f;
   window.__extras.chips(document.getElementById('chips')); // drawn by React (web/src/extras/Extras.jsx)
-  const t = document.getElementById('ttl'); if (t) t.textContent = isHome() ? 'Home' : isTasks() ? 'Tasks' : isBored() ? 'When bored' : __late.isShop() ? 'Shopping' : __late.isGift() ? 'Gifts' : __late.S.f.q.trim() || __late.S.ask ? 'Search' : __late.S.f.label === 'All' ? 'Library' : __late.S.f.label;
+  const t = document.getElementById('ttl'); if (t) t.textContent = isHome() ? 'Home' : isTasks() ? 'Tasks' : isCal() ? 'Calendar' : isBored() ? 'When bored' : __late.isShop() ? 'Shopping' : __late.isGift() ? 'Gifts' : __late.S.f.q.trim() || __late.S.ask ? 'Search' : __late.S.f.label === 'All' ? 'Library' : __late.S.f.label;
 }
 /* ---------- phone tab bar: Home, Library (the left column as a page), Tasks ---------- */
 function syncTabs() {
@@ -343,6 +348,6 @@ function renderAreaSet(id) {
   window.__extras.areaSet(box, id); // drawn by React (web/src/extras/Extras.jsx)
 }
 // shared with React
-Object.assign(__late, { rollDice, openAreaSet, areaDesign, renderAreaSet, closeAreaSet, STICKY, LS, inMainTasks, tileKind, boardArt, BRICK_ICON, areaInk, shortDate, taskOrder, MAS_W, MAS_GAP, filtersOff, isHome, isTasks, isBored, boredH, boredItems, inArea, isBrand, openTodos, clearFilters, STAR_PATH, tagClass, folderSVG, areaCounts, goHome, goTasks, goBored, syncTabs });
+Object.assign(__late, { rollDice, openAreaSet, areaDesign, renderAreaSet, closeAreaSet, STICKY, LS, inMainTasks, tileKind, boardArt, BRICK_ICON, areaInk, shortDate, taskOrder, MAS_W, MAS_GAP, filtersOff, isHome, isTasks, isCal, goCal, isBored, boredH, boredItems, inArea, isBrand, openTodos, clearFilters, STAR_PATH, tagClass, folderSVG, areaCounts, goHome, goTasks, goBored, syncTabs });
 
 export { BRICK_ICON, LS, MAS_GAP, MAS_W, PIPS, STAR_PATH, STICKY, TAGN, WB_COL, WB_SH, addTaskRow, areaCounts, areaDesign, areaHead, areaInk, areaListsHTML, asTimer, bento, boardArt, boardHTML, boredH, boredHTML, boredItems, brickHTML, brickPin, clearFilters, closeAreaSet, dieHTML, filtersOff, folderSVG, goBored, goHome, goTasks, hashN, hexLum, homeHTML, ic, inArea, inMainTasks, initLayout, isBored, isHome, isTasks, kic, layoutMas, lexpRows, listTileHTML, masCols, masLater, masT, miniTile, mosaicHTML, openAreaSet, openTodos, pickBar, renderAreaSet, renderBody, renderChips, renderSide, rollDice, shortDate, sticker, syncTabs, tagBtn, tagClass, tagPill, taskLine, taskOrder, tasksHTML, tile, tileAreas, tileKind, ts }

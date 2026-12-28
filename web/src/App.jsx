@@ -27,7 +27,7 @@ export default function App() {
             <div className="chiprow" id="chips"></div>
           </div>
           <div className="content" id="content" tabIndex={-1}></div>
-          <Float onAdd={() => add.current()} />
+          <Float onAdd={() => window.__calAdd ? window.__calAdd() : add.current()} />
         </main>
         <aside className="panel" id="panel"></aside>
         <nav className="tabbar" id="tabbar" aria-label="Sections">

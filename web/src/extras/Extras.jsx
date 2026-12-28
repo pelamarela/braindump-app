@@ -100,6 +100,8 @@ export function AreaSet({ id }) {
     if (!sure) { setSure(true); timer.current = setTimeout(again, 3000); return }
     clearTimeout(timer.current); X.setTaxonomy(await X.api('DELETE', '/api/areas/' + id, a.parent_id != null ? { move_to: a.parent_id } : {})); await X.loadState(); X.closeAreaSet(); X.goHome()
   }
+  // kept off Home by an Area it sits in
+  let up = a.parent_id != null ? X.areaById(a.parent_id) : null; while (up && !up.off_home) up = up.parent_id != null ? X.areaById(up.parent_id) : null
   const opts = X.areaRows().filter(({ a: x }) => !X.descendants(id).has(x.id))
   return (
     <>
@@ -118,6 +120,7 @@ export function AreaSet({ id }) {
       }} /></div>
       <div className="abtns">
         <button className="ghost" id="asPin" onClick={async () => { X.setTaxonomy(await X.api('PATCH', '/api/areas/' + id, { pinned: a.pinned ? 0 : 1 })); X.render(); again() }}><Ic n="pin" px={14} />{a.pinned ? 'Unpin from the top' : 'Pin to the top'}</button>
+        {a.kind !== 'brand' && <button className="ghost" id="asHome" disabled={!!up} onClick={async () => { X.setTaxonomy(await X.api('PATCH', '/api/areas/' + id, { off_home: a.off_home ? 0 : 1 })); X.render(); again() }}><Ic n={up || a.off_home ? 'eye' : 'eye-off'} px={14} />{up ? `Hidden from Home with ${up.name}` : a.off_home ? 'Show on Home' : 'Hide from Home'}</button>}
         {a.kind !== 'brand' && <button className="ghost" id="asSub" onClick={async () => { X.setTaxonomy(await X.api('POST', '/api/areas', { name: 'New sub-area', parent_id: id })); await X.loadState(); X.render(); again() }}><Ic n="folder-plus" px={14} />Add sub-area</button>}
         <button className="ghost danger" id="asDel" onClick={del}>{sure ? (a.kind === 'brand' ? 'Delete with all its files?' : 'Delete? Items move up') : <><Ic n="trash-2" px={14} />Delete</>}</button>
       </div>

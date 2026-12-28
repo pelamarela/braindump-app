@@ -45,12 +45,8 @@ function AreaHead({ a }) {
           <div className="achips">
             {hz.map(([h, n]) => <button key={h.id} className={'ach2 ' + (f.horizon === h.id ? 'on' : '')} data-ahor={h.id}><Ic n={horIcon(h.name)} px={13} />{h.name + ' '}<em>{n}</em></button>)}
             {tagList.map(t => <button key={t} className={`pill ${X.tagClass(t)}${f.tag === t ? ' on' : ''}`} data-atag={t}>{t}</button>)}
+            {kidsList.map(k => <button key={'a' + k.id} className="asub" data-asub={k.id}><Ic n="folder" px={14} />{k.name}{k.kind !== 'brand' && <em>{cnt[k.id] || 0}</em>}</button>)}
           </div>
-          {kidsList.length > 0 && (
-            <div className="asubs">
-              {kidsList.map(k => <button key={k.id} data-asub={k.id}><Ic n="folder" px={14} />{k.name}{k.kind !== 'brand' && <span>{cnt[k.id] || 0}</span>}</button>)}
-            </div>
-          )}
         </div>
         <div className="aacts">
           <button className="ghost aset2" data-newlist={a.id} aria-label="New list"><Ic n="plus" px={14} />New list</button>

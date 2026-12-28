@@ -78,6 +78,10 @@ export default function Side() {
     redraw()
   }
 
+  // the people under Gifts fold away too (remembered)
+  if (S.giftFold == null) { try { S.giftFold = localStorage.getItem('bd-gift-fold') === '1' } catch (e) { S.giftFold = false } }
+  const foldGifts = (e, v = !S.giftFold) => { e.stopPropagation(); S.giftFold = v; try { localStorage.setItem('bd-gift-fold', v ? '1' : '0') } catch (er) { /* ignore */ } redraw() }
+
   const toggle = k => { S[k] = !S[k]; redraw() }
 
   // a click on a page, Area, Horizon, Tag or Imported folder
@@ -86,6 +90,7 @@ export default function Side() {
     if (d.item) { X.openItem(d.item); return }
     if (d.act === 'home') { X.goHome(); return }
     if (d.act === 'tasks') { X.goTasks(); return }
+    if (d.act === 'calendar') { X.goCal(); return }
     if (d.act === 'bored') { X.goBored(); return }
     if (d.act === 'shop') { X.goShop(); return }
     if (d.act === 'gift') { X.goGift(); return }
@@ -134,6 +139,7 @@ export default function Side() {
         <button className="brand" data-act="home" onClick={() => go({ act: 'home' })}>braindump</button>
         <Nv on={X.isHome()} act="home" icon="house" label="Home" onGo={go} />
         <Nv on={X.isTasks()} act="tasks" icon="list-checks" label="Tasks" n={X.openTodos().length} onGo={go} />
+        <Nv on={X.isCal()} act="calendar" icon="calendar" label="Calendar" onGo={go} />
         <Nv on={S.mode === 'all' && X.filtersOff()} act="all" icon="layout-grid" label="All items" n={live.length} onGo={go} />
         {X.boredH() && <Nv on={X.isBored()} act="bored" icon="dices" label="When bored" n={X.boredItems().length} onGo={go} />}
       </div>
@@ -157,10 +163,11 @@ export default function Side() {
         <div className="gside">
           <button className={'nv ar ' + (X.isGift() && !S.giftPerson ? 'on' : '')} data-act="gift" onClick={() => go({ act: 'gift' })}>
             <span className="afm"><Ic n="gift" /></span><span className="an">Gifts</span>
+            {X.people().length > 0 && <span className="afold" role="button" tabIndex={0} aria-label={S.giftFold ? 'Show people' : 'Hide people'} aria-expanded={!S.giftFold} onClick={foldGifts} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); foldGifts(e) } }}><Ic n={S.giftFold ? 'chevron-right' : 'chevron-down'} px={14} /></span>}
           </button>
-          <button className="labadd" title="Add a person" aria-label="Add a person" onClick={() => { S.giftNewPerson = 'side'; redraw() }}><Ic n="plus" px={16} /></button>
+          <button className="labadd" title="Add a person" aria-label="Add a person" onClick={e => { S.giftNewPerson = 'side'; foldGifts(e, false) }}><Ic n="plus" px={16} /></button>
         </div>
-        {(X.people().length > 0 || S.giftNewPerson === 'side') && (
+        {!S.giftFold && (X.people().length > 0 || S.giftNewPerson === 'side') && (
           <div className="ppills gpeople" aria-label="People">
             {X.people().map(q => S.giftRenameSide === q.id
               ? <input key={q.id} className="ppill gpin" defaultValue={q.name} aria-label="Name" autoFocus onBlur={e => { const v = e.target.value.trim(); S.giftRenameSide = null; if (v && v !== q.name) X.renamePerson(q.id, v); else redraw() }} onKeyDown={e => { if (e.key === 'Enter') e.target.blur(); if (e.key === 'Escape') { e.target.value = q.name; e.target.blur() } }} />

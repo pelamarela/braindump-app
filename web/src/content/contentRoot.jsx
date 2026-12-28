@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import Home from '../home/Home.jsx'
 import Library from '../library/Library.jsx'
 import Tasks from '../tasks/Tasks.jsx'
+import Calendar from '../cal/Calendar.jsx'
 import Bored from '../bored/Bored.jsx'
 import Shop from '../shop/Shop.jsx'
 import Gifts from '../gifts/Gifts.jsx'
@@ -33,6 +34,7 @@ window.__reactContent = {
   home: () => show(Home),
   library: () => show(Library),
   tasks: () => show(Tasks),
+  calendar: () => show(Calendar),
   bored: () => show(Bored),
   shop: () => show(Shop),
   gifts: () => show(Gifts),

@@ -1,12 +1,20 @@
 import Cocoa
 import WebKit
 
+// date and time fields follow the app's language, and the Mac's is US English: Slovenian gives 26. 12. 2026 and 15:30
+// (for this app only, and it has to be set before anything else starts)
+var launch = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
+launch["AppleLanguages"] = ["sl-SI"]; launch["AppleLocale"] = "sl_SI"
+UserDefaults.standard.setVolatileDomain(launch, forName: UserDefaults.argumentDomain)
+
 // braindump app: starts the server if it isn't running, then shows braindump in its own window.
-let url = URL(string: "http://braindump.localhost:4173")!
+// (a test copy of the app can use another port, set as BraindumpPort in its Info.plist)
+let port = Bundle.main.object(forInfoDictionaryKey: "BraindumpPort") as? Int ?? 4173
+let url = URL(string: "http://braindump.localhost:\(port)")!
 let project = Bundle.main.bundleURL.deletingLastPathComponent().path
 
 func serverUp() -> Bool {
-    var req = URLRequest(url: URL(string: "http://127.0.0.1:4173")!)
+    var req = URLRequest(url: URL(string: "http://127.0.0.1:\(port)")!)
     req.timeoutInterval = 1
     var ok = false
     let sem = DispatchSemaphore(value: 0)
@@ -19,9 +27,13 @@ class Delegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDeleg
     var window: NSWindow!
     var web: WKWebView!
     var server: Process?
+    let calendar = CalendarBridge(host: url.host!)
 
     func applicationDidFinishLaunching(_ n: Notification) {
-        web = WKWebView(frame: .zero)
+        let conf = WKWebViewConfiguration()
+        conf.userContentController.addScriptMessageHandler(calendar, contentWorld: .page, name: "calendar")
+        web = WKWebView(frame: .zero, configuration: conf)
+        calendar.web = web
         web.uiDelegate = self
         web.navigationDelegate = self
         web.allowsBackForwardNavigationGestures = true
