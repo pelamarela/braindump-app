@@ -82,6 +82,13 @@ function noteLines(body) {
 
 const URL_ONLY = /^(https?:\/\/\S+)$/i;
 const EDITABLE = ['kind', 'title', 'body', 'url', 'brand', 'price', 'area_id', 'horizon_id', 'summary', 'keywords', 'image_desc', 'done', 'is_new', 'in_import', 'pinned', 'tags', 'created_at', 'due', 'areas', 'list_id', 'hide_tasks', 'month', 'cost', 'bought', 'shop_x', 'shop_y', 'shop_small', 'gift_for', 'gift_person'];
+// a picture that is already in braindump (dragged out of a note, for example): its file, or null
+function ownPicture(link) {
+  let u; try { u = new URL(link); } catch { return null; }
+  if (!/^([a-z0-9-]+\.)?localhost$|^127\.0\.0\.1$/i.test(u.hostname) || Number(u.port || 80) !== Number(PORT)) return null;
+  const n = /^\/files\/([\w-]+\.(?:png|jpe?g|webp|gif|avif|heic|svg))$/i.exec(u.pathname), full = n && path.join(FILES_DIR, n[1]);
+  return full && fs.existsSync(full) ? full : null;
+}
 const KINDS = ['bookmark', 'note', 'image', 'board', 'todo', 'list'];
 
 const idOrNull = v => (v === null || v === undefined || v === '' ? null : Number.isInteger(Number(v)) ? Number(v) : null);
@@ -303,6 +310,13 @@ async function handleApi(req, res, url) {
     const ownTitle = typeof b.title === 'string' ? b.title.trim().slice(0, 300) : '';
     const horizon_id = horizonExists(idOrNull(b.horizon_id)) ? idOrNull(b.horizon_id) : null;
     const tags = nameList(b.tags);
+    // braindump's own picture becomes a picture, never a link to itself (links open in the browser)
+    const own = !shop && link && (!kind || kind === 'bookmark' || kind === 'image') && ownPicture(link);
+    if (own) {
+      const item = store.createItem({ kind: 'image', title: ownTitle || 'Image', image_file: capture.saveBuffer(fs.readFileSync(own), path.basename(own), ''), area_id, horizon_id, tags, source: 'upload' });
+      fileInBackground(item.id, { keepArea: area_id != null, keepHorizon: horizon_id != null });
+      return send(res, 200, item);
+    }
     if (!shop && link && (!kind || kind === 'bookmark' || kind === 'image') && capture.isPinLink(link)) {
       const pin = await capture.imageFromPin(link);
       if (pin) {

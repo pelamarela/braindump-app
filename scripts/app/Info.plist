@@ -12,6 +12,7 @@
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSCalendarsFullAccessUsageDescription</key><string>braindump shows your calendar next to your tasks and saves the events you add there.</string>
+  <key>NSRemindersFullAccessUsageDescription</key><string>braindump shows your reminders with your tasks and saves what you change there.</string>
   <key>NSPrincipalClass</key><string>NSApplication</string>
   <key>NSAppTransportSecurity</key><dict><key>NSAllowsArbitraryLoadsInWebContent</key><true/><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict></plist>

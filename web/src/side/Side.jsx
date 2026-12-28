@@ -4,6 +4,7 @@ import { flushSync } from 'react-dom'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
 import { Av, Pop } from '../gifts/Pop.jsx'
+import { openRems } from '../rem/data.js'
 
 // The left column: pages, pinned items, Areas, Horizons, Tags, Imported, Manage.
 // Same look and behaviour as the old one (layout.js sideRoot); the data still lives in the old scripts' state.
@@ -49,9 +50,9 @@ export default function Side() {
   const folders = {}; imp.forEach(i => i.tags.forEach(t => { folders[t] = (folders[t] || 0) + 1 }))
   const folderRows = Object.entries(folders).sort((x, y) => y[1] - x[1]).slice(0, 8)
   const pins = S.items.filter(i => i.pinned && !i.in_import).sort((x, y) => y.created_at - x.created_at)
-  const pinShow = S.pinsAll ? pins : pins.slice(0, 5)
+  const pinShow = S.pinsAll || rail ? pins : pins.slice(0, 5)
   const tops = X.roots().slice().sort((x, y) => (y.pinned ? 1 : 0) - (x.pinned ? 1 : 0))
-  const arShow = S.areasAll ? tops : tops.slice(0, 6)
+  const arShow = S.areasAll || rail ? tops : tops.slice(0, 6)
   // a tag opens your own items only (imported ones stay under Imported), so its count is those too
   const ownTags = {}; live.forEach(i => i.tags.forEach(t => { ownTags[t] = (ownTags[t] || 0) + 1 }))
   // tags nobody uses are left out of this list (they stay in Manage), and the rest go by number of items
@@ -75,7 +76,7 @@ export default function Side() {
     if (skip != null && d > skip) continue
     skip = null
     arRows.push({ a, d })
-    if (kidsOf[a.id] && S.areaFold.has(a.id) && !openPath.has(a.id)) skip = d
+    if (!rail && kidsOf[a.id] && S.areaFold.has(a.id) && !openPath.has(a.id)) skip = d
   }
   const fold = (e, id) => {
     e.stopPropagation()
@@ -137,13 +138,18 @@ export default function Side() {
     { label: 'Brand guidebook', svg: window.FOLDER.svg({ p: 'pre:Brand sheet' }), act: addBrand },
   ] })
 
+  // collapsed: the same things as icons, so nothing is missing; what needs room to type opens the column first
+  const plus = <button className="labadd" data-addarea="" title="New" aria-label="New Area or brand guidebook" aria-haspopup="menu" onClick={newMenu}><Ic n="plus" px={16} /></button>
+  const plusPerson = <button className="labadd" title="Add a person" aria-label="Add a person" onClick={e => { if (rail) setRail(false); S.giftNewPerson = 'side'; foldGifts(e, false) }}><Ic n="plus" px={16} /></button>
+  const showTags = () => { setRail(false); redraw(); requestAnimationFrame(() => document.getElementById('sidetags')?.scrollIntoView({ block: 'center' })) }
+
   return (
     <>
       <div className="ltop">
         <button className="brand" data-act="home" onClick={() => go({ act: 'home' })}>braindump</button>
         <button className="sbt" title={rail ? 'Show sidebar' : 'Collapse sidebar'} aria-label={rail ? 'Show sidebar' : 'Collapse sidebar'} aria-expanded={!rail} onClick={() => { setRail(!rail); redraw() }}><Ic n={rail ? 'chevron-right' : 'chevron-left'} px={16} /></button>
         <Nv on={!!X.homeView()} act="home" icon="house" label="Home" onGo={go} />
-        <Nv on={X.isTasks()} act="tasks" icon="list-checks" label="Tasks" n={X.openTodos().length} onGo={go} />
+        <Nv on={X.isTasks()} act="tasks" icon="list-checks" label="Tasks" n={X.openTodos().length + openRems().length} onGo={go} />
         <Nv on={X.isCal()} act="calendar" icon="calendar" label="Calendar" onGo={go} />
       </div>
       {pins.length > 0 && (
@@ -155,11 +161,11 @@ export default function Side() {
               </button>
             ))}
           </div>
-          {pins.length > 5 && <More k="pins" all={S.pinsAll} rest={pins.length - 5} onClick={() => toggle('pinsAll')} />}
+          {!rail && pins.length > 5 && <More k="pins" all={S.pinsAll} rest={pins.length - 5} onClick={() => toggle('pinsAll')} />}
         </div>
       )}
       <div className="blk areas">
-        <div className="lab"><Ic n="folder" />Areas<button className="labadd" data-addarea="" title="New" aria-label="New Area or brand guidebook" aria-haspopup="menu" onClick={newMenu}><Ic n="plus" px={16} /></button></div>
+        <div className="lab"><Ic n="folder" />Areas{!rail && plus}</div>
         <button className={'nv ar ' + (X.isShop() ? 'on' : '')} data-act="shop" title="Shopping" onClick={() => go({ act: 'shop' })}>
           <span className="afm"><Ic n="shopping-bag" /></span><span className="an">Shopping</span>
         </button>
@@ -168,9 +174,9 @@ export default function Side() {
             <span className="afm"><Ic n="gift" /></span><span className="an">Gifts</span>
             {X.people().length > 0 && <span className="afold" role="button" tabIndex={0} aria-label={S.giftFold ? 'Show people' : 'Hide people'} aria-expanded={!S.giftFold} onClick={foldGifts} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); foldGifts(e) } }}><Ic n={S.giftFold ? 'chevron-right' : 'chevron-down'} px={14} /></span>}
           </button>
-          <button className="labadd" title="Add a person" aria-label="Add a person" onClick={e => { S.giftNewPerson = 'side'; foldGifts(e, false) }}><Ic n="plus" px={16} /></button>
+          {!rail && plusPerson}
         </div>
-        {!S.giftFold && (X.people().length > 0 || S.giftNewPerson === 'side') && (
+        {(rail || !S.giftFold) && (X.people().length > 0 || S.giftNewPerson === 'side') && (
           <div className="ppills gpeople" aria-label="People">
             {X.people().map(q => S.giftRenameSide === q.id
               ? <input key={q.id} className="ppill gpin" defaultValue={q.name} aria-label="Name" autoFocus onBlur={e => { const v = e.target.value.trim(); S.giftRenameSide = null; if (v && v !== q.name) X.renamePerson(q.id, v); else redraw() }} onKeyDown={e => { if (e.key === 'Enter') e.target.blur(); if (e.key === 'Escape') { e.target.value = q.name; e.target.blur() } }} />
@@ -184,6 +190,7 @@ export default function Side() {
             {S.giftNewPerson === 'side' && <input className="ppill gpin" placeholder="Name" aria-label="New person" autoFocus onBlur={e => { const v = e.target.value.trim(); S.giftNewPerson = null; if (v) X.addPerson(v).then(id => id && X.goGift(id)); else redraw() }} onKeyDown={e => { if (e.key === 'Enter') e.target.blur(); if (e.key === 'Escape') { e.target.value = ''; e.target.blur() } }} />}
           </div>
         )}
+        {rail && plusPerson}
         {arRows.map(({ a, d }) => (
           <button key={a.id} className={'nv ar ' + (d ? 'kid ' : '') + (openA && openA.id === a.id ? 'on' : '')} data-area={a.id} style={{ paddingLeft: 8 + d * 20 }} title={a.name} onClick={() => go({ area: a.id })}>
             <span className="afm" dangerouslySetInnerHTML={{ __html: X.folderSVG(a) }}></span><span className="an">{a.name}</span>
@@ -191,18 +198,20 @@ export default function Side() {
             {a.kind !== 'brand' && <b>{cnt[a.id] || 0}</b>}
           </button>
         ))}
-        {tops.length > 6 && <More k="areas" all={S.areasAll} rest={tops.length - 6} onClick={() => toggle('areasAll')} />}
+        {rail && plus}
+        {!rail && tops.length > 6 && <More k="areas" all={S.areasAll} rest={tops.length - 6} onClick={() => toggle('areasAll')} />}
       </div>
       <div className="blk">
         <div className="lab"><Ic n="clock" />Horizons</div>
         {S.horizons.map(h => (
-          <button key={h.id} className={'nv ' + (f.horizon === h.id && !f.area ? 'on' : '')} data-hor={h.id} onClick={() => go({ hor: h.id })}>
+          <button key={h.id} title={h.name} className={'nv ' + (f.horizon === h.id && !f.area ? 'on' : '')} data-hor={h.id} onClick={() => go({ hor: h.id })}>
             <Ic n={horIcon(h.name)} />{h.name}
           </button>
         ))}
       </div>
       <div className="blk">
-        <div className="lab"><Ic n="tag" />Tags</div>
+        <div className="lab" id="sidetags"><Ic n="tag" />Tags</div>
+        {rail && <button className="nv" title="Tags" onClick={showTags}><Ic n="tag" />Tags</button>}
         <div className="pills">
           {tagShow.map(t => (
             <button key={t} className={`pill ${X.tagClass(t)}${f.tag === t ? ' on' : ''}`} data-tag={t} onClick={() => go({ tag: t })}>
@@ -210,7 +219,7 @@ export default function Side() {
             </button>
           ))}
         </div>
-        {tagList.length > 10 && <More k="tags" all={S.tagsAll} rest={tagList.length - 10} onClick={() => toggle('tagsAll')} />}
+        {!rail && tagList.length > 10 && <More k="tags" all={S.tagsAll} rest={tagList.length - 10} onClick={() => toggle('tagsAll')} />}
       </div>
       {imp.length > 0 && (
         <div className="blk">
@@ -220,7 +229,7 @@ export default function Side() {
           ))}
         </div>
       )}
-      <button className="mng" data-act="manage" onClick={() => X.openManage()}><Ic n="settings" />Manage</button>
+      <button className="mng" title="Manage" data-act="manage" onClick={() => X.openManage()}><Ic n="settings" />Manage</button>
       <Pop pop={pop} close={closePop} />
     </>
   )

@@ -1,5 +1,6 @@
 import { useEffect, useReducer } from 'react'
 import { L } from '../core/start.js'
+import { onRem, remsOn } from '../rem/data.js'
 
 // Apple Calendar, as the screens see it. The Mac app answers through window.webkit (scripts/app/calendar.swift);
 // in a normal browser there is no calendar and only tasks and month pictures show.
@@ -53,7 +54,7 @@ export const reload = () => load(cal.from, cal.to)
 // Shows the events between two days; loads more only when the page moves outside what is already here
 export function useCal(from, to) {
   const [, redraw] = useReducer(x => x + 1, 0), a = from.getTime(), z = to.getTime()
-  useEffect(() => { subs.add(redraw); start(); return () => { subs.delete(redraw) } }, [])
+  useEffect(() => { subs.add(redraw); start(); const un = onRem(redraw); return () => { subs.delete(redraw); un() } }, [])
   const full = cal.access === 'full'
   useEffect(() => { if (full && (a < cal.from || z > cal.to)) load(addDays(from, -14).getTime(), addDays(to, 45).getTime()) }, [a, z, full])
   return cal
@@ -108,7 +109,7 @@ export const awayHours = (e, k) => {
 }
 // the hour next to a name: on a later day of a longer event there is none
 export const hourOn = (e, k) => fullOn(e, k) || firstDay(e) !== k ? '' : hm(e.start)
-export const itemsOn = k => shown('tasks') ? L().S.items.filter(i => i.due === k && !i.in_import).sort((x, y) => (x.kind === 'todo' ? 0 : 1) - (y.kind === 'todo' ? 0 : 1) || x.created_at - y.created_at) : []
+export const itemsOn = k => shown('tasks') ? [...L().S.items.filter(i => i.due === k && !i.in_import), ...remsOn(k)].sort((x, y) => (x.kind === 'todo' ? 0 : 1) - (y.kind === 'todo' ? 0 : 1) || x.created_at - y.created_at) : []
 // the key above the views: calendars that have something in the days shown (a hidden one stays, so it can come back)
 export const keyFor = (from, to) => { const a = keyOf(from), z = keyOf(to), on = new Set(cal.events.filter(e => firstDay(e) <= z && lastDay(e) >= a).map(e => e.cal)); return cal.calendars.filter(c => on.has(c.id)) }
 

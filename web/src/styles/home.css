@@ -26,27 +26,25 @@ body.home .content{padding-bottom:0;overflow:hidden}
 /* the task list */
 .ilist{box-sizing:border-box;padding:0 var(--space-16);border:1px solid var(--line);border-radius:var(--radius-row);background:var(--card)}
 .irow,.ilist .addt{display:flex;align-items:center;gap:var(--space-8);box-sizing:border-box;height:48px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
-.irow{cursor:grab}
+.irow{position:relative;height:auto;min-height:48px;padding:var(--space-12) 0;cursor:grab}
 .ilist .irow+*{border-top:1px solid var(--hair)}
 .ilist .tcheck{box-sizing:border-box;width:var(--size-icon);height:var(--size-icon);min-height:0;margin:0 var(--space-4) 0 0}
 .ilist .addt:focus-within{border-color:var(--ink);box-shadow:none}
 .ilist .addt input{padding:0;font:var(--text-task-title)}
-.inm{flex:1;min-width:0;font:var(--text-task-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inm{flex:1;min-width:0;font:var(--text-task-title);overflow-wrap:anywhere}
 .irow .tdue{flex:none;font:var(--text-small);color:var(--muted)}
 .irow .tdue.late{color:var(--danger)}
 .irow .tarea{display:inline-flex;align-items:center;gap:var(--space-4);flex:none;box-sizing:border-box;width:10px;height:10px;border-radius:var(--radius-round);background:var(--ac);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent);overflow:hidden;font:var(--text-small);font-weight:500}
 .irow .tarea>*{display:none}
 .iwhen{display:grid;place-items:center;flex:none;width:var(--size-pill);height:var(--size-pill);min-height:0;border-radius:var(--radius-round);background:var(--soft)}
-.iwhen:not(:focus-visible){position:absolute;opacity:0;pointer-events:none}
-.irow:hover .iwhen{position:static;opacity:1;pointer-events:auto}
-.irow:hover .tarea{width:auto;height:var(--size-pill);padding:0 var(--space-8);background:color-mix(in srgb,var(--ac) 30%,var(--card));box-shadow:none}
-.irow:hover .tarea>*{display:inline-flex}
+.iov{position:absolute;top:0;bottom:0;right:0;display:flex;align-items:center;gap:var(--space-8);padding-left:var(--space-12);background:var(--card);opacity:0;pointer-events:none}
+.irow:is(:hover,:has(.iwhen:focus-visible)) .iov{opacity:1;pointer-events:auto}
+.iov .tarea{width:auto;height:var(--size-pill);padding:0 var(--space-8);background:color-mix(in srgb,var(--ac) 30%,var(--card));box-shadow:none}
+.iov .tarea>*{display:inline-flex}
 
-/* in All it is two columns wide, and a long name wraps, so it can always be read in full */
+/* a long name wraps everywhere, so it can always be read in full; in All the list is two columns wide */
 .mas:has(>.mlead.wide){position:relative}
 .mlead.wide{position:absolute;top:0;left:0;width:calc((100% - (var(--n) - 1)*var(--space-16))/var(--n)*2 + var(--space-16))}
-.mlead.wide .irow{height:auto;min-height:48px;padding:var(--space-12) 0}
-.mlead.wide .inm{white-space:normal;overflow:visible;overflow-wrap:anywhere}
 
 /* the week */
 .wkp{display:flex;flex-direction:column;min-width:0;min-height:0;box-sizing:border-box;margin:0 0 var(--space-24);border:1px solid var(--hair);border-radius:var(--radius-ui);background:var(--card);overflow:hidden}
@@ -91,6 +89,22 @@ body.home .content{padding-bottom:0;overflow:hidden}
 .wki time{flex:none;color:var(--muted);font-variant-numeric:tabular-nums}
 .wki.isdone .wkt{color:var(--muted);text-decoration:line-through}
 
+/* Apple Reminders: the lists on the Tasks page, and an opened reminder */
+.irow .tarea .kci{color:inherit}
+.tklists{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4);margin:0 0 var(--space-16)}
+.tklists>span{display:contents}
+.tklists button:not(.ib){display:flex;align-items:center;gap:var(--space-8);height:var(--size-control);padding:0 var(--space-16);border-radius:var(--radius-ui);font:var(--text-button);color:var(--muted)}
+.tklists button:not(.ib):is(:hover,.on){color:var(--ink)}
+.tklists button.on{background:var(--soft)}
+.tklists em{font-style:normal;font-weight:400;font-variant-numeric:tabular-nums;color:var(--muted)}
+.trow[data-rem] .tlist .kci{display:inline-grid}
+@media (min-width:861px){.tpage .tmain{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) 120px}}
+.rnote{align-items:flex-start}
+.rnote>.ic{margin-top:var(--space-8)}
+.rnote textarea{flex:1;min-width:0;box-sizing:border-box;padding:6px var(--space-8);margin-left:calc(var(--space-8) * -1);border:var(--stroke-line) solid transparent;border-radius:var(--space-8);background:none;outline:0;resize:none;field-sizing:content;max-height:160px;font:var(--text-body)}
+.rnote textarea:hover{background:var(--soft)}
+.rnote textarea:focus{border-color:var(--ink);background:none}
+
 /* what follows the cursor while dragging */
 .dragcard{position:fixed;left:-999px;top:0;display:flex;align-items:center;gap:var(--space-12);box-sizing:border-box;max-width:320px;height:48px;padding:0 var(--space-16);border-radius:var(--radius-row);background:var(--card);border:1px solid var(--line);font:var(--text-task-title);white-space:nowrap}
 .dragcard .tcheck{flex:none}
@@ -99,6 +113,7 @@ body.home .content{padding-bottom:0;overflow:hidden}
 .whz{flex-wrap:wrap;margin:0}
 .whz button{flex:1;padding:0 var(--space-8);white-space:nowrap}
 .whm{display:flex;align-items:center;margin:var(--space-12) 0 var(--space-4)}
+.whm:first-child{margin-top:0}
 .whm b{flex:1;font:var(--text-button);font-weight:600}
 .whm .kib{width:var(--size-row);height:var(--size-row);min-height:0}
 .whg{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;row-gap:2px}
@@ -123,12 +138,19 @@ body.home .content{padding-bottom:0;overflow:hidden}
 @media (max-width:860px){.sbt{display:none}}
 @media (min-width:861px){
   body.rail .app,body.rail.inboard .app{grid-template-columns:72px minmax(0,1fr)}
-  .rail .side :is(.brand,.blk:not(.areas),.lab,.ppills,.labadd,.afold,.more,.mng,.kid,.an),.rail .side .nv>b{display:none}
-  .rail .side .sbt{position:static;width:var(--size-control);height:var(--size-control);margin:-1px 0 var(--space-8)}
-  .rail .side .nv:not(.kid){display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--size-control);height:var(--size-control);min-height:0;margin:0 0 var(--space-4);padding:0!important;gap:0;font-size:0;line-height:0}
-  .rail .side .nv :is(.ic,.afm),.rail .side .nv>.ic{margin:0;flex:none}
+  .rail .side{scrollbar-width:none}
+  .rail .side::-webkit-scrollbar{display:none}
+  .rail .side :is(.brand,.lab,.afold,.pills,.gpin,.sub,.an),.rail .side .nv>b,.rail .side .ppill>span:not(.gav){display:none!important}
+  .rail .side .sbt{position:static;margin:3px auto var(--space-12)}
+  .rail .side .blk{padding-left:0;padding-right:0}
+  .rail .side :is(.nv,.ppill,.mng){display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--size-control);min-width:0;height:var(--size-control);min-height:0;margin:0 0 var(--space-4);padding:0!important;gap:0;border-radius:var(--radius-round);font-size:0;line-height:0}
+  .rail .side .ppill{background:none}
+  .rail .side .ppill:is(:hover,.on){background:var(--soft)}
+  .rail .side .ppills{display:block;margin:0;padding:0}
+  .rail .side .pstar{width:var(--size-icon);height:var(--size-icon);margin:0}
+  .rail .side :is(.nv,.mng)>.ic,.rail .side .nv .afm{margin:0;flex:none}
   .rail .side .afm{display:grid;place-items:center;width:auto}
-  .rail .side .areas{border-bottom:0}
+  .rail .side .labadd{position:static;transform:none;margin:var(--space-4) auto var(--space-8)}
 }
 
 /* narrow windows and phones: one under the other, the page scrolls */

@@ -1,3 +1,4 @@
+import { openRems } from '../rem/data.js'
 import { __late } from './late.js'
 import { tok, fam } from '../design/tokens.js'
 
@@ -83,7 +84,7 @@ function initLayout() { __late.S.lexp = new Set(); __late.S.mode = 'home'; __lat
 // The left column itself is drawn by React (web/src/side/Side.jsx); this asks it to redraw.
 function renderSide() {
   if (window.__renderSide) window.__renderSide();
-  const n = openTodos().length, tb = document.getElementById('tabn'); if (tb) tb.textContent = n || '';
+  const n = openTodos().length + openRems().length, tb = document.getElementById('tabn'); if (tb) tb.textContent = n || '';
   syncTabs();
 }
 // An opened Area: its folder, name and count on top of the items; its horizons, tags and sub-areas narrow it

@@ -7,6 +7,8 @@ import { DayShape } from './DayShape.jsx'
 import { DAYS, addDays, eventsOn, fullOn, hourOn, keyOf, mon3, useCal, weekStart } from '../cal/data.js'
 import { Away } from '../cal/Away.jsx'
 import { EventCard, EventForm, draftOf } from '../cal/Event.jsx'
+import { hourOf, idOf, openRems, rem, tickOf, useRem } from '../rem/data.js'
+import { ListMark } from '../rem/RemHost.jsx'
 import When, { under } from '../cal/When.jsx'
 
 // Home, Focused: what has no day yet on the left (the task list, then the newest items), the week on the right.
@@ -25,13 +27,18 @@ export function TaskTile({ tasks, setWhen }) {
     <div className="ilist">
       {tasks.map(i => {
         const du = X.dueInfo(i.due)
+        const tail = <>
+          {i.rem ? <span className="tarea" style={{ '--ac': i.l.color }}><ListMark l={i.l} px={12} /><span className="tn">{i.l.name}</span></span>
+            : X.areasOf(i).filter(a => X.areaById(a)).map(a => <span key={a} className="tarea" style={{ '--ac': X.areaColor(a) }}><AreaMark id={a} px={12} /><span className="tn">{X.areaName(a)}</span></span>)}
+        </>
         return (
-          <div key={i.id} className="irow" data-id={i.id} draggable title={i.title}>
-            <button className="tcheck" data-tick={i.id} aria-label={'Done: ' + i.title}></button>
+          <div key={i.id} className="irow" {...idOf(i)} draggable title={i.title}>
+            <button className="tcheck" {...tickOf(i)} aria-label={'Done: ' + i.title}></button>
             <span className="inm">{i.title}</span>
             {du && <span className={'tdue ' + du.cls}>{du.txt}</span>}
-            {X.areasOf(i).filter(a => X.areaById(a)).map(a => <span key={a} className="tarea" style={{ '--ac': X.areaColor(a) }}><AreaMark id={a} px={12} /><span className="tn">{X.areaName(a)}</span></span>)}
-            <button className="iwhen" aria-label={'Set a date: ' + i.title} title="Set a date" onClick={e => setWhen({ id: i.id, rect: under(e.currentTarget.closest('.irow')) })}><Ic n="calendar" px={16} /></button>
+            {tail}
+            {/* on hover the same things with their names and the calendar, over the end of the row, so the row never changes height */}
+            <span className="iov">{tail}<button className="iwhen" aria-label={'Set a date: ' + i.title} title="Set a date" onClick={e => setWhen({ id: i.id, rect: under(e.currentTarget.closest('.irow')) })}><Ic n="calendar" px={16} /></button></span>
           </div>
         )
       })}
@@ -44,11 +51,11 @@ const FLOWER = 'M71.3 30.7A29 29 0 0 1 128.7 30.7A29 29 0 0 1 169.3 71.3A29 29 0
 
 // an item on its day: a tick for a task, a small flower in its own colour for the rest
 const WeekItem = ({ i }) => (
-  <div className={'wki' + (i.kind === 'todo' && i.done ? ' isdone' : '')} data-id={i.id} draggable>
+  <div className={'wki' + (i.kind === 'todo' && i.done ? ' isdone' : '')} {...idOf(i)} draggable>
     {i.kind === 'todo'
-      ? <button className={'tcheck ' + (i.done ? 'done' : '')} data-tick={i.id} aria-label={'Done: ' + i.title}></button>
+      ? <button className={'tcheck ' + (i.done ? 'done' : '')} {...tickOf(i)} aria-label={'Done: ' + i.title}></button>
       : <svg className={'wkf ' + cover(i)} viewBox="6 6 188 188" aria-hidden="true"><path d={FLOWER} /></svg>}
-    <span className="wkt">{i.title}</span>
+    <span className="wkt">{i.title}</span>{hourOf(i) && <time>{hourOf(i)}</time>}
   </div>
 )
 
@@ -70,6 +77,7 @@ function Week({ off, setOff }) {
   const days = DAYS.map((name, n) => { const d = addDays(from, n); return { name, n, d, k: keyOf(d) } })
   const on = new Map(days.map(d => [d.k, []]))
   S.items.forEach(i => { if (i.due && on.has(i.due) && !i.in_import && onHome(X, i)) on.get(i.due).push(i) })
+  rem.items.forEach(i => { if (on.has(i.due)) on.get(i.due).push(i) })
   // today is always in sight, however full the days before it are
   const box = useRef(null), first = days[0].k
   useEffect(() => {
@@ -108,9 +116,10 @@ function Week({ off, setOff }) {
 export default function Home() {
   const X = L(), S = X.S
   const [off, setOff] = useState(0), [when, setWhen] = useState(null)
+  useRem()
   // no day yet; a task whose day passed before this week comes back here, so it is never lost
   const monday = keyOf(weekStart(new Date()))
-  const tasks = X.openTodos().filter(i => (!i.due || i.due < monday) && onHome(X, i)).sort(X.taskOrder)
+  const tasks = [...X.openTodos().filter(i => onHome(X, i)), ...openRems()].filter(i => !i.due || i.due < monday).sort(X.taskOrder)
   const recent = S.items.filter(i => !i.in_import && !i.due && !i.done && i.kind !== 'todo' && onHome(X, i)).sort((x, y) => y.created_at - x.created_at).slice(0, 12)
   return (
     <div className="foc">

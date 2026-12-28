@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
+import { idOf, tickOf } from '../rem/data.js'
 import { DAYS, MONTHS, addDays, ask, dayOf, eventsOn, hourOn, itemsOn, keyOf } from './data.js'
 import { sticker } from './sticker.js'
 import { Away } from './Away.jsx'
@@ -20,13 +21,13 @@ const Row = ({ e, k, wrap, open }) => {
 }
 const Task = ({ i }) => {
   const { t, draw } = penTitle(i.title)
-  return <div className={'pe ptk' + (i.done && i.kind === 'todo' ? ' off' : '')} data-id={i.id} draggable title={i.title}>{i.kind === 'todo' ? <button data-tick={i.id} aria-label={'Done: ' + i.title}><Box done={i.done} /></button> : <Ic n="file-text" px={13} />}<span className="ptt"><em>{t}</em></span>{draw && <Pen n={draw} />}</div>
+  return <div className={'pe ptk' + (i.done && i.kind === 'todo' ? ' off' : '')} {...idOf(i)} draggable title={i.title}>{i.kind === 'todo' ? <button {...tickOf(i)} aria-label={'Done: ' + i.title}><Box done={i.done} /></button> : <Ic n="file-text" px={13} />}<span className="ptt"><em>{t}</em></span>{draw && <Pen n={draw} />}</div>
 }
 
 function Day({ d, k, out, today, room, style, openEvent, addAt, openDay }) {
   const ev = eventsOn(k), it = itemsOn(k), n = ev.length + it.length, cut = n > room ? Math.max(0, room - 1) : n
   const all = [...ev.map(e => <Row key={e.id + e.occ} e={e} k={k} wrap={n < 3 && n * 2 <= room} open={openEvent} />), ...it.map(i => <Task key={'i' + i.id} i={i} />)]
-  const add = e => { if (addAt && !e.target.closest('button,[data-id]')) addAt(k, 540, e.currentTarget.getBoundingClientRect()) }
+  const add = e => { if (addAt && !e.target.closest('button,[data-id],[data-rem]')) addAt(k, 540, e.currentTarget.getBoundingClientRect()) }
   return (
     <div className={'pd' + (out ? ' out' : '') + (today ? ' now' : '')} data-dropday={k} style={style} onClick={add}>
       <b className="pno">{d.getDate()}</b>

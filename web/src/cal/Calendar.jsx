@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
+import { idOf, tickOf } from '../rem/data.js'
 import { DAYS, MONTHS, addDays, cal, connect, ask, awayOn, dayOf, eventsOn, flip, hm, hourOn, itemsOn, keyFor, keyOf, mon3, shown, useCal, weekStart, firstDay, fullOn, lastDay, shortName } from './data.js'
 import { DayCard, EventCard, EventForm, Float, draftOf, newDraft } from './Event.jsx'
 import { Away } from './Away.jsx'
@@ -26,8 +27,8 @@ function title(view, d) {
 
 // one item with a date (usually a task) in the clean views
 export const DayItem = ({ i, className }) => (
-  <div className={className + (i.done && i.kind === 'todo' ? ' dn' : '')} data-id={i.id} draggable title={i.title}>
-    {i.kind === 'todo' ? <button className={'tcheck ' + (i.done ? 'done' : '')} data-tick={i.id} aria-label={'Done: ' + i.title}></button> : <Ic n="file-text" px={14} />}
+  <div className={className + (i.done && i.kind === 'todo' ? ' dn' : '')} {...idOf(i)} draggable title={i.title}>
+    {i.kind === 'todo' ? <button className={'tcheck ' + (i.done ? 'done' : '')} {...tickOf(i)} aria-label={'Done: ' + i.title}></button> : <Ic n="file-text" px={14} />}
     <span>{i.title}</span>
   </div>
 )

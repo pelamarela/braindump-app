@@ -1,4 +1,5 @@
 import { L } from '../core/start.js'
+import { isRem, remById, saveRem } from '../rem/data.js'
 import { showPop } from './pageHandlers.js'
 
 // Clicks, typing and dragging in the middle area and the filter row. These listen on the two shared
@@ -8,10 +9,11 @@ export function attachHandlers() {
 
   /* tasks dragged into a list, between lists, or back out */
   let dragTask = null
+  const dragged = () => (isRem(dragTask) ? remById(dragTask) : L().item(dragTask)) || {}
   const dropZone = e => {
-    const z = e.target.closest && e.target.closest('[data-droplist],[data-dropday]')
+    const z = e.target.closest && e.target.closest(isRem(dragTask) ? '[data-dropday]' : '[data-droplist],[data-dropday]')
     // Home's Inbox takes back only what has a day
-    if (z && z.dataset.dropday === '' && !(L().item(dragTask) || {}).due) return null
+    if (z && z.dataset.dropday === '' && !dragged().due) return null
     return z
   }
   // what follows the cursor on Home: a small card with the title, not the whole tile
@@ -23,9 +25,9 @@ export function attachHandlers() {
   }
   const clearDrop = () => document.querySelectorAll('.dropon').forEach(x => x.classList.remove('dropon'))
   c.addEventListener('dragstart', e => {
-    const el = e.target.closest && e.target.closest('[data-id][draggable="true"]'); if (!el) return
-    dragTask = +el.dataset.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragTask))
-    if (el.closest('.foc')) dragCard(e, L().item(dragTask))
+    const el = e.target.closest && e.target.closest('[data-id][draggable="true"],[data-rem][draggable="true"]'); if (!el) return
+    dragTask = el.dataset.rem || +el.dataset.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragTask))
+    if (el.closest('.foc')) dragCard(e, dragged())
     setTimeout(() => el.classList.add('dragging'))
   })
   c.addEventListener('dragover', e => {
@@ -36,7 +38,9 @@ export function attachHandlers() {
   c.addEventListener('dragleave', e => { const z = dropZone(e); if (z && !z.contains(e.relatedTarget)) z.classList.remove('dropon') })
   c.addEventListener('drop', async e => {
     const X = L(), z = dropZone(e), id = dragTask; dragTask = null; clearDrop(); if (!z || id == null) return
-    e.preventDefault(); const t = X.item(id)
+    e.preventDefault()
+    if (isRem(id)) { const r = remById(id), day = z.dataset.dropday || null; if (r && (r.due || null) !== day) saveRem(id, { due: day }); return }
+    const t = X.item(id)
     // a day in the Home week: give the item that date (the Tasks box, with an empty day, clears it)
     if (z.dataset.dropday !== undefined) {
       const day = z.dataset.dropday || null

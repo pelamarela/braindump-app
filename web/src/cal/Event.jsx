@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Ic } from '../common/bits.jsx'
 import { ALERTS, addDays, alertName, ask, at, awayOn, cal, dayOf, eventsOn, hm, hourOn, itemsOn, keyOf, reload, whenText } from './data.js'
+import { openRem } from '../rem/data.js'
 import { parse } from './parse.js'
 import { L } from '../core/start.js'
 
@@ -154,7 +155,7 @@ export function DayCard({ k, rect, close, openEvent, add }) {
       <div className="kpt"><h2>{d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</h2><button className="kib" aria-label="Close" onClick={close}><Ic n="x" px={16} /></button></div>
       <div className="kday">
         {[...eventsOn(k), ...awayOn(k)].map(e => <button key={e.id + e.occ} className="kdr" style={{ '--cal': e.c.color }} onClick={ev => openEvent(e, ev.currentTarget.getBoundingClientRect())}><span className="kci"><Ic n={e.c.icon} px={16} /></span><span>{e.title}</span><time>{hourOn(e, k) || 'All day'}</time></button>)}
-        {itemsOn(k).map(i => <button key={i.id} className={'kdr' + (i.done ? ' dn' : '')} onClick={() => { close(); X.openItem(i.id) }}><Ic n={i.kind === 'todo' ? (i.done ? 'circle-check' : 'circle') : 'file-text'} px={16} /><span>{i.title}</span></button>)}
+        {itemsOn(k).map(i => <button key={i.id} className={'kdr' + (i.done ? ' dn' : '')} onClick={e => { const b = e.currentTarget.getBoundingClientRect(); close(); i.rem ? openRem(i.id, b) : X.openItem(i.id) }}><Ic n={i.kind === 'todo' ? (i.done ? 'circle-check' : 'circle') : 'file-text'} px={16} /><span>{i.title}</span></button>)}
       </div>
       {add && <div className="kbt"><button onClick={add}>New event</button></div>}
     </Float>
