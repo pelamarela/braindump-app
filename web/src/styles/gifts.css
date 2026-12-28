@@ -106,12 +106,8 @@ button.gpill:hover{background:var(--hair)!important}
 .gpl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gpr{font:var(--text-small);color:var(--muted)}
 .gform{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-8)}
-.gform input{height:var(--size-control);border:var(--stroke-line) solid var(--line);border-radius:var(--radius-ui);padding:0 var(--space-16);font:var(--text-body);color:var(--ink);outline:0;background:var(--card)}
-.gform input:focus{border-color:var(--focus)}
-.gsel{position:relative;display:flex;align-items:center;gap:var(--space-8);height:var(--size-control);padding:0 var(--space-16);border:var(--stroke-line) solid var(--line);border-radius:var(--radius-ui);font:var(--text-body)}
-.gsel span{flex:1}
-.gsel .ic{color:var(--muted)}
-.gsel select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.gform :is(input,select){height:var(--size-control);border:var(--stroke-line) solid var(--line);border-radius:var(--radius-ui);padding:0 var(--space-16);font:var(--text-body);color:var(--ink);outline:0;background:var(--card)}
+.gform :is(input,select):focus{border-color:var(--focus)}
 .gform .gbtn{height:var(--size-control);border:0;cursor:pointer}
 
 /* the people under Gifts in the side column */

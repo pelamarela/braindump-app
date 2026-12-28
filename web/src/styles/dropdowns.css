@@ -1,0 +1,14 @@
+/* One look for every dropdown, everywhere in the app (she asked, 28 Dec 2026): the same small arrow, always at the
+   end of its field. Loaded last. A new dropdown is a plain <select>: never draw an arrow for it.
+   --dd-end is the space after the arrow; only a dropdown inside another box needs its own, so the arrow ends 12 px from that box. */
+select{
+  --dd-end:var(--space-12);
+  -webkit-appearance:none!important;appearance:none!important;cursor:pointer;text-overflow:ellipsis;
+  background-image:url(/icons/chevron-down.svg)!important;background-repeat:no-repeat!important;background-size:var(--size-icon)!important;
+  background-position:right var(--dd-end) center!important;padding-right:calc(var(--dd-end) + var(--size-icon) + var(--space-4))!important}
+.addmeta label select{--dd-end:0px;flex:1}
+.addmeta .addareas .asel select{--dd-end:var(--space-8)}
+.areaedit select{--dd-end:var(--space-4)}
+.kpr select,.bft select{--dd-end:var(--space-8)}
+.rtb select,.pbody .rtebar select{--dd-end:var(--space-4);width:96px}
+.gbsel select{--dd-end:0px}

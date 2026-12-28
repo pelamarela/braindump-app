@@ -127,7 +127,7 @@ function tileKind(i) {
   if (i.kind === 'board') return 'board';
   if (i.kind === 'list') return 'list';
   if (i.kind === 'image') return 'img';
-  if (i.kind === 'bookmark') return __late.thumbSrc(i) ? 'imgw' : 'link';
+  if (i.kind === 'bookmark' || i.kind === 'artifact') return __late.thumbSrc(i) ? 'imgw' : 'link';
   const plain = __late.bodyPlain(i.body || '');
   if (__late.thumbSrc(i)) return 'img';
   if (i.kind === 'note' && !plain.trim()) return 'slim';
@@ -159,7 +159,7 @@ function tile(i, withAreas) {
 /* ---------- the item brick: one structure for every kind ----------
    media (picture or board drawing) on top, then title, then the content preview, then a bottom row:
    Area pill + date pill on the left, type icon on the right. The star pins (shows on hover, gold when pinned). */
-const BRICK_ICON = { bookmark: 'link', note: 'notebook-pen', image: 'image', board: 'shapes', todo: 'square-check', list: 'list-todo' };
+const BRICK_ICON = { bookmark: 'link', note: 'notebook-pen', image: 'image', board: 'shapes', todo: 'square-check', list: 'list-todo', artifact: 'app-window' };
 const STAR_PATH = 'M12.00 3.00 L15.29 8.07 L21.13 9.63 L17.33 14.33 L17.64 20.37 L12.00 18.20 L6.36 20.37 L6.67 14.33 L2.87 9.63 L8.71 8.07Z';
 const hexLum = hex => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
 const areaInk = c => /^#[0-9a-f]{6}$/i.test(c || '') && hexLum(c) <= .3 ? tok('card') : tok('ink');

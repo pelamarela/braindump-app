@@ -90,7 +90,9 @@ function ownPicture(link) {
   const n = /^\/files\/([\w-]+\.(?:png|jpe?g|webp|gif|avif|heic|svg))$/i.exec(u.pathname), full = n && path.join(FILES_DIR, n[1]);
   return full && fs.existsSync(full) ? full : null;
 }
-const KINDS = ['bookmark', 'note', 'image', 'board', 'todo', 'list'];
+const KINDS = ['bookmark', 'note', 'image', 'board', 'todo', 'list', 'artifact'];
+// a shared Claude artifact; the same pattern is in web/src/art/Art.jsx
+const ARTIFACT = /^https:\/\/claude\.(ai|site)\/(public\/|code\/)?artifacts?\/[\w-]+/;
 
 const idOrNull = v => (v === null || v === undefined || v === '' ? null : Number.isInteger(Number(v)) ? Number(v) : null);
 const areaExists = id => id != null && !!db.prepare('SELECT 1 FROM areas WHERE id = ?').get(id);
@@ -361,6 +363,11 @@ async function handleApi(req, res, url) {
         return send(res, 200, item);
       }
     }
+    // an artifact gets its name and picture when it is first opened in the Mac app (/api/items/:id/picture)
+    if (!shop && link && ARTIFACT.test(link) && (!kind || kind === 'bookmark' || kind === 'artifact')) {
+      return send(res, 200, store.createItem({ kind: 'artifact', title: ownTitle || 'Artifact', url: link, area_id, areas, horizon_id, tags }));
+    }
+    if (kind === 'artifact') throw new HttpError(400, 'Not an artifact link');
     const gift_person = shop === 'gift' ? personOk(b.gift_person) : null;
     if (link && (!kind || kind === 'bookmark')) {
       return send(res, 200, await createBookmark(link, { area_id, horizon_id, tags, source: shop || undefined, gift_person }));
@@ -469,6 +476,22 @@ async function handleApi(req, res, url) {
     if (str(b.brand, 120) && (!cur.brand || /\./.test(cur.brand))) patch.brand = str(b.brand, 120);
     if (!cur.image && /^https:\/\//.test(b.image_url || '')) { const f = await capture.saveRemoteImage(b.image_url); if (f) patch.image_file = f; }
     return send(res, 200, Object.keys(patch).length ? store.updateItem(id, patch) : cur);
+  }
+
+  // the Mac app's picture of an opened artifact replaces the last one; its name only the first time, so a rename stays
+  if ((g = /^\/api\/items\/(\d+)\/picture$/.exec(p)) && m === 'POST') {
+    const id = Number(g[1]), cur = store.getItem(id);
+    if (!cur || cur.kind !== 'artifact') throw new HttpError(404, 'Not found');
+    const buf = await readBody(req);
+    if (!(buf[0] === 0xff && buf[1] === 0xd8)) throw new HttpError(400, 'Not a picture');
+    const f = { image_file: capture.saveBuffer(buf, 'artifact.jpg', 'image/jpeg') };
+    let name = ''; try { name = decodeURIComponent(String(req.headers['x-title'] || '')).trim().slice(0, 300); } catch { /* keep the old name */ }
+    const first = !cur.image;
+    if (cur.title === 'Artifact' && name) f.title = name;
+    const next = store.updateItem(id, f);
+    if (cur.image) fs.rm(path.join(FILES_DIR, path.basename(cur.image)), () => {});
+    if (first) fileInBackground(id, { keepArea: cur.area_id != null, keepHorizon: cur.horizon_id != null, skipImage: true });
+    return send(res, 200, next);
   }
 
   if ((g = /^\/api\/items\/(\d+)$/.exec(p))) {

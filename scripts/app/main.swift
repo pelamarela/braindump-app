@@ -38,6 +38,7 @@ class Delegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDeleg
         web = WKWebView(frame: .zero, configuration: conf)
         calendar.web = web
         Notices.shared.web = web
+        Artifacts.shared.web = web
         web.uiDelegate = self
         web.navigationDelegate = self
         web.allowsBackForwardNavigationGestures = true
@@ -96,7 +97,7 @@ class Delegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDeleg
         panel.begin { completionHandler($0 == .OK ? panel.urls : nil) }
     }
 
-    func webView(_ w: WKWebView, didStartProvisionalNavigation n: WKNavigation!) { Notices.shared.pageGone() }
+    func webView(_ w: WKWebView, didStartProvisionalNavigation n: WKNavigation!) { Notices.shared.pageGone(); Artifacts.shared.close() }
 
     @objc func reload() { web.reload() }
 

@@ -9,8 +9,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const AREA_COLORS = ['orange', 'blue', 'green', 'yellow', 'purple', 'teal', 'grey'].map(f => fam(f, 'base'));
-const KINDS = ['bookmark', 'note', 'image', 'board', 'todo', 'list'];
-const KIND_NAME = { bookmark: 'Bookmark', note: 'Note', image: 'Image', board: 'Board', todo: 'To-do', list: 'Task list' };
+const KINDS = ['bookmark', 'note', 'image', 'board', 'todo', 'list', 'artifact'];
+const KIND_NAME = { bookmark: 'Bookmark', note: 'Note', image: 'Image', board: 'Board', todo: 'To-do', list: 'Task list', artifact: 'Artifact' };
 const NO_KEY = 'Add your Anthropic key in .env to use this';
 
 const S = {
@@ -610,6 +610,7 @@ function openPanel(id, full) {
   if (full !== undefined) S.pfull = full;
   if (S.sel !== id) S.subOpen = null;
   S.sel = id; const i = item(id); if (!i) return;
+  if (i.kind === 'artifact') S.pfull = true; // a live page needs the room
   // the panel itself is drawn by React (web/src/panel/Panel.jsx), fresh on every open as before
   window.__panelShow(id);
   $('#panel').setAttribute('role', 'region'); $('#panel').setAttribute('aria-label', 'Item details');

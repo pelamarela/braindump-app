@@ -1,0 +1,13 @@
+/* an opened artifact: its name in the header, the live page over everything below, the details only when asked for */
+.panel.full:has(.artslot){display:flex;flex-direction:column;overflow:hidden}
+.panel.full:has(.artslot) .phead{width:100%;margin:0;padding:0 var(--space-24);gap:var(--space-16)}
+.phead .arttitle{flex:1;min-width:0;margin:0;font:var(--text-item-title);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel.full .pbody.artbody{display:flex;flex:1;min-height:0;width:100%;margin:0;padding:0;overflow:hidden}
+.panel.full .pbody.artbody::after{content:none}
+.artslot{position:relative;flex:1;min-width:0;overflow:hidden;background:var(--card)}
+.artslot>img{display:block;width:100%}
+.artslot>p{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:var(--space-16);margin:0;padding:var(--space-24);background:var(--card);font:var(--text-body);color:var(--muted)}
+.panel.full .pbody.artbody>.meta{flex:none;box-sizing:border-box;width:298px;max-height:none;position:static;align-self:stretch;margin:0;padding:var(--space-24);border-left:1px solid var(--hair)}
+.phead .acts .ib[aria-pressed=true]{background:var(--soft);color:var(--ink)}
+body:has(.panel.open .artslot) #float{display:none}
+.addbad{margin:0;padding:0 var(--space-16) var(--space-12);font:var(--text-small);color:var(--red-dark)}

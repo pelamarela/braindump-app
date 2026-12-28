@@ -5,6 +5,7 @@ import { allLists, keyOf, listByKey, setList } from '../lists/data.js'
 import { moveToList } from '../common/ItemMenu.jsx'
 import { subCall } from './subs.js'
 import { rem, useRem } from '../rem/data.js'
+import Artifact from '../art/Art.jsx'
 import { Ic, AreaMark } from '../common/bits.jsx'
 import { Thumb } from '../library/Library.jsx'
 import TagInput from '../common/TagInput.jsx'
@@ -151,6 +152,7 @@ function PanelBody({ id }) {
   const areaOpts = X.areaRows().filter(({ a }) => !X.areasOf(i).includes(a.id))
   const rel = i.links.map(X.item).filter(Boolean)
   const showBody = i.kind === 'note' || i.kind === 'todo' || i.body
+  const art = i.kind === 'artifact'
   const kicker = (i.brand ? i.brand + ' · ' : '') + X.KIND_NAME[i.kind] + (i.price ? ' · ' + i.price : '')
 
   const send = () => {
@@ -184,13 +186,16 @@ function PanelBody({ id }) {
   return (
     <>
       <div className="phead">
-        <span className="kicker" style={{ justifyContent: 'flex-start' }}>{kicker}</span>
+        {art ? <h2 className="arttitle" contentEditable="plaintext-only" suppressContentEditableWarning id="ptitle" role="textbox" aria-label="Title" {...title}>{i.title}</h2>
+          : <span className="kicker" style={{ justifyContent: 'flex-start' }}>{kicker}</span>}
         <span className="acts">
           {i.kind !== 'todo' && i.kind !== 'list' && <button className="pdone" id="pdone" aria-pressed={i.done ? 'true' : 'false'} title={i.done ? 'Mark as not done' : undefined} onClick={async () => { await X.patch(id, { done: !i.done }); X.renderSide(); X.refreshLists(); open() }}><Ic n="check" px={14} />{i.done ? 'Done' : 'Mark as done'}</button>}
           {(i.kind === 'note' || i.kind === 'todo') && <button className="ib" id="psend" aria-label="Send to Claude" title="Send to Claude" onClick={send}><Ico n="sparkles" px={16} /></button>}
           {i.kind === 'note' && <button className="ib" id="ptolist" aria-label="Turn into task list" title="Turn into task list" onClick={toList}><Ic n="list-todo" px={16} /></button>}
+          {art && <button className="ib" id="pout" aria-label="Open in browser" title="Open in browser" onClick={() => window.openOut(i.url)}><Ic n="external-link" px={16} /></button>}
+          {art && <button className="ib" id="pinfo" aria-label="Details" title={S.artInfo ? 'Hide details' : 'Show details'} aria-pressed={S.artInfo ? 'true' : 'false'} onClick={() => { S.artInfo = !S.artInfo; open() }}><Ic n="panel-right" px={16} /></button>}
           <button className={'ib' + (i.pinned ? ' pinned' : '')} id="ppin" aria-label="Pin" title={i.pinned ? 'Unpin' : 'Pin'} onClick={async () => { await X.patch(id, { pinned: !i.pinned }); X.renderSide(); X.renderBody(); open() }}><Ic n="pin" px={16} /></button>
-          <button className="ib" id="pfull" aria-expanded={S.pfull ? 'true' : 'false'} aria-label={S.pfull ? 'Shrink to side panel' : 'Open full size'} title={S.pfull ? 'Shrink to side panel' : 'Open full size'} onClick={() => { S.pfull = !S.pfull; open() }}><Ic n={S.pfull ? 'minimize-2' : 'maximize-2'} px={16} /></button>
+          {!art && <button className="ib" id="pfull" aria-expanded={S.pfull ? 'true' : 'false'} aria-label={S.pfull ? 'Shrink to side panel' : 'Open full size'} title={S.pfull ? 'Shrink to side panel' : 'Open full size'} onClick={() => { S.pfull = !S.pfull; open() }}><Ic n={S.pfull ? 'minimize-2' : 'maximize-2'} px={16} /></button>}
           <button className={'ib' + (sure ? ' sure' : '')} id="pdel" aria-label="Delete" onClick={del}>
             {sure
               ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg>
@@ -199,16 +204,17 @@ function PanelBody({ id }) {
           <button id="pclose" aria-label="Close" onClick={() => X.closePanel()}><Ic n="x" px={16} /></button>
         </span>
       </div>
-      <div className="pbody">
-        {i.image && <img className="ph" src={i.image} alt="" />}
+      <div className={'pbody' + (art ? ' artbody' : '')}>
+        {art && <Artifact i={i} />}
+        {!art && i.image && <img className="ph" src={i.image} alt="" />}
         {i.kind === 'todo'
           ? <div className="ptask"><button className={'tcheck ' + (i.done ? 'done' : '')} id="ptick" aria-label="Mark done" aria-pressed={i.done ? 'true' : 'false'} onClick={() => { X.patch(id, { done: !i.done }); X.refreshLists(); open() }}></button>{titleEl}</div>
-          : titleEl}
+          : !art && titleEl}
         {(i.kind === 'bookmark' || i.kind === 'image') && i.url && !X.ownFile(i.url) && <a className="olink" href={i.url} target="_blank" rel="noopener">Open link</a>}
         {showBody && <Body id={id} i={i} />}
         {i.kind === 'todo' && <Subs id={id} />}
         {i.kind === 'list' && <Plist id={id} />}
-        <details className="meta" id="pmeta" open={!!(S.metaOpen || S.pfull)} onToggle={e => { S.metaOpen = e.target.open }}>
+        {(!art || S.artInfo) && <details className="meta" id="pmeta" open={!!(S.metaOpen || S.pfull)} onToggle={e => { S.metaOpen = e.target.open }}>
           <summary><MetaLine i={i} /></summary>
           <div className="field"><label htmlFor="pwhen">When</label>
             {/* a dropdown with the Horizons; "Pick a date" opens the calendar, and once there is a date the field is that calendar */}
@@ -256,8 +262,8 @@ function PanelBody({ id }) {
               <TagInput id="ptagin" has={i.tags} add={addTag} />
             </div>
           </div>
-        </details>
-        {rel.length > 0 && <><div className="h2">Related</div>{rel.map(r => <div key={r.id} className="rel" data-id={r.id} onClick={() => X.openPanel(r.id)}><Thumb i={r} cls="th" /><div>{r.title}</div></div>)}</>}
+        </details>}
+        {!art && rel.length > 0 && <><div className="h2">Related</div>{rel.map(r => <div key={r.id} className="rel" data-id={r.id} onClick={() => X.openPanel(r.id)}><Thumb i={r} cls="th" /><div>{r.title}</div></div>)}</>}
         {i.kind === 'board' && <div style={{ marginTop: 20 }}><button className="btn" style={{ height: 38 }} id="openboard" onClick={() => X.openBoard(id)}>Open board</button></div>}
       </div>
     </>

@@ -4,9 +4,10 @@ import { L } from '../core/start.js'
 import { RteBar } from '../panel/Panel.jsx'
 import TagInput, { clean } from '../common/TagInput.jsx'
 import { Ic } from '../common/bits.jsx'
+import { isArtifact } from '../art/Art.jsx'
 import { AddPills, AddAreaOptions, HorizonOptions } from '../extras/Extras.jsx'
 
-// Add: a note, a to-do or a board. The note box still uses the shared note editor engine.
+// Add: a note, a to-do, a board or a Claude artifact (its link; it opens right away, which gives it its name and picture). The note box still uses the shared note editor engine.
 const ic = (name, size) => ({ '--i': `url(/icons/${name}.svg)`, width: size, height: size })
 const X_ = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
 const PH = 'Type, paste, or drop here'
@@ -17,6 +18,7 @@ export default function Add({ api }) {
   const [open, setOpen] = useState(false)
   const [kind, setKindS] = useState('note')
   const [areas, setAreas] = useState([])
+  const [bad, setBad] = useState(false)
   const [tags, setTags] = useState([]), [round, setRound] = useState(0)
   const kindNow = useRef('note'), areasNow = useRef([]), full = useRef(false), keep = useRef({ html: '', text: '' }), rteState = useRef({ body: '' }), wired = useRef(false), rec = useRef(null)
   const title = useRef(null), ed = useRef(null), text = useRef(null), wrap = useRef(null), area = useRef(null), hor = useRef(null), due = useRef(null), mic = useRef(null)
@@ -25,7 +27,7 @@ export default function Add({ api }) {
   const setKind = k => { kindNow.current = k; flushSync(() => setKindS(k)) }
   const setA = a => { areasNow.current = a; flushSync(() => setAreas(a)) }
   const focusBox = () => (rich() ? ed.current : text.current).focus()
-  const close = () => setOpen(false)
+  const close = () => { setBad(false); setOpen(false) }
 
   const save = async () => {
     const X = L(), r = rich(), el = ed.current
@@ -34,6 +36,7 @@ export default function Add({ api }) {
     const ownTitle = k === 'note' ? title.current.value.trim() : ''
     const v = (r ? el.innerText : text.current.value).trim() || (wantFull && !ownTitle ? 'Untitled' : '')
     if (!v && !ownTitle && k !== 'board') return
+    if (k === 'artifact' && !isArtifact(v)) { setBad(true); text.current.focus(); return }
     // a note keeps its formatting: the first line is the title, the rest is the body
     let richBody = ''
     if (r && ownTitle) {
@@ -48,7 +51,7 @@ export default function Add({ api }) {
         if (rest.replace(/<[^>]*>/g, '').trim() || /<li|<img/.test(rest)) richBody = X.RTE + rest
       }
     }
-    const body = k === 'board' ? { kind: k, text: v || X.KIND_NAME.board } : k === 'todo' ? { kind: k, text: v } : ownTitle ? { kind: k, title: ownTitle, text: v } : isUrl(v) ? { url: v } : { text: v }
+    const body = k === 'artifact' ? { kind: k, url: v } : k === 'board' ? { kind: k, text: v || X.KIND_NAME.board } : k === 'todo' ? { kind: k, text: v } : ownTitle ? { kind: k, title: ownTitle, text: v } : isUrl(v) ? { url: v } : { text: v }
     if (areasNow.current.length) body.areas = areasNow.current.slice()
     if (hor.current.value) body.horizon_id = +hor.current.value
     // a word still in the field counts too
@@ -60,7 +63,7 @@ export default function Add({ api }) {
     if (richBody && it && it.id) { it.body = richBody; X.api('PATCH', '/api/items/' + it.id, { body: richBody }) }
     if (dueV && it && it.id) { it.due = dueV; X.api('PATCH', '/api/items/' + it.id, { due: dueV }) }
     if (k === 'board' && it && it.id) { X.S.items.unshift(it); X.renderSide(); X.openBoard(it.id); X.startPoll(); return }
-    if (wantFull && it && it.id) { X.S.items.unshift(it); X.render(); X.openPanel(it.id, true); X.startPoll(); return }
+    if ((wantFull || (it && it.kind === 'artifact')) && it && it.id) { X.S.items.unshift(it); X.render(); X.openPanel(it.id, true); X.startPoll(); return }
     X.addedItem(it)
   }
   const saveNow = useRef(save); saveNow.current = save
@@ -90,7 +93,7 @@ export default function Add({ api }) {
     const was = rich(), next = k === 'note'
     if (was && !next) { keep.current = { html: ed.current.innerHTML, text: ed.current.innerText.replace(/\n+$/, '') }; text.current.value = keep.current.text }
     else if (!was && next) { const t = text.current.value; ed.current.innerHTML = t === keep.current.text && keep.current.html ? keep.current.html : t ? t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/\n/g, '<br>') : '' }
-    setKind(k); focusBox()
+    setBad(false); setKind(k); focusBox()
   }
 
   const dictate = () => {
@@ -111,7 +114,7 @@ export default function Add({ api }) {
     <div className={'scrim' + (open ? ' open' : '')} id="addScrim" onMouseDown={e => { if (e.target === e.currentTarget) close() }}>
       <div className="modal qf" role="dialog" aria-modal="true" aria-label="Add">
         <div className="qhead">
-          <div className="kindrow" id="addKind">{[['note', 'Note'], ['todo', 'To-do'], ['board', 'Board']].map(([k, t]) => <button key={k} className={'chip' + (kind === k ? ' on' : '')} data-k={k} onClick={() => pickKind(k)}>{t}</button>)}</div>
+          <div className="kindrow" id="addKind">{[['note', 'Note'], ['todo', 'To-do'], ['board', 'Board'], ['artifact', 'Artifact']].map(([k, t]) => <button key={k} className={'chip' + (kind === k ? ' on' : '')} data-k={k} onClick={() => pickKind(k)}>{t}</button>)}</div>
           <button className="ghost qfull" id="addFull" type="button" onClick={() => { full.current = true; save() }}><span className="ic" style={ic('maximize-2', 14)}></span>Open full</button>
           <button className="qx" id="addCancel" type="button" aria-label="Close" onClick={close}><X_ /></button>
         </div>
@@ -120,7 +123,8 @@ export default function Add({ api }) {
           <RteBar />
           <div className="ptext rte addrte" ref={ed} contentEditable suppressContentEditableWarning id="addRte" role="textbox" aria-multiline="true" aria-label="Note" data-ph={PH}></div>
         </div>
-        <textarea id="addText" ref={text} placeholder={kind === 'board' ? 'Name the board' : PH} aria-label="Text" hidden={kind === 'note'} onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) save() }}></textarea>
+        <textarea id="addText" ref={text} placeholder={kind === 'board' ? 'Name the board' : kind === 'artifact' ? 'Paste the link' : PH} aria-invalid={bad} onInput={() => bad && setBad(false)} aria-label="Text" hidden={kind === 'note'} onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey || kind === 'artifact')) { e.preventDefault(); save() } }}></textarea>
+        {bad && <p className="addbad" role="alert">This is not a Claude artifact link</p>}
         <div className="qfoot">
           <div className="addmeta" id="addMeta">
             <div className="addareas" role="group" aria-label="Areas">

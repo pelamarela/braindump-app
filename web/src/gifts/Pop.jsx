@@ -96,9 +96,7 @@ function OccForm({ form, close }) {
   return (
     <form className="gform" onSubmit={go}>
       <input value={name} onChange={e => setName(e.target.value)} placeholder="Name day, wedding…" aria-label="Occasion" autoComplete="off" maxLength={60} />
-      <label className="gsel"><span>{X.monthShort(month)}</span><Ic n="chevron-down" px={16} />
-        <select value={month} onChange={e => setMonth(e.target.value)} aria-label="Month">{months.map(k => <option key={k} value={k}>{X.monthShort(k)}</option>)}</select>
-      </label>
+      <select value={month} onChange={e => setMonth(e.target.value)} aria-label="Month">{months.map(k => <option key={k} value={k}>{X.monthShort(k)}</option>)}</select>
       <button type="submit" className="gbtn" disabled={!name.trim()}>{form.button || 'Add'}</button>
     </form>
   )

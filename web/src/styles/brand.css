@@ -167,8 +167,7 @@ body.brandpage .content{padding-bottom:var(--space-32)}
 .gbabout dt{width:92px;color:var(--muted);flex:none}
 .gbabout dd{margin:0;flex:1;min-width:0;display:flex}
 .gbsel{position:relative;display:inline-flex;align-items:center;gap:var(--space-4)}
-.gbsel select{appearance:none;border:0;background:none;font:inherit;color:inherit;padding-right:var(--space-16);margin-right:calc(var(--space-16) * -1);outline-offset:var(--space-4)}
-.gbsel .ic{pointer-events:none}
+.gbsel select{border:0;background:none;font:inherit;color:inherit;outline-offset:var(--space-4)}
 /* pasting colours and components */
 .gbdlg h2{font:var(--text-section-title);margin:var(--space-8) var(--space-8) var(--space-16)}
 .gbdlg form{display:flex;flex-direction:column;gap:var(--space-8)}
