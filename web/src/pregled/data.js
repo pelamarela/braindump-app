@@ -45,7 +45,7 @@ export const saveSub = (s, f) => savePlan({ subInfo: [...((P.docs.plan || {}).su
 
 // a payment into another category: for everything from the same payee, only PayPal is one payment at a time
 export async function setCat(t, cat, name) {
-  const was = P.docs.cfg || {}, next = { overrides: { ...was.overrides }, rules: [...(was.rules || [])] }, pat = porKey(t.name.replace(/ \((internet\/TV|obrok – robotski sesalnik)\)$/, ''))
+  const was = P.docs.cfg || {}, next = { overrides: { ...was.overrides }, rules: [...(was.rules || [])] }, pat = porKey(t.name.replace(/ \((internet\/TV|obrok)\)$/, ''))
   const id = porId(t.id)
   if (!/paypal/i.test(t.name) && !/-obrok$/.test(t.id) && pat.length >= 3) { next.rules = next.rules.filter(r => r.pat !== pat); next.rules.push({ pat, cat }); delete next.overrides[id] } else next.overrides[id] = cat
   if (await doc('cfg', next)) { set({ undo: { text: `${name} je zdaj v ${cat}.`, was } }); shopping() }

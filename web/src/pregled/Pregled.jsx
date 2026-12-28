@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { Ic } from '../common/bits.jsx'
 import { Pop } from '../gifts/Pop.jsx'
 import { useRem } from '../rem/data.js'
-import { bankMonths, bills, car, CATS, eur, flat, income, monthData, MONTHS, plan, POR_GROUPS, SHORT } from './sums.js'
+import { bankMonths, bills, car, cats as catsOf, eur, flat, income, monthData, MONTHS, plan, POR_GROUPS, SHORT } from './sums.js'
 import { day, importFiles, monthName, saveBill, saveSub, set, setCat, toggleSub, undoCat, usePregled } from './data.js'
 import Chart from './Chart.jsx'
 
@@ -94,7 +94,7 @@ function Spending({ P }) {
   const cats = POR_GROUPS.spend.cats.filter(c => D.byCat[c] && Math.abs(D.byCat[c].sum) > .005).sort((a, b) => D.byCat[a].sum - D.byCat[b].sum)
   const open = cats.includes(P.cat) ? P.cat : cats[0], f = FAM[open] || 'purple'
   const line = (n, k, s = -1) => ({ v: [n, e2(s * D[k]), O ? Math.abs(O[k]) < .005 ? '–' : e2(s * O[k]) : ''] })
-  const pick = (e, t) => { const r = e.currentTarget.getBoundingClientRect(); setPop({ rect: r, align: 'left', label: 'Kategorija', items: CATS.map(c => ({ label: c, on: c === t.cat, act: () => c !== t.cat && setCat(t, c, payee(t.name)) })) }) }
+  const pick = (e, t) => { const r = e.currentTarget.getBoundingClientRect(); setPop({ rect: r, align: 'left', label: 'Kategorija', items: catsOf(P.docs).map(c => ({ label: c, on: c === t.cat, act: () => c !== t.cat && setCat(t, c, payee(t.name)) })) }) }
   return (
     <div className="zpor">
       <Tiles cats={cats} D={D} open={open} />
