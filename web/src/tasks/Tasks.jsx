@@ -34,8 +34,8 @@ function TaskRow({ i, l }) {
 }
 
 function Connect() {
-  if (rem.access === 'ask') return <div className="kco"><div><h2>Show your Reminders here</h2><p>Your Mac asks for permission once.</p></div><button onClick={connectRem}>Connect Reminders</button></div>
-  if (rem.access === 'denied') return <div className="kco"><div><h2>braindump can’t see your reminders</h2><p>Turn braindump on under Privacy & Security, Reminders, then come back here.</p></div><button onClick={remSettings}>Open settings</button></div>
+  if (rem.access === 'ask') return <div className="kco"><div><h2>Show your Reminders here</h2><p>Your Mac asks for permission once.</p></div><button className="btn" onClick={connectRem}>Connect Reminders</button></div>
+  if (rem.access === 'denied') return <div className="kco"><div><h2>braindump can’t see your reminders</h2><p>Turn braindump on under Privacy & Security, Reminders, then come back here.</p></div><button className="btn" onClick={remSettings}>Open settings</button></div>
   if (rem.access === 'full' && rem.error) return <div className="kco"><div><h2>Your reminders didn’t load</h2><p>{rem.error}</p></div></div>
   return null
 }
@@ -86,7 +86,7 @@ export default function Tasks() {
       <section className="tkr" aria-label={l ? l.name : 'All'}>
         <header>
           <h2>{l ? l.name : 'All'}</h2><span>{`${open.length} open`}</span>
-          {done.length > 0 && <button className="tksd" data-showdone="" aria-pressed={!!S.showDone}>{S.showDone ? 'Hide done' : 'Show done'}</button>}
+          {done.length > 0 && <button className="btn b-text b-sm tksd" data-showdone="" aria-pressed={!!S.showDone}>{S.showDone ? 'Hide done' : 'Show done'}</button>}
           {l && <button className="ib" title="List settings" aria-label="List settings" aria-haspopup="menu" onClick={e => { const r = e.currentTarget.getBoundingClientRect(); openListMenu(l.key, { left: r.left, right: r.right, top: r.top, bottom: r.bottom }) }}><Ic n="ellipsis" px={16} /></button>}
         </header>
         <div className="tkin2" key={l ? l.key : 'all'}>

@@ -13,7 +13,7 @@ export default function Views() {
   if (!at) return null
   const views = [['focused', 'Focused', X.goHome], ['all', 'All', X.goAll], X.boredH() && ['bored', 'When bored', X.goBored]].filter(Boolean)
   return (
-    <div className="ksg hviews" role="group" aria-label="View">
+    <div className="ksg vsw hviews" role="group" aria-label="View">
       {views.map(([k, name, go]) => <button key={k} className={k === at ? 'on' : ''} aria-pressed={k === at} onClick={() => k !== at && go()}>{name}</button>)}
     </div>
   )

@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Ic } from '../common/bits.jsx'
+import { Input, Labelled } from '../ui/ui.jsx'
 import { Pop } from '../gifts/Pop.jsx'
 import { addFood, day, longDay, removeFood, usePregled } from './data.js'
 
@@ -15,10 +16,10 @@ function FoodForm({ f, type, close }) {
   const ok = num(kg) != null && num(cans) != null && (!came || (at && at <= now && num(kg) + num(cans) > 0))
   return (
     <form className="gform" onSubmit={e => { e.preventDefault(); if (ok) { close(); addFood({ type, at, kg: num(kg), cans: num(cans) }) } }}>
-      {came && <label className="zfl">Datum<input type="date" value={at} max={now} onChange={e => setAt(e.target.value)} /></label>}
-      <label className="zfl">Suha, kg<input value={kg} onChange={e => setKg(e.target.value)} inputMode="decimal" autoComplete="off" /></label>
-      <label className="zfl">Mokra, kosov<input value={cans} onChange={e => setCans(e.target.value)} inputMode="decimal" autoComplete="off" /></label>
-      <button type="submit" className="gbtn" disabled={!ok}>Shrani</button>
+      {came && <Labelled label="Datum"><Input type="date" value={at} max={now} onChange={e => setAt(e.target.value)} /></Labelled>}
+      <Labelled label="Suha, kg"><Input value={kg} onChange={e => setKg(e.target.value)} inputMode="decimal" /></Labelled>
+      <Labelled label="Mokra, kosov"><Input value={cans} onChange={e => setCans(e.target.value)} inputMode="decimal" /></Labelled>
+      <button type="submit" className="btn" disabled={!ok}>Shrani</button>
     </form>
   )
 }

@@ -104,6 +104,6 @@ export function ListCard({ l, tasks, fold, live, draggable, cls = '' }) {
 // naming a new list, as the first card of the Area
 export const NewListCard = () => (
   <div className="ilist lcard">
-    <div className="lch"><span className="tkb1"><Ic n="list-todo" px={16} /></span><input id="newlistin" placeholder="List name" aria-label="New list name" autoComplete="off" /><button className="lsave" data-savelist="">Save list</button></div>
+    <div className="lch"><span className="tkb1"><Ic n="list-todo" px={16} /></span><input id="newlistin" placeholder="List name" aria-label="New list name" autoComplete="off" /><button className="btn b-sm" data-savelist="">Save list</button></div>
   </div>
 )

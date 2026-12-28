@@ -568,6 +568,7 @@ async function handleApi(req, res, url) {
         db.prepare('UPDATE areas SET parent_id = ? WHERE id = ?').run(parent, id);
       }
       if ('off_home' in b) db.prepare('UPDATE areas SET off_home = ? WHERE id = ?').run(b.off_home ? 1 : 0, id);
+      if ('off_parent' in b) db.prepare('UPDATE areas SET off_parent = ? WHERE id = ?').run(b.off_parent ? 1 : 0, id);
       if ('pinned' in b) db.prepare('UPDATE areas SET pinned = ? WHERE id = ?').run(b.pinned ? 1 : 0, id);
       if ('design' in b) {
         let v = null;

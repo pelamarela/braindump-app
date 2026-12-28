@@ -1,0 +1,152 @@
+/* The component library (approved on the canvas page "Components", 28 Dec 2026). Loaded last: one look for every button,
+   field, dropdown, switch, tick, chip, tag, menu row and slider. A page may only place them (margin, width, flex).
+   The React versions are in ui/ui.jsx. "#ui" exists nowhere: it only makes these rules stronger than a page's own. */
+
+/* ---------- keyboard focus: one ring everywhere ---------- */
+:focus-visible{outline:var(--stroke-select) solid var(--ink)!important;outline-offset:2px!important}
+.side :focus-visible,.gpop>button:focus-visible,.rcp .lch:focus-visible{outline-offset:-2px!important}
+:is(input:not([type=checkbox],[type=range],[type=color]),textarea,[contenteditable],[tabindex="-1"],.panel,.board):focus-visible{outline:0!important}
+
+/* ---------- button ---------- */
+:where(.btn){display:inline-flex;align-items:center;justify-content:center;gap:var(--space-8);flex:none}
+:is(.btn,#ui){box-sizing:border-box;height:var(--size-control);min-height:0;padding:0 var(--space-16);border:var(--stroke-line) solid var(--ink);border-radius:var(--radius-ui);background:var(--ink);color:var(--card);font:var(--text-button);white-space:nowrap;text-decoration:none;cursor:pointer;transition:transform .1s,box-shadow .15s}
+:is(.btn,#ui):hover{box-shadow:var(--shadow-float)}
+:is(.btn,#ui):active{transform:scale(.97)}
+:is(.btn,#ui) .ic{flex:none;color:inherit}
+:is(.btn,#ui):is(.b-plain,.b-del,.b-text){background:var(--card);border-color:var(--line);color:var(--ink);box-shadow:none}
+:is(.btn,#ui):is(.b-plain,.b-text):hover{background:var(--soft)}
+:is(.btn,#ui):is(.b-plain,.b-text):active{background:var(--hair)}
+:is(.btn,#ui).b-text{background:none;border-color:transparent}
+:is(.btn,#ui).b-del{color:var(--danger)}
+:is(.btn,#ui).b-del:is(:hover,:active){background:var(--danger-soft);border-color:var(--danger-soft);color:var(--red-dark)}
+:is(.btn,#ui).b-sure,:is(.btn,#ui).b-sure:is(:hover,:active){background:var(--danger);border-color:var(--danger);color:var(--card)}
+:is(.btn,#ui).b-sm{height:var(--size-row);padding:0 var(--space-12)}
+:is(.btn,#ui).b-lg{height:var(--size-float);box-shadow:var(--shadow-float)}
+:is(.btn,#ui):disabled{background:var(--hair);border-color:var(--hair);color:var(--faint);box-shadow:none;transform:none;cursor:default}
+:is(.btn,#ui):is(.b-plain,.b-del):disabled{background:var(--card)}
+:is(.btn,#ui).b-text:disabled{background:none;border-color:transparent}
+.ib:active{background:var(--hair)!important;transform:scale(.94)}
+.ib:disabled{color:var(--faint)!important;background:none!important;transform:none;cursor:default}
+
+/* ---------- field ---------- */
+:where(.fbox){display:flex;align-items:center;gap:var(--space-8);min-width:0}
+:is(.fld,.fbox,#ui){box-sizing:border-box;height:var(--size-control);min-height:0;padding:0 var(--space-16);border:var(--stroke-line) solid var(--line)!important;border-radius:var(--radius-ui);background-color:var(--card);color:var(--ink);font:var(--text-body);outline:0;box-shadow:none!important}
+:where(.fld){min-width:0;width:100%}
+:is(.fld,.fbox,#ui):hover{border-color:var(--focus)!important}
+:is(.fld,#ui):is(:focus,[data-open],[aria-expanded=true]),:is(.fbox,#ui):is(:focus-within,:has([data-open])){border-color:var(--ink)!important}
+select:is(.fld,#ui):focus-visible:not([data-open]),button:is(.fld,#ui):focus-visible{border-color:var(--line)!important}
+:is(.fld,#ui)[aria-invalid=true]{border-color:var(--danger)!important}
+:is(.fld,#ui):disabled{background-color:var(--soft);border-color:var(--hair)!important;color:var(--faint);opacity:1;cursor:default}
+:is(.fld,.fbox input,#ui)::placeholder{color:var(--muted);opacity:1;font-weight:400}
+textarea:is(.fld,#ui){height:auto;min-height:88px;padding:9px var(--space-16);resize:none}
+button:is(.fld,#ui){display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);text-align:left;cursor:pointer}
+:is(.fbox,#ui)>.ic{flex:none;color:var(--muted)}
+:is(.fbox,#ui) :is(input,select){flex:1;min-width:0;min-height:0;height:var(--size-pill);padding:0;margin:0;border:0!important;border-radius:0;outline:0;background-color:transparent;box-shadow:none!important;color:var(--ink);font:var(--text-body)}
+:is(.fbox,#ui).f-sm{height:var(--size-row);padding:0 var(--space-12);color:var(--muted);font:var(--text-meta)}
+:is(.fbox,#ui).f-sm :is(input,select){font:var(--text-meta)}
+/* a field that holds tags grows with them */
+:is(.fbox,#ui).f-tags{flex-wrap:wrap;height:auto;min-height:var(--size-control);padding:7px var(--space-8)}
+:is(.fbox,#ui).f-tags.f-sm{min-height:var(--size-row);padding:3px var(--space-4) 3px var(--space-12)}
+:is(.fbox,#ui).f-tags :is(input,select){flex:1 1 72px;padding-left:var(--space-8)}
+:is(.fbox,#ui).f-tags.f-sm :is(input,select){padding-left:0}
+.flab2{display:flex;flex-direction:column;gap:var(--space-4);min-width:0;font:var(--text-meta);color:var(--muted)}
+.flab2>span{padding-left:var(--space-16)}
+/* date and time: the browser's own field, one icon at the end, the whole end opens the calendar */
+:is(.fld,#ui):is([type=date],[type=time]){position:relative;padding-right:var(--space-32);font-variant-numeric:tabular-nums;letter-spacing:0;text-align:left;background-repeat:no-repeat;background-size:var(--size-icon);background-position:right var(--space-16) center;-webkit-appearance:none;appearance:none}
+:is(.fld,#ui)[type=date]{background-image:url(/icons/calendar.svg)}
+:is(.fld,#ui)[type=time]{background-image:url(/icons/clock.svg)}
+:is(.fld,#ui):is([type=date],[type=time])::-webkit-calendar-picker-indicator{position:absolute;right:0;top:0;width:var(--size-control);height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+:is(.fld,#ui)[type=time].noic{padding-right:var(--space-8);background-image:none}
+:is(.fld,#ui)[type=time].noic::-webkit-calendar-picker-indicator{display:none}
+
+/* ---------- dropdown: a plain <select>; never draw an arrow for it ----------
+   --dd-end is the space after the arrow; a dropdown inside a box ends where the box's own padding ends. */
+select{--dd-end:var(--space-16);
+  -webkit-appearance:none!important;appearance:none!important;cursor:pointer;text-overflow:ellipsis;
+  background-image:url(/icons/chevron-down.svg)!important;background-repeat:no-repeat!important;background-size:var(--size-icon)!important;
+  background-position:right var(--dd-end) center!important;padding-right:calc(var(--dd-end) + var(--size-icon) + var(--space-4))!important}
+select[data-open]{background-image:url(/icons/chevron-up.svg)!important}
+.fbox select{--dd-end:0px}
+.f-tags select{--dd-end:var(--space-8)}
+.bft select{--dd-end:var(--space-8)}
+.rtb select,.pbody .rtebar select{--dd-end:var(--space-4);width:96px}
+.gbsel select{--dd-end:0px}
+
+/* ---------- menus and open lists: one row ---------- */
+:is(.gpop>button,.ddl [data-o],.pop button,#bpop .bl button,#ui){box-sizing:border-box;display:flex;align-items:center;gap:var(--space-8);width:100%;height:var(--size-row);min-height:0;padding:0 var(--space-12);border:0;border-radius:var(--radius-row);background:none;color:var(--ink);font:var(--text-body);text-align:left;white-space:nowrap;cursor:pointer}
+:is(.gpop>button,.pop button,#bpop .bl button,#ui):is(:hover,:focus-visible),.ddl [data-o].at,.gpop.tagsug>button.at{background:var(--soft)}
+:is(.gpop>button,#ui) .ic{color:inherit}
+:is(.gpop>button,#ui#ui).muted{color:var(--muted)}
+:is(.gpop>button,#ui#ui).dng{color:var(--danger)}
+:is(.gpop>button,#ui#ui).sure,:is(.gpop>button,#ui#ui).sure:is(:hover,:focus-visible){background:var(--danger);color:var(--card)}
+.pop .tick{margin-left:auto}
+.ddback{position:fixed;inset:0;z-index:calc(var(--z-bulk) + 10)}
+.gpop.ddl{z-index:calc(var(--z-bulk) + 11);display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.ddl>[role=listbox]{min-height:0;overflow-y:auto}
+.ddl>.fbox{flex:none;margin:var(--space-4) var(--space-4) var(--space-8)}
+.ddl [data-o]>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ddl [data-o]>.ic{flex:none}
+.ddl [aria-disabled=true]{color:var(--faint);cursor:default}
+.ddl p{margin:0;padding:6px var(--space-12);color:var(--muted)}
+
+/* ---------- switch ---------- */
+.sw2{flex:none;position:relative;box-sizing:border-box;width:40px;height:var(--size-pill);min-height:0;padding:0;border:var(--stroke-control) solid var(--muted);border-radius:var(--radius-round);background:var(--card);cursor:pointer}
+.sw2::after{content:"";position:absolute;top:50%;left:4px;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--muted);transition:transform .15s ease-out}
+.sw2:hover{border-color:var(--ink)}
+.sw2:hover::after{background:var(--ink)}
+.sw2[aria-checked=true]{border-color:var(--ink);background:var(--ink)}
+.sw2[aria-checked=true]::after{background:var(--card);transform:translateX(15px)}
+.sw2:disabled{border-color:var(--hair);background:var(--hair);cursor:default}
+.sw2:disabled::after{background:var(--faint)}
+
+/* ---------- tick: 20 alone and on a tile, 16 in a list (she chose, 28 Dec 2026) ---------- */
+.tcheck{border-width:var(--stroke-control)}
+.tcheck.done::after{content:"";width:calc(100% - 4px);height:calc(100% - 4px);background:currentColor;-webkit-mask:url(/icons/check.svg) center/contain no-repeat;mask:url(/icons/check.svg) center/contain no-repeat}
+:is(.srow,.addsub,.addt,.tline,.btask,.shr,.lexp .lprev,.trow,#ui) .tcheck{box-sizing:border-box;width:var(--size-icon);height:var(--size-icon);min-height:0}
+:is(.gbfiles,#ui) .gbtick{width:var(--size-icon);height:var(--size-icon)}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;box-sizing:border-box;flex:none;display:grid;place-items:center;width:var(--size-icon);height:var(--size-icon);margin:0;border:var(--stroke-control) solid var(--focus);border-radius:50%;background:none;cursor:pointer}
+input[type=checkbox]:hover{border-color:var(--ink)}
+input[type=checkbox]:checked{border-color:var(--ink);background:var(--ink) url(/icons/check-white.svg) center/10px no-repeat}
+
+/* ---------- chip: chosen is grey with a tick ---------- */
+:where(.chip){display:inline-flex;align-items:center;gap:var(--space-8);flex:none}
+.chip:not(.boardbar .chip):is(.chip,#ui){box-sizing:border-box;height:var(--size-row);min-height:0;padding:0 var(--space-12);border:var(--stroke-line) solid var(--line);border-radius:var(--radius-round);background:var(--card);color:var(--ink);font:var(--text-body);white-space:nowrap;cursor:pointer}
+.chip:not(.boardbar .chip):is(.chip,#ui):hover{background:var(--soft)}
+.chip:not(.boardbar .chip):is(.chip,#ui):active{background:var(--hair)}
+.chip:not(.boardbar .chip):is(.on,[aria-pressed=true],#ui):is(.chip,#ui){border-color:var(--soft);background:var(--soft)}
+.chip:not(.boardbar .chip):is(.on,[aria-pressed=true],#ui):is(.chip,#ui):hover{background:var(--hair)}
+.chip:not(.boardbar .chip):is(.chip,#ui):disabled{border-color:var(--hair);background:var(--card);color:var(--faint);cursor:default}
+.chip em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* ---------- view switch ---------- */
+:where(.vsw){display:inline-flex;align-items:center;flex:none}
+:is(.vsw,#ui){box-sizing:border-box;height:var(--size-control);padding:var(--space-4);gap:0;border-radius:var(--radius-ui);background:var(--soft)}
+:is(.vsw,#ui)>button{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-8);height:var(--size-row);min-height:0;min-width:var(--size-row);padding:0 var(--space-16);border:0;border-radius:var(--radius-ui);background:none;box-shadow:none;color:var(--muted);font:var(--text-button);white-space:nowrap}
+:is(.vsw,#ui)>button:has(>.ic:only-child){width:var(--size-row);padding:0}
+:is(.vsw,#ui)>button:hover{color:var(--ink)}
+:is(.vsw,#ui)>button:is(.on,[aria-pressed=true]){background:var(--card);color:var(--ink);box-shadow:var(--shadow-card)}
+:is(.vsw,#ui)>button .ic{width:var(--size-icon)!important;height:var(--size-icon)!important}
+:is(.vsw,#ui)>button em{font-style:normal;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+:is(.vsw,#ui).whz>button{flex:1;padding:0 var(--space-8)}
+
+/* ---------- tag with a cross ---------- */
+:is(.tag.pill,#ui){box-sizing:border-box;height:var(--size-pill);min-height:0;padding:0 2px 0 var(--space-12);gap:var(--space-4);border-radius:var(--radius-round);font:var(--text-meta)}
+:is(.tag.pill,#ui):has(.amark){padding-left:var(--space-8)}
+:is(.tag.pill,#ui) button{width:20px;height:20px;min-width:0;min-height:0;margin:0;opacity:1;color:inherit;border-radius:50%}
+:is(.tag.pill,#ui) button:hover{background:var(--card)}
+
+/* ---------- colours and slider ---------- */
+.fc-swb{width:var(--size-pill);height:var(--size-pill);display:grid;place-items:center}
+.fc-swb:hover{box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--focus)}
+.fc-swb.on{outline:var(--stroke-select) solid var(--ink);outline-offset:2px}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:var(--stroke-line) solid var(--line);border-radius:50%}
+input[type=range]{--at:50%;-webkit-appearance:none;appearance:none;height:var(--size-pill);margin:0;background:linear-gradient(to right,var(--ink) var(--at),var(--hair) var(--at)) center/100% 4px no-repeat;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:var(--size-icon);height:var(--size-icon);border:0;border-radius:50%;background:var(--ink)}
+input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--line)}
+input[type=range]:focus-visible{outline:0!important}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+
+:is(.btn,.fld,.fbox,.chip,.vsw,#ui)[hidden]{display:none!important}
+@media (max-width:860px){:is(.btn,.fld,.fbox,#ui):not(.b-sm,.f-sm,textarea){min-height:var(--size-tap-phone)}}
+@media (prefers-reduced-motion:reduce){.btn,.sw2::after{transition:none}.btn:active,.ib:active{transform:none}}

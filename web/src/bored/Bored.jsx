@@ -90,9 +90,9 @@ function Picked({ i, lk, box }) {
         <div className="wsti"><b>{i.title}</b><Area i={i} /></div>
       </div>
       <div className="wacts">
-        <button className="ghost" data-putback="">Put it back</button>
-        <button className="ghost" data-roll="">Roll again</button>
-        <button className="wgo" data-open={i.id}>Open it</button>
+        <button className="btn b-plain" data-putback="">Put it back</button>
+        <button className="btn b-plain" data-roll="">Roll again</button>
+        <button className="btn wgo" data-open={i.id}>Open it</button>
       </div>
     </div>
   )
@@ -182,7 +182,7 @@ export default function Bored({ v }) {
     <>
       {/* on the same line as Home's switch, outside the part that scrolls */}
       {all.length > 0 && createPortal(<button className={'wroll' + (roll ? ' rolling' : '')} disabled={!!roll} ref={dice} onClick={() => X.rollDice()}><Die n={n} />Roll the dice</button>, document.getElementById('topend'))}
-      <label className="wadd"><Ic n="plus" px={14} /><input id="taskin" placeholder="Add a task" aria-label="Add a task" autoComplete="off" /></label>
+      <label className="fbox wadd"><Ic n="plus" px={16} /><input id="taskin" placeholder="Add a task" aria-label="Add a task" autoComplete="off" /></label>
       {all.length
         ? <div className={'wboard' + (roll ? ' rolling' : '')} ref={board}>{cols.map((c, k) => <div className="wcol" key={k}>{c.map(i => <Sticker key={i.id} i={i} lk={looks.get(i.id)} cls={cls(i.id)} />)}</div>)}</div>
         : <div className="empty">Nothing here</div>}

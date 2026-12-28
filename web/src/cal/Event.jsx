@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Ic } from '../common/bits.jsx'
+import { Button, Input, Switch } from '../ui/ui.jsx'
 import { ALERTS, addDays, alertName, ask, at, awayOn, cal, dayOf, eventsOn, hm, hourOn, itemsOn, keyOf, reload, whenText } from './data.js'
 import { parse } from './parse.js'
 import { L } from '../core/start.js'
@@ -8,7 +9,7 @@ import { L } from '../core/start.js'
 // The windows next to an event or a day: details, a new or changed event, and everything on one day.
 
 const GAP = 8
-export function Float({ rect, label, close, children }) {
+export function Float({ rect, label, close, wide, children }) {
   const ref = useRef(null), [pos, setPos] = useState(null)
   useLayoutEffect(() => {
     const place = () => {
@@ -27,7 +28,7 @@ export function Float({ rect, label, close, children }) {
     const f = ref.current.querySelector('[data-first]') || ref.current; f.focus({ preventScroll: true })
     return () => { document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', key, true); if (from && from.isConnected) from.focus({ preventScroll: true }) }
   }, [])
-  return createPortal(<div className="kpop" ref={ref} role="dialog" aria-label={label} tabIndex={-1} style={pos || { left: -9999, top: 0 }}>{children}</div>, document.body)
+  return createPortal(<div className={'kpop' + (wide ? ' kform' : '')} ref={ref} role="dialog" aria-label={label} tabIndex={-1} style={pos || { left: -9999, top: 0 }}>{children}</div>, document.body)
 }
 
 const Row = ({ icon, children }) => <div className="kpr"><Ic n={icon} px={16} /><div>{children}</div></div>
@@ -54,11 +55,11 @@ export function EventCard({ e, rect, close, edit, other }) {
         ? <p className="kquiet">{e.guests ? 'This event has guests, so it can only be changed in Calendar.' : 'This calendar can only be read here.'}</p>
         : sure
           ? <div className="kbt">
-              <button className="dng" onClick={() => del(false)}>{e.repeats ? 'Delete only this one' : 'Delete event'}</button>
-              {e.repeats && <button className="dng" onClick={() => del(true)}>Delete this and later ones</button>}
-              <button onClick={() => setSure(false)}>Keep</button>
+              <Button kind="sure" onClick={() => del(false)}>{e.repeats ? 'Delete only this one' : 'Delete event'}</Button>
+              {e.repeats && <Button kind="sure" onClick={() => del(true)}>Delete this and later ones</Button>}
+              <Button kind="plain" onClick={() => setSure(false)}>Keep</Button>
             </div>
-          : <div className="kbt"><button data-first="" onClick={edit}>Edit event</button><button onClick={() => setSure(true)}>Delete</button></div>}
+          : <div className="kbt"><Button kind="plain" data-first="" onClick={edit}>Edit event</Button><Button kind="del" onClick={() => setSure(true)}>Delete</Button></div>}
     </Float>
   )
 }
@@ -116,31 +117,31 @@ export function EventForm({ draft, rect, close, onDraft }) {
   }
   const c = cal.calendars.find(x => x.id === d.cal) || {}
   const alerts = ALERTS.some(a => a[0] === d.alert) ? ALERTS : [...ALERTS, [d.alert, alertName(d.alert)]]
-  const long = d.ed !== d.sd, ends = <input type="time" value={d.et} onChange={e => set('et', e.target.value)} aria-label="Ends" />
+  const long = d.ed !== d.sd, ends = <Input className="noic" type="time" value={d.et} onChange={e => set('et', e.target.value)} aria-label="Ends" />
   const enter = e => { if (e.key === 'Enter' && !d.repeats) { e.preventDefault(); save(false) } }
   return (
-    <Float rect={rect} label={isNew ? 'New event' : 'Edit event'} close={close}>
+    <Float wide rect={rect} label={isNew ? 'New event' : 'Edit event'} close={close}>
       <div className="kpt"><h2>{isNew ? 'New event' : 'Edit event'}</h2><button className="kib" aria-label="Close" onClick={close}><Ic n="x" px={16} /></button></div>
       {isNew
-        ? <input className="kin" data-first="" value={text} onChange={e => type(e.target.value)} onKeyDown={enter} placeholder="Lunch with Ana tuesday 13:00" aria-label="Describe the event" autoComplete="off" />
-        : <input className="kin" data-first="" value={d.title} onChange={e => set('title', e.target.value)} onKeyDown={enter} aria-label="Name" autoComplete="off" />}
+        ? <Input data-first="" value={text} onChange={e => type(e.target.value)} onKeyDown={enter} placeholder="Lunch with Ana tuesday 13:00" aria-label="Describe the event" />
+        : <Input data-first="" value={d.title} onChange={e => set('title', e.target.value)} onKeyDown={enter} aria-label="Name" />}
       {isNew && <div className="kpr"><Ic n="type" px={16} /><div className={d.title ? '' : 'kfaint'}>{d.title || 'Name'}</div></div>}
       <div className="kpr"><Ic n="clock" px={16} /><div className="kwhen">
-        <span><input type="date" value={d.sd} onChange={e => set('sd', e.target.value)} aria-label="Day" />{!d.allDay && <input type="time" value={d.st} onChange={e => set('st', e.target.value)} aria-label="Starts" />}{!d.allDay && !long && <>–{ends}</>}</span>
-        {(d.allDay || long) && <span><input type="date" min={d.sd} value={d.ed} onChange={e => set('ed', e.target.value)} aria-label="Last day" />{!d.allDay && ends}</span>}
+        <span><Input type="date" value={d.sd} onChange={e => set('sd', e.target.value)} aria-label="Day" />{!d.allDay && <Input className="noic" type="time" value={d.st} onChange={e => set('st', e.target.value)} aria-label="Starts" />}{!d.allDay && !long && ends}</span>
+        {(d.allDay || long) && <span><Input type="date" min={d.sd} value={d.ed} onChange={e => set('ed', e.target.value)} aria-label="Last day" />{!d.allDay && ends}</span>}
       </div></div>
-      <label className="kpr"><Ic n="sun" px={16} /><div>All day</div><input type="checkbox" checked={d.allDay} onChange={e => set('allDay', e.target.checked)} /></label>
+      <label className="kpr"><Ic n="sun" px={16} /><div>All day</div><Switch label="All day" on={d.allDay} flip={() => set('allDay', !d.allDay)} /></label>
       <label className="kpr" style={{ '--cal': c.color }}><span className="kci"><Ic n={c.icon || 'calendar'} px={16} /></span>
-        <select value={d.cal || ''} onChange={e => set('cal', e.target.value)} aria-label="Calendar">{writable().map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+        <select className="fld" value={d.cal || ''} onChange={e => set('cal', e.target.value)} aria-label="Calendar">{writable().map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
       <label className="kpr"><Ic n="bell" px={16} />
-        <select value={String(d.alert)} onChange={e => set('alert', e.target.value === 'null' ? null : +e.target.value)} aria-label="Reminder">{alerts.map(([v, n]) => <option key={String(v)} value={String(v)}>{n}</option>)}</select></label>
-      <label className="kpr"><Ic n="map-pin" px={16} /><input value={d.place} onChange={e => set('place', e.target.value)} placeholder="Place" aria-label="Place" autoComplete="off" /></label>
+        <select className="fld" value={String(d.alert)} onChange={e => set('alert', e.target.value === 'null' ? null : +e.target.value)} aria-label="Reminder">{alerts.map(([v, n]) => <option key={String(v)} value={String(v)}>{n}</option>)}</select></label>
+      <label className="kpr"><Ic n="map-pin" px={16} /><Input value={d.place} onChange={e => set('place', e.target.value)} placeholder="Place" aria-label="Place" /></label>
       {err && <p className="kerr" role="alert">{err}</p>}
       <div className="kbt">
         {d.repeats
-          ? <><button className="pr" disabled={!ok || busy} onClick={() => save(false)}>Save only this one</button><button disabled={!ok || busy} onClick={() => save(true)}>This and later ones</button></>
-          : <button className="pr" disabled={!ok || busy} onClick={() => save(false)}>Save event</button>}
-        <button onClick={close}>Cancel</button>
+          ? <><Button disabled={!ok || busy} onClick={() => save(false)}>Save only this one</Button><Button kind="plain" disabled={!ok || busy} onClick={() => save(true)}>This and later ones</Button></>
+          : <Button disabled={!ok || busy} onClick={() => save(false)}>Save event</Button>}
+        <Button kind="plain" onClick={close}>Cancel</Button>
       </div>
     </Float>
   )
@@ -156,7 +157,7 @@ export function DayCard({ k, rect, close, openEvent, add }) {
         {[...eventsOn(k), ...awayOn(k)].map(e => <button key={e.id + e.occ} className="kdr" style={{ '--cal': e.c.color }} onClick={ev => openEvent(e, ev.currentTarget.getBoundingClientRect())}><span className="kci"><Ic n={e.c.icon} px={16} /></span><span>{e.title}</span><time>{hourOn(e, k) || 'All day'}</time></button>)}
         {itemsOn(k).map(i => <button key={i.id} className={'kdr' + (i.done ? ' dn' : '')} onClick={e => { close(); X.openItem(i.id) }}><Ic n={i.kind === 'todo' ? (i.done ? 'circle-check' : 'circle') : 'file-text'} px={16} /><span>{i.title}</span></button>)}
       </div>
-      {add && <div className="kbt"><button onClick={add}>New event</button></div>}
+      {add && <div className="kbt"><Button kind="plain" onClick={add}>New event</Button></div>}
     </Float>
   )
 }

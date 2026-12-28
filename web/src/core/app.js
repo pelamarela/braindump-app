@@ -3,7 +3,7 @@ import { __late, share } from './late.js'
 import { areaDesign, brickHTML, brickPin, closeAreaSet, folderSVG, ic, initLayout, renderBody, renderChips, renderSide, tagPill } from './layout.js'
 import { tok, fam } from '../design/tokens.js'
 import { deleteRem, isRem, patchRem, remById, remsIn } from '../rem/data.js'
-share({ S: () => S, areaById: () => areaById, areaColor: () => areaColor, areaMark: () => areaMark, areaName: () => areaName, areasOf: () => areasOf, bodyPlain: () => bodyPlain, closePanel: () => closePanel, descendants: () => descendants, dueInfo: () => dueInfo, esc: () => esc, filtered: () => filtered, fmtDate: () => fmtDate, inAreas: () => inAreas, item: () => item, kids: () => kids, leaveBoard: () => leaveBoard, listName: () => listName, listTasks: () => listTasks, render: () => render, taskRow: () => taskRow, thumbSrc: () => thumbSrc, todayStr: () => todayStr })
+share({ S: () => S, areaById: () => areaById, areaColor: () => areaColor, areaMark: () => areaMark, areaName: () => areaName, areasOf: () => areasOf, bodyPlain: () => bodyPlain, closePanel: () => closePanel, descendants: () => descendants, shownIn: () => shownIn, dueInfo: () => dueInfo, esc: () => esc, filtered: () => filtered, fmtDate: () => fmtDate, inAreas: () => inAreas, item: () => item, kids: () => kids, leaveBoard: () => leaveBoard, listName: () => listName, listTasks: () => listTasks, render: () => render, taskRow: () => taskRow, thumbSrc: () => thumbSrc, todayStr: () => todayStr })
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -82,6 +82,8 @@ function areaColor(id) {
   const dz = areaById(id); if (dz && dz.design && window.FOLDER) { const d = areaDesign(dz); if (d) return FOLDER.repColor(d); }
   const t = topAreaOf(id); const i = t ? roots().indexOf(t) : -1; return i < 0 ? fam('grey', 'base') : AREA_COLORS[i % AREA_COLORS.length]; }
 function descendants(id) { const s = new Set([id]); const walk = x => kids(x).forEach(c => { if (!s.has(c.id)) { s.add(c.id); walk(c.id); } }); walk(id); return s; }
+// the Areas whose items show in an opened Area: itself and its sub-areas, without those hidden from it (off_parent)
+function shownIn(id) { const s = new Set([id]); const walk = x => kids(x).forEach(c => { if (!c.off_parent && !s.has(c.id)) { s.add(c.id); walk(c.id); } }); walk(id); return s; }
 function hueOf(id) { const h = (Number(id) * 137) % 360; return [h, (h + 40) % 360]; }
 const grad = h => `linear-gradient(135deg,hsl(${h[0]} 38% 80%),hsl(${h[1]} 34% 68%))`;
 function ago(ms) {
@@ -126,7 +128,7 @@ function filtered(skipKind) {
     const inName = remsIn(i => hit(i.title, q)), rest = remsIn(i => !inName.includes(i) && hit([i.title, i.notes, i.tags.join(' '), i.subs.map(x => x.title).join(' '), areaNames(i)].join(' '), q));
     list = [...inName, ...list, ...rest];
   } else if ((f.tag || f.horizon) && !f.imported) list = [...list, ...remsIn(i => f.tag ? i.tags.includes(f.tag) : i.horizon_id === f.horizon)];
-  const ad = f.area ? descendants(f.area) : null;
+  const ad = f.area ? (f.q.trim() || S.ask ? descendants : shownIn)(f.area) : null;
   const out = list.filter(i => {
     if (f.imported ? !i.in_import : (i.in_import && !(f.q.trim() || S.ask))) return false;
     if (ad && !inAreas(i, ad)) return false;
@@ -825,4 +827,4 @@ addEventListener('popstate', e => {
 // shared with React
 Object.assign(__late, { ownFile, hasBoard: () => !!B, boardImage, upload, renderPlist, renderSubs, syncSubs, closeBulkPop, pickedItems, syncPicks, runBulk, afterBulk, afterTaxonomy, NO_KEY, RTE, KINDS, cleanHTML, startPoll, addedItem, yearsInUse, enterSelect, exitSelect, pickItem, loadState, dateLabel, setupRTE, bodyHTML, patch, delItem, openBoard, refreshLists, openPanel, dateInput, renderBody, renderSide, todayStr, steps, filtered, KIND_NAME, kids, descendants, inAreas, hueOf, grad, ago, areaNames, item, thumbSrc, bodyPlain, areasOf, areaById, areaColor, fmtDate, dueInfo, listTasks, listName, S, api, setTaxonomy, areaName, hName, roots, areaRows, topAreaOf, openItem, openManage, renderManage, renderChips, leaveBoard, closePanel, render });
 
-export { $, AREA_COLORS, B, KINDS, KIND_NAME, NO_KEY, OKTAG, RTE, RTE_COLORS, RTE_HILITES, S, addedItem, afterBulk, afterTaxonomy, ago, api, applyNav, areaById, areaColor, areaMark, areaName, areaNames, areaRows, areasOf, boardImage, bodyHTML, bodyPlain, cardHTML, cleanHTML, closeBulkPop, closePanel, colCount, dateInput, dateLabel, days, delItem, descendants, dueInfo, eid, enterSelect, esc, exitSelect, filtered, flushBoard, fmtDate, grad, gridCols, hName, hueOf, inAreas, item, kids, leaveBoard, listName, listTasks, listsFromText, loadState, metaLine, navApplying, navKey, navReady, navRecord, navSnap, norm, openBoard, openItem, openManage, openPanel, patch, pickItem, pickedItems, pollTimer, pollUntil, refreshLists, render, renderBoard, renderBulk, renderCanvas, renderGrid, renderList, renderManage, renderPlist, renderSeq, renderSubs, roots, rteBarHTML, runBulk, rzT, safeName, saveBoardSoon, setTaxonomy, setupRTE, startPoll, steps, syncPanelMode, syncPicks, syncSubs, taskRow, thumb, thumbSrc, todayStr, topAreaOf, upload, yearsInUse }
+export { $, AREA_COLORS, B, KINDS, KIND_NAME, NO_KEY, OKTAG, RTE, RTE_COLORS, RTE_HILITES, S, addedItem, afterBulk, afterTaxonomy, ago, api, applyNav, areaById, areaColor, areaMark, areaName, areaNames, areaRows, areasOf, boardImage, bodyHTML, bodyPlain, cardHTML, cleanHTML, closeBulkPop, closePanel, colCount, dateInput, dateLabel, days, delItem, descendants, shownIn, dueInfo, eid, enterSelect, esc, exitSelect, filtered, flushBoard, fmtDate, grad, gridCols, hName, hueOf, inAreas, item, kids, leaveBoard, listName, listTasks, listsFromText, loadState, metaLine, navApplying, navKey, navReady, navRecord, navSnap, norm, openBoard, openItem, openManage, openPanel, patch, pickItem, pickedItems, pollTimer, pollUntil, refreshLists, render, renderBoard, renderBulk, renderCanvas, renderGrid, renderList, renderManage, renderPlist, renderSeq, renderSubs, roots, rteBarHTML, runBulk, rzT, safeName, saveBoardSoon, setTaxonomy, setupRTE, startPoll, steps, syncPanelMode, syncPicks, syncSubs, taskRow, thumb, thumbSrc, todayStr, topAreaOf, upload, yearsInUse }

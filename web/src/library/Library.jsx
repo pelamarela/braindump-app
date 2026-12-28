@@ -33,7 +33,7 @@ export function Thumb({ i, cls }) {
 function AreaHead({ a }) {
   const X = L(), S = X.S, f = S.f, cnt = X.areaCounts()
   const kidsList = X.kids(a.id)
-  const scope = [...S.items, ...rem.items].filter(i => !i.in_import && X.inAreas(i, X.descendants(a.id)))
+  const scope = [...S.items, ...rem.items].filter(i => !i.in_import && X.inAreas(i, X.shownIn(a.id)))
   const hz = S.horizons.map(h => [h, scope.filter(i => i.horizon_id === h.id).length]).filter(([h, n]) => n || f.horizon === h.id)
   const tg = {}; scope.forEach(i => i.tags.forEach(t => { tg[t] = (tg[t] || 0) + 1 }))
   const tagList = Object.keys(tg).sort((x, y) => tg[y] - tg[x]).slice(0, 14)
@@ -57,8 +57,8 @@ function AreaHead({ a }) {
           </div>
         </div>
         <div className="aacts">
-          <button className="ghost aset2" data-newlist={a.id} aria-label="New list"><Ic n="plus" px={14} />New list</button>
-          <button className="ghost aset2" data-areaset={a.id} aria-label="Area settings"><Ic n="settings" px={14} />Area settings</button>
+          <button className="btn b-plain b-sm aset2" data-newlist={a.id} aria-label="New list"><Ic n="plus" px={16} />New list</button>
+          <button className="btn b-plain b-sm aset2" data-areaset={a.id} aria-label="Area settings"><Ic n="settings" px={16} />Area settings</button>
         </div>
       </div>
     </>
@@ -68,7 +68,7 @@ function AreaHead({ a }) {
 // an opened Area: its task lists in a row of their own (you can work in them), then, a bit apart,
 // all other tiles in one flow: pinned first, then the rest (the first 120 until "Show all")
 function AreaFlow({ items, a, canDrag, only }) {
-  const X = L(), S = X.S, inside = X.descendants(a.id), f = S.f, byAge = (x, y) => (y.pinned ? 1 : 0) - (x.pinned ? 1 : 0) || x.created_at - y.created_at
+  const X = L(), S = X.S, inside = X.shownIn(a.id), f = S.f, byAge = (x, y) => (y.pinned ? 1 : 0) - (x.pinned ? 1 : 0) || x.created_at - y.created_at
   const lists = items.filter(i => i.kind === 'list').sort(byAge), rest = only ? [] : items.filter(i => i.kind !== 'list')
   // a reminder marked with this Area, when its list is not one of those above
   const shownLists = new Set([...lists.map(i => 'i:' + i.id), ...allLists().filter(l => l.kind === 'rem' && areasOfList(l).some(x => inside.has(x))).map(l => l.key)])
@@ -93,7 +93,7 @@ function AreaFlow({ items, a, canDrag, only }) {
       )}
       {only && food && <Food f={food} alone />}
       {!only && (all.length > 0 || food) && <Masonry items={cut} canDrag={canDrag} lead={food && <Food f={food} />} />}
-      {all.length > cut.length && <button className="showall" data-restall="">{`Show all ${all.length}`}</button>}
+      {all.length > cut.length && <button className="btn b-plain b-sm showall" data-restall="">{`Show all ${all.length}`}</button>}
     </>
   )
 }
@@ -110,7 +110,7 @@ function Mosaic({ items, canDrag, lead }) {
         <>
           {pins.length > 0 && <div className="divline"></div>}
           <Masonry items={cut} canDrag={canDrag} lead={pins.length ? undefined : lead} wide />
-          {rest.length > cut.length && <button className="showall" data-restall="">{`Show all ${rest.length}`}</button>}
+          {rest.length > cut.length && <button className="btn b-plain b-sm showall" data-restall="">{`Show all ${rest.length}`}</button>}
         </>
       )}
     </>

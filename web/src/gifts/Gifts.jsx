@@ -1,6 +1,7 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
+import { FieldBox } from '../ui/ui.jsx'
 import { Av, Pop } from './Pop.jsx'
 
 /* Gifts (round 8 of the redesign, 10 Dec 2026).
@@ -43,12 +44,12 @@ function Row({ i, right, menu }) {
 
 function AddField({ placeholder, onAdd }) {
   return (
-    <label className="gfld"><Ic n="link" px={16} />
+    <FieldBox icon="link" className="grow1">
       <input placeholder={placeholder} aria-label={placeholder} autoComplete="off" onKeyDown={e => {
         if (e.key !== 'Enter' || !e.currentTarget.value.trim()) return
         const v = e.currentTarget.value.trim(); e.currentTarget.value = ''; onAdd(v)
       }} />
-    </label>
+    </FieldBox>
   )
 }
 
@@ -62,7 +63,9 @@ export default function Gifts() {
   const p = S.giftPerson && X.person(S.giftPerson)
   if (S.giftPerson && !p) S.giftPerson = null
   if (S.giftTrayW == null) S.giftTrayW = X.LS.get('giftTrayW', null)
-  const at = (el, e) => ({ rect: e && e.clientX != null ? { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY } : el.getBoundingClientRect(), align: e && e.clientX != null ? 'left' : 'right' })
+  const spot = (el, e) => ({ rect: e && e.clientX != null ? { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY } : el.getBoundingClientRect(), align: e && e.clientX != null ? 'left' : 'right' })
+  // the button is gone once its page is drawn again; then a second pop-up opens where the first one was
+  const lastAt = useRef(null), at = (el, e) => e || el.isConnected ? (lastAt.current = spot(el, e)) : lastAt.current || spot(el, e)
 
   /* ---------- menus ---------- */
   const peopleItems = (act, cur) => X.people().map(q => ({ label: q.name, person: q, on: cur === q.id, act: () => act(q.id) }))
@@ -112,7 +115,7 @@ export default function Gifts() {
       <span className="ggrip" role="separator" aria-orientation="vertical" aria-label="Resize Unassigned" tabIndex={0} onPointerDown={grip} onKeyDown={gripKey}></span>
       <button className="gback gph" onClick={() => { S.giftTray = false; again(n => n + 1) }}><Ic n="chevron-left" px={20} />{p ? p.name : 'Gifts'}</button>
       <div className="ghd"><h2>Unassigned</h2><span className="gcnt">{un.length}</span>
-        <span className="gseg icn" role="group" aria-label="View">
+        <span className="vsw icn" role="group" aria-label="View">
           <button className={view === 'list' ? 'on' : ''} aria-pressed={view === 'list'} aria-label="List" onClick={() => setV('list')}><Ic n="list" px={16} /></button>
           <button className={view === 'grid' ? 'on' : ''} aria-pressed={view === 'grid'} aria-label="Grid" onClick={() => setV('grid')}><Ic n="layout-grid" px={16} /></button>
         </span>
@@ -127,7 +130,7 @@ export default function Gifts() {
       <p className="ghint">{touch() ? 'Tap a gift to give it to someone' : 'Drag a gift onto a person'}</p>
     </aside>
   )
-  const trayBtn = <button className="gobtn gph" onClick={() => { S.giftTray = true; again(n => n + 1) }}>Unassigned<span className="gcnt">{un.length}</span></button>
+  const trayBtn = <button className="btn b-plain gph" onClick={() => { S.giftTray = true; again(n => n + 1) }}>Unassigned<span className="gcnt">{un.length}</span></button>
 
   /* ---------- a person ---------- */
   if (p) {
@@ -136,7 +139,7 @@ export default function Gifts() {
     const seg = [['all', 'All', all.length], ['ideas', 'Ideas', g.ideas.length], ['chosen', 'Chosen', g.chosen.length], ['given', 'Given', g.given.length]]
     const right = i => {
       const st = g.state(i), o = X.occasion(i.gift_for)
-      if (st === 'idea') return <button className="gbtn gchoose" onClick={e => chooseMenu(e.currentTarget, i, p.id)}>Choose</button>
+      if (st === 'idea') return <button className="btn b-sm gchoose" onClick={e => chooseMenu(e.currentTarget, i, p.id)}>Choose</button>
       if (st === 'chosen') return <button className="gpill" onClick={e => chooseMenu(e.currentTarget, i, p.id)}>{X.occName(o)}</button>
       return <span className="gpill"><Ic n="check" px={14} />{X.occDone(o)}</span>
     }
@@ -150,7 +153,7 @@ export default function Gifts() {
               : <><h1><button onClick={e => personMenu(e.currentTarget)} title="Rename or delete">{p.name}</button></h1><More label="Rename or delete" menu={personMenu} /></>}
           </div>
           <div className="gbar">
-            <div className="gseg" role="group" aria-label="Show">
+            <div className="vsw" role="group" aria-label="Show">
               {seg.map(([k, label, n]) => <button key={k} className={filter === k ? 'on' : ''} aria-pressed={filter === k} onClick={() => setFilter(k)}>{label}<em>{n}</em></button>)}
             </div>
             <AddField placeholder="Paste a link or type a gift idea" onAdd={v => X.addGift(v, p.id)} />
@@ -205,7 +208,7 @@ export default function Gifts() {
         </div>
         <div className="gbar">
           <AddField placeholder={phone() ? 'Paste a link or idea' : 'Paste a link or type a gift idea'} onAdd={v => X.addGift(v, S.giftFor || null)} />
-          <button className="gobtn" onClick={e => setPop({ ...at(e.currentTarget), label: 'For', items: [...peopleItems(id => { S.giftFor = id; again(n => n + 1) }, S.giftFor), { label: 'Nobody yet', icon: 'inbox', on: !S.giftFor, act: () => { S.giftFor = null; again(n => n + 1) } }] })}>
+          <button className="btn b-plain" onClick={e => setPop({ ...at(e.currentTarget), label: 'For', items: [...peopleItems(id => { S.giftFor = id; again(n => n + 1) }, S.giftFor), { label: 'Nobody yet', icon: 'inbox', on: !S.giftFor, act: () => { S.giftFor = null; again(n => n + 1) } }] })}>
             {forP ? <><Av p={forP} />{forP.name}</> : 'For…'}<Ic n="chevron-down" px={16} />
           </button>
         </div>

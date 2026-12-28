@@ -11,12 +11,6 @@ body.shoppage .content{padding:0;overflow:hidden}
 .sphd{display:flex;align-items:center;gap:var(--space-12);min-height:var(--size-control)}
 .sphd h1{font:var(--text-page-title);margin-right:auto}
 .spfld{display:flex;align-items:center;gap:var(--space-8);width:calc(var(--size-control) * 9);height:var(--size-control);padding:0 var(--space-16);border:var(--stroke-line) solid var(--line);border-radius:var(--radius-ui);background:var(--card);color:var(--muted)}
-.spfld:focus-within{border-color:var(--focus)}
-.spfld input{flex:1;min-width:0;border:0;outline:0;background:none;font:var(--text-body);color:var(--ink);padding:0}
-.spfld input::placeholder{color:var(--muted)}
-.spseg{flex:none;display:inline-flex;align-items:center;gap:var(--space-4);height:var(--size-control);padding:var(--space-4);border-radius:var(--radius-ui);background:var(--soft)}
-.spseg button{display:grid;place-items:center;width:var(--size-row);height:var(--size-row);border-radius:var(--radius-ui);color:var(--muted)}
-.spseg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:var(--shadow-card)}
 
 /* tag filters: All, then each tag with its count in the tag's tint */
 .spchips{display:flex;flex-wrap:wrap;gap:var(--space-8);margin-top:var(--space-16)}
@@ -107,8 +101,7 @@ body.shoppage .content{padding:0;overflow:hidden}
   .sppg{padding:var(--space-12) var(--space-16) var(--space-24)}
   .sphd h1{display:none}
   .spfld{flex:1;width:auto;height:var(--size-tap-phone)}
-  .spseg{height:var(--size-tap-phone)}
-  .spseg button{width:calc(var(--size-tap-phone) - var(--space-8));height:calc(var(--size-tap-phone) - var(--space-8))}
+
   .spchips{flex-wrap:nowrap;overflow-x:auto;margin:var(--space-12) calc(var(--space-16) * -1) 0;padding:0 var(--space-16);scrollbar-width:none}
   .spchips::-webkit-scrollbar{display:none}
   .sp .spchip{flex:none;height:var(--size-tap-phone);padding:0 var(--space-16)}

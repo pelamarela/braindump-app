@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
+import { Button, Seg } from '../ui/ui.jsx'
 import { idOf, tickOf } from '../rem/data.js'
 import { DAYS, MONTHS, addDays, cal, connect, ask, awayOn, dayOf, eventsOn, flip, hm, hourOn, itemsOn, keyFor, keyOf, mon3, shown, useCal, weekStart, firstDay, fullOn, lastDay, shortName } from './data.js'
 import { DayCard, EventCard, EventForm, Float, draftOf, newDraft } from './Event.jsx'
@@ -173,8 +174,8 @@ export default function Calendar() {
       <button className="kib" aria-label="Next" onClick={() => step(1)}><Ic n="chevron-right" px={16} /></button>
       <h1>{title(view, d)}</h1>
       <button className="ktoday" aria-label="Today" title="Today" onClick={() => go(today)}><Ic n="calendar-check" px={16} /></button>
-      {planner && <button className="ktd kedit" onClick={() => { close(); setEditing(true) }}><Ic n="pencil" px={16} />Edit month</button>}
-      <div className="ksg" role="group" aria-label="View">{views.map(v => <button key={v} className={v === view ? 'on' : ''} aria-pressed={v === view} onClick={() => setView(v)}>{v}</button>)}</div>
+      {planner && <Button kind="plain" icon="pencil" className="kedit" onClick={() => { close(); setEditing(true) }}>Edit month</Button>}
+      <Seg className="ksg" label="View" at={view} set={setView} list={views.map(v => [v, v])} />
     </div>
   )
   return (

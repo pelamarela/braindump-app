@@ -25,19 +25,14 @@ input,select,textarea{font:inherit;color:inherit}
 .search{flex:1;display:flex;align-items:center;gap:var(--space-12);background:var(--card);border:1px solid var(--line);border-radius:var(--radius-ui);padding:0 var(--space-16);height:var(--size-control);box-shadow:var(--shadow-card)}
 .search input{flex:1;border:0;outline:0;background:none;font-size:var(--fs-reading);min-width:0}
 .search svg{flex:none;color:var(--muted)}
-.btn{height:var(--size-control);padding:0 var(--space-24);border-radius:var(--radius-ui);background:var(--ink);color:var(--card);font-weight:500;white-space:nowrap}
-.btn:hover{background:var(--ink)}
+
 .chiprow{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:center}
-.chip{height:var(--size-row);padding:0 var(--space-12);border-radius:var(--radius-ui);border:1px solid var(--line);background:var(--card);font-size:var(--fs-meta);color:var(--ink);display:inline-flex;align-items:center;gap:var(--space-8)}
-.chip:hover{border-color:var(--line)}
-.chip.on{background:var(--soft);border-color:var(--line);color:var(--ink)}
+
 .spacer{flex:1}
 .seg{display:inline-flex;background:var(--soft);border-radius:var(--radius-ui);padding:var(--space-4)}
-.seg button{width:var(--size-row);height:var(--size-row);border-radius:var(--radius-ui);display:grid;place-items:center;color:var(--muted)}
-.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow-card)}
+
 .pop{position:absolute;z-index:30;background:var(--card);border:1px solid var(--hair);border-radius:var(--radius-ui);box-shadow:var(--shadow-pop);padding:var(--space-8);min-width:190px;max-height:320px;overflow:auto}
-.pop button{display:flex;width:100%;align-items:center;gap:var(--space-8);padding:var(--space-8) var(--space-12);border-radius:var(--radius-row);text-align:left}
-.pop button:hover{background:var(--soft)}
+
 .pop .tick{margin-left:auto;color:var(--ink)}
 .content{flex:1;overflow:auto;padding:var(--space-24) var(--space-32) 60px;position:relative}
 .heading{display:flex;align-items:baseline;gap:var(--space-12);margin:0 0 var(--space-16)}
@@ -79,14 +74,12 @@ input,select,textarea{font:inherit;color:inherit}
 .ptitle{font-size:var(--fs-item-title);font-weight:600;outline:0;margin:0 0 var(--space-4)}
 .field{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:var(--space-8);padding:var(--space-8) 0;border-bottom:1px solid var(--hair)}
 .field label{color:var(--muted);font-size:var(--fs-meta)}
-.field select{border:0;background:none;outline:0;padding:var(--space-4) 0;cursor:pointer;appearance:none}
+
 .sum{width:100%;border:1px solid var(--hair);border-radius:var(--radius-ui);padding:var(--space-12) var(--space-12);min-height:84px;resize:vertical;background:var(--page);margin-top:var(--space-8);outline:0}
 .h2{font-size:var(--fs-small);color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin:var(--space-24) 0 var(--space-8)}
 .rel{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-8) 0;cursor:pointer}
 .rel .th{width:36px;height:28px;border-radius:var(--radius-row);flex:none}
-.tagedit{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:center}
-.tagedit .tag button{margin-left:var(--space-4);color:var(--muted)}
-.tagedit input{border:0;outline:0;width:80px;background:none;font-size:var(--fs-small)}
+
 /* map */
 .mapwrap{position:absolute;inset:0;background:var(--page)}
 .mapwrap canvas{width:100%;height:100%;display:block}
@@ -110,7 +103,7 @@ input,select,textarea{font:inherit;color:inherit}
 .modal{background:var(--card);border-radius:var(--radius-ui);box-shadow:var(--shadow-modal);width:min(560px,92vw);padding:var(--space-16)}
 .modal textarea{width:100%;border:0;outline:0;resize:none;min-height:120px;font-size:var(--fs-reading)}
 .mrow{display:flex;gap:var(--space-8);align-items:center;justify-content:space-between;margin-top:var(--space-8)}
-.ghost{height:var(--size-control);padding:0 var(--space-16);border-radius:var(--radius-ui);border:1px solid var(--line)}
+
 .ed{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) 0}
 .ed input{flex:1;border:1px solid transparent;border-radius:var(--radius-ui);padding:var(--space-8) var(--space-8);background:none;outline:0}
 .ed input:hover{border-color:var(--hair)}
@@ -118,8 +111,7 @@ input,select,textarea{font:inherit;color:inherit}
 .ed .x{color:var(--muted);width:var(--size-row);height:var(--size-row);border-radius:var(--radius-ui)}
 .ed .x:hover{background:var(--soft);color:var(--muted)}
 .ed.sub{padding-left:var(--space-24)}
-.add{color:var(--ink);padding:var(--space-8) var(--space-8);border-radius:var(--radius-ui)}
-.add:hover{background:var(--soft)}
+
 .empty{color:var(--muted);padding:60px 0;text-align:center}
 @media (max-width:860px){
   .app{grid-template-columns:1fr}
@@ -146,7 +138,7 @@ img.ph{aspect-ratio:auto;object-fit:cover;height:auto;min-height:60px;background
 .phead .ib.sure{background:var(--danger-soft);color:var(--red-dark)}
 .olink{display:inline-block;margin-top:var(--space-8);color:var(--ink);font-size:var(--fs-meta)}
 .olink:hover{text-decoration:underline}
-.field select{width:100%;color:var(--ink)}
+
 .heading .btn{height:var(--size-row);padding:0 var(--space-16);margin-left:auto}
 .boardbar{position:absolute;left:16px;top:14px;display:flex;gap:var(--space-8);align-items:center;z-index:5;max-width:calc(100% - 32px)}
 .boardbar .chip{width:34px;padding:0;justify-content:center}
@@ -165,7 +157,6 @@ img.ph{aspect-ratio:auto;object-fit:cover;height:auto;min-height:60px;background
 .menu{flex:none}
 .cdate{font-size:var(--fs-small);color:var(--muted);margin-top:var(--space-8)}
 .todo .cdate{margin-top:var(--space-4)}
-.dinput{border:0;background:none;outline:0;padding:var(--space-4) 0;cursor:pointer}
 
 .card{position:relative}
 .place{position:absolute;top:10px;right:10px;z-index:2;width:28px;height:28px;border-radius:50%;background:var(--card);border:1px solid var(--hair);color:var(--ink);opacity:0;transition:opacity .15s}
@@ -266,25 +257,18 @@ div.ph.ph0{aspect-ratio:4/3}
 .row{position:relative}.row .pick{left:6px;top:50%;margin-top:calc(var(--space-12) * -1)}
 .selecting .dots,.selecting .place{display:none}
 #bulk{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:var(--space-4);background:var(--card);border:1px solid var(--hair);border-radius:var(--radius-ui);padding:var(--space-8);box-shadow:var(--shadow-pop);max-width:calc(100vw - 24px);overflow-x:auto}
-#bulk button{height:var(--size-row);padding:0 var(--space-12);border-radius:var(--radius-ui);font-size:var(--fs-meta);white-space:nowrap;color:var(--ink)}
-#bulk button:hover:not(:disabled){background:var(--soft)}
-#bulk button:disabled{color:var(--muted);cursor:default}
+
 #bulk .danger{color:var(--danger)}
 #bulk .bn{padding:0 var(--space-12);font-size:var(--fs-meta);color:var(--muted);white-space:nowrap}
 #bulk .bsep{width:1px;height:18px;background:var(--hair);margin:0 var(--space-4)}
 #bpop{position:fixed;z-index:61;width:260px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--hair);border-radius:var(--radius-ui);padding:var(--space-12);box-shadow:var(--shadow-pop);font-size:var(--fs-meta)}
 #bpop h6{margin:0 0 var(--space-8);font-size:var(--fs-caps-label);font-weight:500;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
 #bpop .bl{max-height:260px;overflow:auto;display:flex;flex-direction:column}
-#bpop .bl button{text-align:left;padding:var(--space-8) var(--space-12);border-radius:var(--radius-row);display:flex;align-items:center;gap:var(--space-8)}
-#bpop .bl button:hover{background:var(--soft)}
-#bpop input{width:100%;height:var(--size-row);border:1px solid var(--line);border-radius:var(--radius-ui);padding:0 var(--space-12);font:inherit;font-size:var(--fs-meta);margin-bottom:var(--space-8);box-sizing:border-box}
-#bpop label{display:block;font-size:var(--fs-small);color:var(--muted);margin:0 0 var(--space-4)}
+
 #bpop .bt{display:flex;flex-wrap:wrap;gap:var(--space-8)}
 #bpop .tag small{color:var(--muted);margin-left:var(--space-4)}
 #bpop .rprev{font-size:var(--fs-small);color:var(--muted);min-height:16px;margin-bottom:var(--space-8);word-break:break-word}
 #bpop p{margin:0 0 var(--space-12);color:var(--muted)}
-#bpop .go{width:100%;height:34px;border-radius:var(--radius-ui);background:var(--ink);color:var(--card)}
-#bpop .go.danger{background:var(--danger)}
 
 .ed .pinb{width:var(--size-row);height:var(--size-row);border-radius:var(--radius-ui);display:grid;place-items:center;padding:0;border:0;background:none;color:var(--muted);cursor:pointer;flex:none}
 .ed .pinb:hover{background:var(--soft);color:var(--muted)}
@@ -319,9 +303,7 @@ div.ph.ph0{aspect-ratio:4/3}
 .ptask{display:flex;align-items:flex-start;gap:var(--space-12)}.ptask .tcheck{margin-top:var(--space-4)}.ptask .ptitle{flex:1;margin-top:0}
 
 .addmeta{display:flex;flex-wrap:wrap;gap:var(--space-8);margin-top:var(--space-12)}
-.addmeta label{display:flex;align-items:center;gap:var(--space-8);font-size:var(--fs-small);color:var(--muted);border:1px solid var(--line);border-radius:var(--radius-ui);padding:0 var(--space-12);height:var(--size-row);background:var(--page)}
-.addmeta select,.addmeta input{border:0;background:none;font:inherit;font-size:var(--fs-meta);color:var(--ink);outline:0;min-width:0}
-.addmeta select{max-width:150px}
+
 .addmeta .wide{flex:1 1 180px}.addmeta .wide input{flex:1}
 .addmeta [hidden]{display:none}
 
@@ -336,9 +318,9 @@ body.inboard .app{grid-template-columns:264px minmax(0,1fr)}
 body.inboard .tasks,body.inboard .float{display:none}
 .top{padding:var(--space-16) var(--space-24) 0;flex-direction:row;align-items:center;gap:var(--space-12)}
 .chiprow{flex:1;min-width:0}
-.chip{white-space:nowrap}
+
 .flab{display:inline-flex;align-items:center;gap:var(--space-8);font-size:var(--fs-caps-label);font-weight:500;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-right:var(--space-4)}
-.btn{height:var(--size-control);padding:0 var(--space-16);font-size:var(--fs-body)}
+
 .content{padding:var(--space-24) var(--space-24) 120px}
 .panel{position:fixed;z-index:45}
 .ic{display:inline-block;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;vertical-align:-3px}
@@ -406,7 +388,6 @@ div.sub:not(.ed) button span{color:var(--muted);font-size:var(--fs-small)}
 .tcap{position:absolute;left:0;right:0;bottom:0;padding:var(--space-24) var(--space-16) var(--space-12);font-size:var(--fs-body);font-weight:500;background:linear-gradient(transparent,var(--glass) 55%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-board .tcap,.t-link .tcap{color:var(--card);background:linear-gradient(transparent,rgba(0,0,0,.28) 60%)}
 
-
 .tnote{padding:var(--space-16);height:100%;overflow:hidden}
 .tnote .ic{display:block;margin-bottom:var(--space-12);color:var(--ink)}
 .tnote b{display:block;font-size:var(--fs-reading);font-weight:500;line-height:1.3}
@@ -429,7 +410,7 @@ div.sub:not(.ed) button span{color:var(--muted);font-size:var(--fs-small)}
 .mtl .big{position:absolute;right:-4px;top:-14px;font:var(--text-display);opacity:.18}
 .mtl .ic{position:absolute;left:10px;top:10px;opacity:.9}
 .mtl b{font-size:var(--fs-meta);font-weight:500;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.showall{margin:var(--space-16) 0 0;padding:var(--space-8) var(--space-16);border-radius:var(--radius-ui);border:1px solid var(--hair);background:var(--card);font-size:var(--fs-meta);color:var(--muted)}
+
 .mini .pick,.tile .pick{left:8px;top:8px}
 /* floating search */
 .float{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);width:min(560px,calc(100% - 48px));height:var(--size-float);border-radius:var(--radius-ui);background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-float);display:flex;align-items:center;gap:var(--space-12);padding:0 var(--space-8) 0 var(--space-24);z-index:25}
@@ -467,11 +448,9 @@ body.selecting .float{display:none}
 .aset{width:min(780px,94vw);max-height:90vh;overflow:auto}
 .aset .ahead{display:flex;justify-content:space-between;align-items:center;margin:0 0 var(--space-16)}
 .aset .arow{display:flex;gap:var(--space-16);flex-wrap:wrap;margin:0 0 var(--space-16)}
-.aset .arow label{display:flex;flex-direction:column;gap:var(--space-4);font-size:var(--fs-small);color:var(--muted);flex:1;min-width:180px}
-.aset .arow input,.aset .arow select{height:var(--size-control);border:1px solid var(--line);border-radius:var(--radius-ui);padding:0 var(--space-12);font-size:var(--fs-body);color:var(--ink);background:var(--card)}
+
 .aset .abtns{display:flex;gap:var(--space-8);flex-wrap:wrap;margin-top:var(--space-16);padding-top:var(--space-16);border-top:1px solid var(--hair)}
-.aset .abtns button{display:inline-flex;align-items:center;gap:var(--space-8);height:var(--size-control);padding:0 var(--space-16);border-radius:var(--radius-ui);border:1px solid var(--line);background:var(--card);font-size:var(--fs-meta)}
-.aset .abtns .danger{color:var(--danger)}
+
 @media (max-width:1100px){.app{grid-template-columns:240px minmax(0,1fr) auto}}
 @media (max-width:860px){
   .app,body.inboard .app{grid-template-columns:minmax(0,1fr) auto}
@@ -579,7 +558,7 @@ body.selecting .float{display:none}
 @media (max-width:860px){
   .ftog,#addBtn{height:var(--size-control)}
   .seg{height:var(--size-control);align-items:center;padding:0 var(--space-4)}
-  .seg button{height:var(--size-row)}
+
 }
 /* narrow: Menu and Tasks are the anchors (solid), Add is the quiet one */
 @media (max-width:860px){
@@ -593,12 +572,12 @@ body.selecting .float{display:none}
 @media (max-width:860px){
   .top{gap:var(--space-8)}
   .ftog{padding:0 var(--space-12);gap:var(--space-4)}
-  .seg button{width:var(--size-row)}
+
   #addBtn{padding:0 var(--space-16)}
 }
 @media (max-width:860px){
   .menu,.ftog,.seg,#addBtn,.tasks.closed{height:var(--size-control);box-sizing:border-box}
-  .seg button{height:var(--size-row)}
+
 }
 /* desktop: the toolbar is quiet. Filters open on demand, Add is the one strong control */
 @media (min-width:861px){
@@ -668,14 +647,13 @@ body.selecting .float{display:none}
 .pbody .ptext.rte:empty::before{content:attr(data-ph);color:var(--muted)}
 .pbody .sbody .ptext.rte{margin:var(--space-8) 0 0;min-height:56px}
 .field:has(#pdueclear){grid-template-columns:84px 1fr auto}
-.field:has(#pdueclear) .dinput{min-width:0}
 
 /* Selected task: soft tint, no outline */
 .trow.sel{box-shadow:none;background:var(--soft)}
 .tasks .trow.sel{background:var(--soft);border-radius:var(--radius-row);padding-left:var(--space-12);padding-right:var(--space-12);margin:0 calc(var(--space-12) * -1);border-bottom-color:transparent}
 .tasks .trow.sel + .trow{border-top:0}
 .field.due{grid-template-columns:84px 1fr 28px}
-.field.due .dinput{min-width:0;width:100%}
+
 .field.due .x{justify-self:end}
 
 /* links in the note editor: standard blue */
@@ -752,11 +730,10 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]){min-height:24px}
 .tclose{width:var(--size-row);height:var(--size-row);display:inline-flex;align-items:center;justify-content:center}
 .tcheck{position:relative;min-height:0}
 .tcheck::before{content:"";position:absolute;inset:-6px}
-.tagedit .tag button{min-width:24px;min-height:24px;padding:0 var(--space-4)}
-.addmeta select,.addmeta input{min-height:32px}
+
 .float input,#taskin,.addt input,#q{min-height:32px}
-.fc-swb{min-width:24px;min-height:24px}
-.fc-swb{position:relative}.fc-swb::after{content:"";position:absolute;inset:-4px}
+
+.fc-swb::after{content:"";position:absolute;inset:-4px}
 .olink{display:inline-block;padding:var(--space-8) 0}
 @media (pointer:coarse){button,select,summary{min-height:var(--size-control)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
@@ -934,17 +911,15 @@ body:has(#addScrim.open) #fadd{display:none}
   .panel.full .pbody > .meta{position:sticky;top:calc(var(--phead) + var(--space-24));align-self:start;max-height:calc(100vh - var(--phead) - var(--space-24) - 120px);overflow-y:auto;border-left:0;padding-right:var(--space-4);margin-right:calc(var(--space-4) * -1)}
   .panel.full .pbody::after{content:"";grid-column:2;grid-row:1 / -1;border-left:1px solid var(--hair);pointer-events:none}
 }
-.panel.full .meta .field input,.panel.full .meta .field select{width:100%;height:var(--size-control);padding:0 var(--space-12);border:1px solid var(--line);border-radius:var(--radius-ui);background:var(--card);color:var(--ink);font-size:var(--fs-body);cursor:pointer;appearance:auto}
-.panel.full .meta .field input:hover,.panel.full .meta .field select:hover,.panel.full .meta .tagedit:hover{border-color:var(--line)}
+
 .panel.full .meta .field.due{display:grid;grid-template-columns:1fr 38px!important;gap:var(--space-8);align-items:center}
 .panel.full .meta .field.due label{grid-column:1 / -1}
 .panel.full .meta .field.due .x{width:38px!important;height:38px!important;border:1px solid var(--hair)!important;border-radius:var(--radius-ui)!important;background:var(--card);color:var(--muted);font-size:var(--fs-item-title)}
 .panel.full .meta .field.due .x:hover{color:var(--ink);border-color:var(--line)!important}
-.panel.full .meta .tagedit{border:1px solid var(--line);border-radius:var(--radius-ui);background:var(--card);padding:var(--space-8) var(--space-8);min-height:var(--size-control)}
-.panel.full .meta .tagedit input{height:24px;border:0!important;padding:0 var(--space-4);width:90px}
+
 /* a field that holds its own input shows focus on the whole field, with room around the text */
-.panel.full .meta .tagedit:focus-within,.addt:focus-within,.addmeta label:focus-within{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
-.panel.full .meta .tagedit input:focus-visible,.addt input:focus-visible,.addmeta select:focus-visible,.addmeta input:focus-visible{outline:0!important}
+.addt:focus-within{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.addt input:focus-visible{outline:0!important}
 /* an Area's mark is its folder, everywhere it appears */
 .amark{display:inline-flex;align-items:center;flex:none;vertical-align:middle}
 .amark .fsvg{width:100%;height:auto;display:block}
@@ -959,14 +934,12 @@ input[type=date]::-webkit-datetime-edit-day-field:focus,input[type=date]::-webki
 input[type=date]::-webkit-calendar-picker-indicator{width:16px;height:16px;padding:0;margin-left:var(--space-8);opacity:.5;cursor:pointer;background:url(/icons/calendar.svg) center/16px no-repeat}
 input[type=date]:hover::-webkit-calendar-picker-indicator{opacity:.85}
 /* a tag has one colour everywhere: pills, the item's tag field, Manage */
-.tag.pill{display:inline-flex;align-items:center;gap:var(--space-4);padding:var(--space-4) var(--space-4) var(--space-4) var(--space-12);font-size:var(--fs-meta);line-height:1.3}
-.tag.pill button{width:22px;height:22px;min-width:22px;min-height:22px;margin:0;padding:0;border-radius:50%;display:grid;place-items:center;color:inherit;opacity:.55;font-size:var(--fs-body);line-height:1}
-.tag.pill button:hover{opacity:1;background:var(--soft)}
+
 .tag.pill small{opacity:.7;margin-left:var(--space-4)}
 .tdot.pill{width:12px;height:12px;padding:0;border-radius:50%;flex:none;margin:0 var(--space-4);background:currentColor!important;opacity:.7}
 /* icon buttons: the icon sits dead centre */
-#pclose,.x,.tag.pill button,.phead .acts .ib{display:inline-grid!important;place-items:center;padding:0!important;line-height:0}
-#pclose .ic,.x .ic,.tag.pill button .ic,.phead .acts .ib .ic,.phead .acts .ib .ico,.phead .acts .ib svg{display:block;margin:0;vertical-align:0}
+#pclose,.x,.phead .acts .ib{display:inline-grid!important;place-items:center;padding:0!important;line-height:0}
+#pclose .ic,.x .ic,.phead .acts .ib .ic,.phead .acts .ib .ico,.phead .acts .ib svg{display:block;margin:0;vertical-align:0}
 /* ---------- When bored: sticker board ---------- */
 /* Š, Č, Ž and the rest of Central European letters */
 .wsy{font-family:var(--font-display);font-weight:400;letter-spacing:-.5px}
@@ -979,8 +952,7 @@ input[type=date]:hover::-webkit-calendar-picker-indicator{opacity:.85}
 .wroll.rolling .wdie{animation:wtumble .32s linear infinite}
 .wroll:disabled{cursor:default;transform:none}
 .wadd{display:inline-flex;align-items:center;gap:var(--space-8);height:var(--size-control);margin:0 0 var(--space-24);padding:0 var(--space-16);border:1px solid var(--line);border-radius:var(--radius-ui);background:var(--card);color:var(--muted);font-size:var(--fs-body);cursor:text}
-.wadd:focus-within{border-color:var(--focus)}
-.wadd input{width:200px;min-height:0;border:0;outline:0;background:none;font:inherit;color:var(--ink)}
+
 /* every item is a shape, scattered in mixed sizes (shapes and colours: Bored.jsx, colours shared with the item tiles) */
 .wboard{display:flex;align-items:flex-start;gap:var(--space-16);margin:0 0 96px}
 .wcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:var(--space-16)}
@@ -1007,8 +979,7 @@ input[type=date]:hover::-webkit-calendar-picker-indicator{opacity:.85}
 .wbig .wsti{gap:var(--space-16)}
 .wbig .wsti b{font-size:var(--fs-page-title);line-height:var(--lh-page-title);-webkit-line-clamp:4}
 .wacts{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-8);animation:wup .3s ease-out .12s backwards;transition:opacity .15s}
-.wacts button{height:var(--size-control);padding:0 var(--space-16);border-radius:var(--radius-ui);font-size:var(--fs-body);font-weight:500;background:var(--card);color:var(--ink)}
-.wacts .wgo{background:var(--ink);color:var(--card)}
+
 .wpk.off .wpkbg,.wpk.off .wacts{opacity:0;animation:none}
 @keyframes wfade{from{opacity:0}}
 @keyframes wpopout{40%{transform:scale(1.06)}100%{transform:scale(0);opacity:0}}
@@ -1017,8 +988,8 @@ input[type=date]:hover::-webkit-calendar-picker-indicator{opacity:.85}
 @media (max-width:860px){
   .whead h1{display:none}.whead{justify-content:flex-end}
   .wroll{height:var(--size-float);padding:0 var(--space-16) 0 var(--space-8);font-size:var(--fs-body)}
-  .wsti b{font-size:var(--fs-body)}.wadd{display:flex;height:var(--size-tap-phone)}.wadd input{flex:1}
-  .wacts{display:grid;grid-template-columns:1fr 1fr;width:min(320px,100%)}.wacts .wgo{grid-column:1 / -1}.wacts button{height:var(--size-tap-phone)}
+  .wsti b{font-size:var(--fs-body)}.wadd{display:flex;height:var(--size-tap-phone)}
+  .wacts{display:grid;grid-template-columns:1fr 1fr;width:min(320px,100%)}
   body.boredpage .top{display:flex}body.boredpage #chips{display:none}
 }
 /* kind icons on tiles: quiet grey, not green */
@@ -1028,7 +999,7 @@ input[type=date]:hover::-webkit-calendar-picker-indicator{opacity:.85}
 .qf{width:min(620px,92vw);padding:var(--space-16) var(--space-16) var(--space-16);border-radius:var(--radius-ui)}
 .qhead{display:flex;align-items:center;gap:var(--space-8)}
 .qhead .kindrow{flex:1;margin:0;gap:var(--space-8)}
-.qf .kindrow .chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+
 .qfull{display:inline-flex;align-items:center;gap:var(--space-8);height:var(--size-row);font-size:var(--fs-meta);background:var(--card);white-space:nowrap;flex:none}
 .qx{width:var(--size-row);height:var(--size-row);display:grid;place-items:center;color:var(--muted);border-radius:var(--radius-ui)}
 .qx:hover{background:var(--soft)}
@@ -1038,9 +1009,8 @@ input[type=date]:hover::-webkit-calendar-picker-indicator{opacity:.85}
 .qf textarea{margin:var(--space-12) 0 var(--space-8);min-height:96px}
 .qfoot{display:flex;align-items:center;gap:var(--space-8);border-top:1px solid var(--hair);padding-top:var(--space-12)}
 .qfoot .addmeta{flex:1;margin:0;gap:var(--space-8)}
-.qfoot .addmeta label{height:var(--size-row);border-radius:var(--radius-ui);background:var(--card)}
+
 .qfoot #mic{width:36px;padding:0;display:grid;place-items:center;border:0}
-.qfoot #addSave{height:var(--size-control);padding:0 var(--space-16);font-size:var(--fs-body)}
 
 @media (max-width:860px){
   /* phone: white top bar, Library as a page, tab bar always at the bottom with the floating bar above it */
@@ -1085,7 +1055,7 @@ input[type=date]:hover::-webkit-calendar-picker-indicator{opacity:.85}
   #addScrim{padding:0;z-index:60}
   .qf{width:100%;border-radius:var(--radius-ui) var(--radius-ui) 0 0;padding-bottom:var(--space-16)}
   .qfull{padding:0 var(--space-12)}
-  .qhead .kindrow{gap:var(--space-4)}.qhead .kindrow .chip{padding:0 var(--space-12)}
+  .qhead .kindrow{gap:var(--space-4)}
 }
 @media (max-width:380px){.top{padding-left:var(--space-16)!important;padding-right:var(--space-16)!important}}
 
@@ -1093,7 +1063,7 @@ input[type=date]:hover::-webkit-calendar-picker-indicator{opacity:.85}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 input:focus-visible,select:focus-visible,textarea:focus-visible,[contenteditable]:focus-visible{outline:0!important}
 .pbody .ptext.rte:focus,.pbody .ptext.rte:focus-visible{border-color:transparent;outline:0!important}
-.panel.full .meta .field input:focus,.panel.full .meta .field select:focus,.panel.full .meta .tagedit:focus-within,.addt:focus-within,.addmeta label:focus-within,.ed input:focus,.aset .arow input:focus,.aset .arow select:focus,.srow .stitle:focus,.addsub input:focus{border-color:var(--focus)!important;box-shadow:none!important}
+.addt:focus-within,.ed input:focus,.srow .stitle:focus,.addsub input:focus{border-color:var(--focus)!important;box-shadow:none!important}
 .float.open .fsrch:focus-within{border-color:var(--focus);box-shadow:var(--shadow-float)}
 /* quick fill: the writing area looks the same for a note, a to-do and a board */
 .qf .addrte,.qf textarea{display:block;width:100%;min-height:96px;margin:var(--space-12) 0 var(--space-8);padding:0;border:0;border-radius:0;background:none;font:var(--fs-reading)/1.5 inherit;font-family:inherit;color:var(--ink);resize:none;box-shadow:none}
@@ -1115,12 +1085,10 @@ summary:focus-visible{outline:2px solid var(--focus)!important}
 .modal .addtitle::placeholder{color:var(--muted);font-weight:500}
 .modal .addtitle[hidden]{display:none}
 .modal .addtitle+#addRteWrap .addrte{margin-top:var(--space-4)}
-.addareas{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-8);font-size:var(--fs-small);color:var(--muted);border:1px solid var(--line);border-radius:var(--radius-ui);padding:var(--space-4) var(--space-4) var(--space-4) var(--space-12);min-height:var(--size-row);background:var(--page)}
-.addareas:focus-within{border-color:var(--focus)}
+
 .addareas #addAreaPills{display:contents}
-.addareas .asel{border:0;padding:0;height:auto;background:none}
+
 .areaedit .tag.pill,.addareas .tag.pill{gap:var(--space-4);padding-left:var(--space-8);color:var(--ink);background:var(--soft)}
-.areaedit select{border:0;background:none;font:inherit;font-size:var(--fs-meta);color:var(--muted);min-height:24px;max-width:160px}
 
 /* task lists: whole lists on an opened Area, tiles elsewhere */
 .aacts{display:flex;gap:var(--space-8);flex:none;margin-left:auto}
@@ -1147,9 +1115,7 @@ summary:focus-visible{outline:2px solid var(--focus)!important}
 .aloose{min-height:120px;border-radius:var(--radius-ui);outline:1px dashed transparent;outline-offset:6px}
 .aloose.dropon{outline-color:var(--ink)}
 /* quick add: the Area field matches Horizon and Tags (same height, same white) */
-.qfoot .addareas{min-height:var(--size-row);padding:0 var(--space-4) 0 var(--space-12);background:var(--card)}
-.qfoot .addareas .asel{height:30px;padding:0;border:0;background:none}
-.qfoot .addareas .tag.pill{padding-top:1px;padding-bottom:1px}
+
 /* a task list on an opened Area: name inside the box, add row last */
 /* one column inside a list: header icon, task circles and the add row's circle share a centre; title, tasks and "Add a task" share a text edge */
 /* Home: Area pills on the same row as the tile's kind icon, right after it */
@@ -1270,9 +1236,7 @@ summary:focus-visible{outline:2px solid var(--focus)!important}
 .brick .tlok .ic{display:block;margin:0}
 .row .rok{margin-left:var(--space-8);vertical-align:middle}
 .row.isdone .rt{text-decoration:line-through}
-.pdone{display:inline-flex;align-items:center;gap:var(--space-8);height:var(--size-control);padding:0 var(--space-12);border:1px solid var(--line);border-radius:var(--radius-ui);background:var(--card);color:var(--ink);font-size:var(--fs-meta);font-weight:500;white-space:nowrap}
-.pdone:hover{background:var(--soft)}
-.pdone[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+
 .brick.sel,.brick.picked{outline:var(--stroke-select) solid var(--ink);outline-offset:3px;border-radius:var(--radius-row)}
 .hrec2{flex:1;min-height:0;overflow:auto}
 .hrec2 .mas{padding:4px}
@@ -1481,7 +1445,7 @@ body.shoppage .shboard .pill{border-radius:var(--radius-round)}
 .carimp ul{list-style:none;margin:0;padding:0;max-height:52vh;overflow:auto}
 .carimp li{border-bottom:1px solid var(--hair)}
 .carimp label{display:flex;gap:var(--space-12);align-items:flex-start;padding:var(--space-12) 0;cursor:pointer;min-height:44px;box-sizing:border-box}
-.carimp input{width:18px;height:18px;margin-top:var(--space-4);flex:none}
+
 .carimp label span{flex:1;min-width:0}
 .carimp small{display:block;color:var(--muted);font-size:var(--fs-body);margin-top:var(--space-4)}
 .carimp em{font-style:normal;font-size:var(--fs-meta);color:var(--muted);flex:none}
@@ -1544,12 +1508,10 @@ body.shoppage .shboard .pill{border-radius:var(--radius-round)}
 @media (max-width:860px){.shfloat{position:fixed;bottom:80px;z-index:40}.shlhead{display:none}.shlr{grid-template-columns:44px minmax(0,1fr) auto 26px}.shlr .shct,.shls{display:none}}
 /* panel: the Area picker sits inside the Tags-style box, so it must not draw its own box (box was 52px, others 38px) */
 /* Area and Tags are the same field as the ones above: same height, text and gap, and Area's arrow on the far right */
-.panel.full .meta .field .areaedit select{flex:1 0 100%;max-width:none;height:24px;width:100%;padding:0 var(--space-24) 0 var(--space-4);border:0;background-color:transparent;font-size:var(--fs-body);color:var(--muted)}
-.panel.full .meta .field .tagedit{padding-block:calc((var(--size-control) - 26px) / 2)}
+
 .panel.full .meta .field label{padding-top:0!important}
 #phour,#phour::-webkit-date-and-time-value,#phour::-webkit-datetime-edit{text-align:left}
 #phour.empty,.panel .meta .field select#pwhen.none{color:var(--muted)}
-.panel.full .meta .field .tagedit input::placeholder{color:var(--muted);opacity:1}
 
 /* fold a parent Area's sub-areas: a small chevron right after the name */
 .nv .afold{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:calc(var(--space-4) * -1);border-radius:50%;color:var(--muted);flex:none}
@@ -1570,6 +1532,16 @@ body.shoppage .shboard .pill{border-radius:var(--radius-round)}
 .card,.tile,.shc,.brick,.mini{border-radius:var(--radius-row)}
 /* Tags in the Add window: the same field as Area next to it */
 .addtags{min-width:210px;box-sizing:border-box}
-.addtags input{flex:1 1 72px;width:72px;min-height:0;height:24px;padding:0 var(--space-8) 0 0}
+
 .addtags input::placeholder,#bpop #btag::placeholder{color:var(--muted);opacity:1}
 .addtags .tag button{color:var(--muted)}
+
+/* placing the shared components (ui/) */
+.showall{margin-top:var(--space-16)}
+.aset .arow .flab2{flex:1;min-width:180px}
+#bpop .wide{width:100%}
+#bpop .flab2,#bpop>.fbox{margin-bottom:var(--space-8)}
+.panel.full .meta .field .areaedit select{flex:1 0 104px}
+.wadd{width:240px}
+.addmeta .fbox select{max-width:150px}
+.wacts .wgo{grid-column:1 / -1}

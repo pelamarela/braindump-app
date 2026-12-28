@@ -1,6 +1,7 @@
 import { useLayoutEffect } from 'react'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
+import { Chip } from '../ui/ui.jsx'
 
 // Shopping (round 4, 10 Dec 2026): the wishlist fills the page as an even grid, the months sit in a panel
 // at the bottom as tick lists, and the panel folds into one line. Clicks, prices, money, tags, renaming,
@@ -190,15 +191,15 @@ export default function Shop() {
       <section className="sppg" data-drop="board">
         <div className="sphd">
           <h1>Shopping</h1>
-          <label className="spfld"><Ic n="link" px={16} /><input id="shopin" placeholder="Paste a link or type a thing to buy" aria-label="Add a thing to buy" autoComplete="off" /></label>
-          <span className="spseg" role="group" aria-label="View">
+          <label className="fbox spfld"><Ic n="link" px={16} /><input id="shopin" placeholder="Paste a link or type a thing to buy" aria-label="Add a thing to buy" autoComplete="off" /></label>
+          <span className="vsw" role="group" aria-label="View">
             <button data-shview="list" aria-pressed={String(list)} aria-label="List"><Ic n="list" px={16} /></button>
             <button data-shview="board" aria-pressed={String(!list)} aria-label="Grid"><Ic n="layout-grid" px={16} /></button>
           </span>
         </div>
         {tags.length > 0 && (
           <div className="spchips" role="group" aria-label="Filter by tag">
-            <button className={'spchip spall' + (none ? ' on' : '')} data-shclear="" aria-pressed={String(none)}>All<em>{all.length}</em></button>
+            <Chip on={none} data-shclear="">All<em>{all.length}</em></Chip>
             {tags.map(t => { const on = X.picked().includes(t); return <button key={t} className={`spchip pill ${X.tagClass(t)}${on ? ' on' : ''}`} data-shtag={t} aria-pressed={String(on)}>{t}<em>{used[t]}</em></button> })}
           </div>
         )}

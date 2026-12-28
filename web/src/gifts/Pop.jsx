@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
+import { Input } from '../ui/ui.jsx'
 
 // A person's letter in their colour (light shade behind, dark letter)
 export function Av({ p, size = 'sm' }) {
@@ -39,7 +40,7 @@ export function Pop({ pop, close }) {
   return createPortal(
     <div className="gpop" ref={ref} style={style} role={pop.items ? 'menu' : 'dialog'} aria-label={pop.label || 'Menu'}>
       {pop.body ? pop.body : pop.rename ? <NameForm form={pop.rename} close={close} /> : pop.edit ? <GiftForm item={pop.edit} close={close} /> : pop.form ? <OccForm form={pop.form} close={close} /> : pop.items.map((it, k) => (
-        <button key={k} role="menuitem" className={(it.danger && sure === k ? 'sure' : '') + (it.muted ? ' muted' : '')} style={it.depth ? { paddingLeft: 12 + it.depth * 20 } : undefined} onClick={() => {
+        <button key={k} role="menuitem" className={(it.danger && sure === k ? 'sure' : '') + (it.muted ? ' muted' : '') + (it.danger && sure !== k ? ' dng' : '')} style={it.depth ? { paddingLeft: 12 + it.depth * 20 } : undefined} onClick={() => {
           if (it.danger && sure !== k) { setSure(k); return }
           if (!it.keep) close()
           it.act()
@@ -61,8 +62,8 @@ function NameForm({ form, close }) {
   const go = e => { e.preventDefault(); if (!name) return; close(); if (name !== form.title) form.submit(name) }
   return (
     <form className="gform" onSubmit={go}>
-      <input value={title} onChange={e => setTitle(e.target.value)} onFocus={e => e.target.select()} aria-label="Name" autoComplete="off" maxLength={300} />
-      <button type="submit" className="gbtn" disabled={!name}>Save</button>
+      <Input value={title} onChange={e => setTitle(e.target.value)} onFocus={e => e.target.select()} aria-label="Name" maxLength={300} />
+      <button type="submit" className="btn" disabled={!name}>Save</button>
     </form>
   )
 }
@@ -79,10 +80,10 @@ function GiftForm({ item, close }) {
   }
   return (
     <form className="gform" onSubmit={go}>
-      <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Name" aria-label="Name" autoComplete="off" maxLength={300} />
-      <input value={url} onChange={e => setUrl(e.target.value)} placeholder="Link" aria-label="Link" autoComplete="off" />
-      <input value={cost} onChange={e => setCost(e.target.value)} placeholder="Price in €" aria-label="Price in euros" autoComplete="off" inputMode="decimal" />
-      <button type="submit" className="gbtn" disabled={!title.trim()}>Save</button>
+      <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="Name" aria-label="Name" maxLength={300} />
+      <Input value={url} onChange={e => setUrl(e.target.value)} placeholder="Link" aria-label="Link" />
+      <Input value={cost} onChange={e => setCost(e.target.value)} placeholder="Price in €" aria-label="Price in euros" inputMode="decimal" />
+      <button type="submit" className="btn" disabled={!title.trim()}>Save</button>
     </form>
   )
 }
@@ -95,9 +96,9 @@ function OccForm({ form, close }) {
   const go = e => { e.preventDefault(); if (!name.trim()) return; close(); form.submit(name.trim(), month) }
   return (
     <form className="gform" onSubmit={go}>
-      <input value={name} onChange={e => setName(e.target.value)} placeholder="Name day, wedding…" aria-label="Occasion" autoComplete="off" maxLength={60} />
-      <select value={month} onChange={e => setMonth(e.target.value)} aria-label="Month">{months.map(k => <option key={k} value={k}>{X.monthShort(k)}</option>)}</select>
-      <button type="submit" className="gbtn" disabled={!name.trim()}>{form.button || 'Add'}</button>
+      <Input value={name} onChange={e => setName(e.target.value)} placeholder="Name day, wedding…" aria-label="Occasion" maxLength={60} />
+      <select className="fld" value={month} onChange={e => setMonth(e.target.value)} aria-label="Month">{months.map(k => <option key={k} value={k}>{X.monthShort(k)}</option>)}</select>
+      <button type="submit" className="btn" disabled={!name.trim()}>{form.button || 'Add'}</button>
     </form>
   )
 }

@@ -1,6 +1,7 @@
 import { useReducer, useState } from 'react'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
+import { Button } from '../ui/ui.jsx'
 import { DAYS, MONTHS, addDays, dayOf, keyOf, weekStart } from './data.js'
 import { Float } from './Event.jsx'
 
@@ -21,7 +22,7 @@ export default function When({ id, rect, close, changed, dateOnly }) {
   for (let d = from; d <= last || days.length % 7; d = addDays(d, 1)) days.push(d)
   return (
     <Float rect={rect} label={'When: ' + i.title} close={close}>
-      {!dateOnly && <div className="ksg whz" role="group" aria-label="Horizon">
+      {!dateOnly && <div className="vsw whz" role="group" aria-label="Horizon">
         {X.S.horizons.map(h => { const on = i.horizon_id === h.id; return <button key={h.id} className={on ? 'on' : ''} aria-pressed={on} onClick={() => { save({ horizon_id: on ? null : h.id }); redraw() }}>{h.name}</button> })}
       </div>}
       <div className="whm">
@@ -36,7 +37,7 @@ export default function When({ id, rect, close, changed, dateOnly }) {
           return <button key={k} className={(d.getMonth() !== at.getMonth() ? 'out ' : '') + (k === today ? 'now ' : '') + (k === i.due ? 'sel' : '')} aria-label={euDate(k)} aria-pressed={k === i.due} onClick={() => pick(k)}>{d.getDate()}</button>
         })}
       </div>
-      {i.due && <div className="whc"><button onClick={() => pick(null)}>Clear date</button></div>}
+      {i.due && <div className="whc"><Button kind="text" size="sm" onClick={() => pick(null)}>Clear date</Button></div>}
     </Float>
   )
 }

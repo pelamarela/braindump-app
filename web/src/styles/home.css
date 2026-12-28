@@ -85,7 +85,7 @@ body.home .content{padding-bottom:0;overflow:hidden}
 .ined:focus-visible:not([contenteditable]){outline:var(--stroke-select) solid var(--rd)}
 .rcp .irow:has(.ined[contenteditable]) .iov{display:none}
 .lch #newlistin{flex:1;min-width:0;min-height:0;height:var(--size-row);padding:0;border:0;outline:0;background:none;font:var(--text-task-title)}
-.lsave{flex:none;height:var(--size-row);min-height:0;padding:0 var(--space-16);border-radius:var(--radius-ui);background:var(--ink);color:var(--card);font:var(--text-button)}
+
 /* an opened list has the same rows */
 .plist .srow{border-bottom:1px solid var(--hair)}
 .plist :is(.shead,.addsub){gap:var(--space-12);box-sizing:border-box;min-height:48px;padding:var(--space-12) 0}
@@ -169,8 +169,7 @@ body.home .content{padding-bottom:0;overflow:hidden}
 .tkr>header{flex:none;display:flex;align-items:center;gap:var(--space-12);height:40px}
 .tkr h2{min-width:0;margin:0;font:var(--text-section-title);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tkr>header span:not(.ic){flex:1;color:var(--muted);font:var(--text-body);white-space:nowrap}
-.tksd{flex:none;height:var(--size-row);min-height:0;font:var(--text-button);color:var(--muted)}
-.tksd:hover{color:var(--ink)}
+
 .tkr>header .ib{margin-right:calc(var(--space-8) * -1)}
 /* the scroller runs in the empty space beside the rows */
 .tkin2{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;margin:0 calc(var(--space-24) * -1) 0 0;padding:var(--space-8) var(--space-24) 96px 0}
@@ -199,7 +198,7 @@ body.home .content{padding-bottom:0;overflow:hidden}
 
 /* ---------- When: Horizon and calendar ---------- */
 .whz{flex-wrap:wrap;margin:0}
-.whz button{flex:1;padding:0 var(--space-8);white-space:nowrap}
+
 .whm{display:flex;align-items:center;margin:var(--space-12) 0 var(--space-4)}
 .whm:first-child{margin-top:0}
 .whm b{flex:1;font:var(--text-button);font-weight:600}
@@ -213,12 +212,6 @@ body.home .content{padding-bottom:0;overflow:hidden}
 .whg .sel{background:var(--ink);color:var(--card);font-weight:600}
 .whg .sel:hover{background:var(--ink)}
 .whc{display:flex;justify-content:flex-end;margin-top:var(--space-8)}
-.whc button{height:var(--size-row);font:var(--text-button);color:var(--muted)}
-.whc button:hover{color:var(--ink)}
-.fwhen{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);width:100%;padding:var(--space-4) 0;text-align:left}
-.fwhen .none{color:var(--muted)}
-.panel.full .fwhen{height:var(--size-control);padding:0 var(--space-12);border:1px solid var(--line);border-radius:var(--radius-ui);background:var(--card);font:var(--text-body)}
-.panel.full .fwhen[aria-expanded=true]{border-color:var(--ink)}
 
 /* ---------- the side column, collapsed to icons ---------- */
 .side .ltop{position:relative}

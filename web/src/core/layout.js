@@ -59,7 +59,7 @@ function folderSVG(a) { return window.FOLDER ? FOLDER.svg(areaDesign(a)) : ''; }
 function areaCounts() {
   // an item in several Areas counts once in each of them, and once in a parent
   const live = __late.S.items.filter(i => !i.in_import), tot = {};
-  __late.S.areas.forEach(a => { const d = __late.descendants(a.id); tot[a.id] = live.filter(i => __late.inAreas(i, d)).length; });
+  __late.S.areas.forEach(a => { const d = __late.shownIn(a.id); tot[a.id] = live.filter(i => __late.inAreas(i, d)).length; });
   return tot;
 }
 
@@ -96,7 +96,7 @@ function renderSide() {
 function areaHead(a) {
   const f = __late.S.f, cnt = areaCounts();
   const kidsList = __late.kids(a.id);
-  const scope = __late.S.items.filter(i => !i.in_import && __late.inAreas(i, __late.descendants(a.id)));
+  const scope = __late.S.items.filter(i => !i.in_import && __late.inAreas(i, __late.shownIn(a.id)));
   const hz = __late.S.horizons.map(h => [h, scope.filter(i => i.horizon_id === h.id).length]).filter(([h, n]) => n || f.horizon === h.id);
   const tg = {}; scope.forEach(i => i.tags.forEach(t => tg[t] = (tg[t] || 0) + 1));
   const tagList = Object.keys(tg).sort((x, y) => tg[y] - tg[x]).slice(0, 14);
@@ -105,7 +105,7 @@ function areaHead(a) {
   <div class="ahead2"><span class="afh">${folderSVG(a)}</span><div class="aht"><h1>${__late.esc(a.name)}</h1><p>${cnt[a.id] || 0} items</p>
     <div class="achips">${hz.map(([h, n]) => `<button class="ach2 ${f.horizon === h.id ? 'on' : ''}" data-ahor="${h.id}">${ic(/today/i.test(h.name) ? 'sun' : /some/i.test(h.name) ? 'calendar-days' : 'clock', 13)}${__late.esc(h.name)} <em>${n}</em></button>`).join('')}${tagList.map(t => `<button class="pill ${tagClass(t)}${f.tag === t ? ' on' : ''}" data-atag="${__late.esc(t)}">${__late.esc(t)}</button>`).join('')}</div>
     ${kidsList.length ? `<div class="asubs">${kidsList.map(k => `<button data-asub="${k.id}">${ic('folder', 14)}${__late.esc(k.name)}<span>${cnt[k.id] || 0}</span></button>`).join('')}</div>` : ''}</div>
-    <div class="aacts"><button class="ghost aset2" data-newlist="${a.id}" aria-label="New list">${ic('plus', 14)}New list</button><button class="ghost aset2" data-areaset="${a.id}" aria-label="Area settings">${ic('settings', 14)}Area settings</button></div></div>`;
+    <div class="aacts"><button class="btn b-plain b-sm aset2" data-newlist="${a.id}" aria-label="New list">${ic('plus', 14)}New list</button><button class="btn b-plain b-sm aset2" data-areaset="${a.id}" aria-label="Area settings">${ic('settings', 14)}Area settings</button></div></div>`;
 }
 const clearFilters = () => { Object.assign(__late.S.f, { q: '', area: null, horizon: null, tag: null, kind: null, date: null, isNew: false, imported: false, label: 'All', chap: null }); __late.S.ask = null; __late.S.searchIds = null; document.getElementById('q').value = ''; window.__search.close(); };
 function goHome() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'home'; __late.S.view = 'grid'; __late.render(); }
@@ -203,7 +203,7 @@ function mosaicHTML(items) {
   const cut = __late.S.restAll ? rest : rest.slice(0, 120);
   let h = '';
   if (pins.length) h += `<div class="mas">${pins.map(miniTile).join('')}</div>`;
-  if (rest.length) h += `${pins.length ? '<div class="divline"></div>' : ''}<div class="mas">${cut.map(miniTile).join('')}</div>${rest.length > cut.length ? `<button class="showall" data-restall>Show all ${rest.length}</button>` : ''}`;
+  if (rest.length) h += `${pins.length ? '<div class="divline"></div>' : ''}<div class="mas">${cut.map(miniTile).join('')}</div>${rest.length > cut.length ? `<button class="btn b-plain b-sm showall" data-restall>Show all ${rest.length}</button>` : ''}`;
   return h;
 }
 const MAS_W = 200, MAS_GAP = 14;
@@ -246,14 +246,14 @@ function taskLine(i, inList) {
 const taskOrder = (a, b) => (a.due || '9') < (b.due || '9') ? -1 : (a.due || '9') > (b.due || '9') ? 1 : b.created_at - a.created_at;
 // an opened Area: each of its task lists in full, with its own add row
 function areaListsHTML(a) {
-  const d = __late.descendants(a.id), lists = __late.S.items.filter(i => i.kind === 'list' && !i.in_import && __late.inAreas(i, d)).sort((x, y) => x.created_at - y.created_at);
+  const d = __late.shownIn(a.id), lists = __late.S.items.filter(i => i.kind === 'list' && !i.in_import && __late.inAreas(i, d)).sort((x, y) => x.created_at - y.created_at);
   if (!lists.length && __late.S.newList !== a.id) return '';
   return `<section class="alists" aria-label="Task lists">${lists.map(l => {
     const ts = __late.listTasks(l.id), open = ts.filter(t => !t.done).sort(taskOrder);
     // one box per list: name on top, tasks, then the add row at the bottom
     return `<div class="alist" data-droplist="${l.id}"><div class="hbox"><div class="alh"><h2><button class="alt" data-open="${l.id}">${ic('list-todo', 15)}${__late.esc(l.title)}</button></h2><span>${open.length} open</span></div>
       ${open.length ? open.map(t => taskLine(t, true)).join('') : '<div class="tempty">Nothing to do</div>'}<div class="addt"><span class="tcheck ghost"></span><input data-listin="${l.id}" placeholder="Add a task" aria-label="Add a task to ${__late.esc(l.title)}" autocomplete="off"></div></div></div>`;
-  }).join('')}${__late.S.newList === a.id ? `<div class="alist alnew"><div class="addt"><span class="ic" style="--i:url(/icons/list-todo.svg);width:18px;height:18px"></span><input id="newlistin" placeholder="List name" aria-label="New list name" autocomplete="off"><button class="btn alnewb" data-savelist>Save list</button></div></div>` : ''}</section>`;
+  }).join('')}${__late.S.newList === a.id ? `<div class="alist alnew"><div class="addt"><span class="ic" style="--i:url(/icons/list-todo.svg);width:18px;height:18px"></span><input id="newlistin" placeholder="List name" aria-label="New list name" autocomplete="off"><button class="btn b-sm" data-savelist>Save list</button></div></div>` : ''}</section>`;
 }
 const addTaskRow = () => `<div class="addt"><span class="tcheck ghost"></span><input id="taskin" placeholder="Add a task" aria-label="Add a task" autocomplete="off"></div>`;
 // Home: Tasks (narrow, scrolls on its own) next to Recently added (wide)
@@ -303,7 +303,7 @@ function boredHTML() {
   ${ideas.length ? `<div class="wboard">${ideas.map(sticker).join('').replace(/class="wst ([^"]*)" data-id="(\d+)"/g, (m, c, id) => `class="wst ${c}${cls(+id)}" data-id="${id}"`)}</div>` : '<div class="empty">Nothing here</div>'}
   ${pick ? pickBar(pick) : ''}`;
 }
-const pickBar = i => `<div class="wpick"><span>${ic('sparkles', 16)}The dice picked <b>${__late.esc(i.title)}</b></span><button class="ghost wagain" data-roll>Roll again</button><button class="wgo" data-open="${i.id}">Open it</button></div>`;
+const pickBar = i => `<div class="wpick"><span>${ic('sparkles', 16)}The dice picked <b>${__late.esc(i.title)}</b></span><button class="btn b-plain wagain" data-roll>Roll again</button><button class="btn wgo" data-open="${i.id}">Open it</button></div>`;
 // roll: the die tumbles, a highlight hops between stickers, slows down and lands on one
 // the roll itself is in React (web/src/bored/Bored.jsx)
 function rollDice() { if (window.__boredRoll) window.__boredRoll(); }

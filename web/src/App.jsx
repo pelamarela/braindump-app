@@ -6,6 +6,7 @@ import Add from './add/Add.jsx'
 import Views from './home/Views.jsx'
 import ItemMenu from './common/ItemMenu.jsx'
 import RemHost from './rem/RemHost.jsx'
+import SelectHost from './ui/SelectHost.jsx'
 import { startNtf } from './notify/data.js'
 import Car from './car/Car.jsx'
 import { attachHandlers } from './content/handlers.js'
@@ -47,6 +48,7 @@ export default function App() {
       <Car />
       <ItemMenu />
       <RemHost />
+      <SelectHost />
       <div className="scrim" id="areaScrim"><div className="modal aset" id="areaSet" role="dialog" aria-modal="true" aria-label="Area settings"></div></div>
       <input type="file" id="boardFile" accept="image/*" hidden />
     </>

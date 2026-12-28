@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
+import { Button, FieldBox, Input } from '../ui/ui.jsx'
 import { idOf, tickOf } from '../rem/data.js'
 import { DAYS, MONTHS, addDays, ask, dayOf, eventsOn, hourOn, itemsOn, keyOf } from './data.js'
 import { sticker } from './sticker.js'
@@ -213,7 +214,7 @@ export default function Month({ first, to, month, today, editing, done, keyRow, 
   return (
     <>
       {editing && <div className="kh"><h1>{MONTHS[m.getMonth()]} {m.getFullYear()}</h1>
-        <button className="ktd kedit" onClick={cancel}>{leave && changed ? 'Drop changes?' : 'Cancel'}</button><button className="ktd dark" disabled={busy} onClick={finish}>{busy ? 'Saving' : 'Done'}</button></div>}
+        <Button kind="plain" className="kedit" onClick={cancel}>{leave && changed ? 'Drop changes?' : 'Cancel'}</Button><Button className="kdone" disabled={busy} onClick={finish}>{busy ? 'Saving' : 'Done'}</Button></div>}
       {editing && <div className="kdim" inert>{keyRow}</div>}
       <div className="pwn">{DAYS.map(x => <span key={x}>{x}</span>)}</div>
       <div className={'plgrid' + (editing ? ' edm' : '')} ref={grid} onPointerDown={editing ? () => setSel(null) : undefined}>
@@ -262,8 +263,8 @@ function Tray({ swap, note, fromFile, fromUrl, fromItem, lib, fromLib, dropLib, 
       <div className={'kdz' + (over ? ' on' : '')} onDragOver={() => setOver(true)} onDragLeave={() => setOver(false)} onDrop={() => setOver(false)}>
         <Ic n="upload" px={20} /><b>Drop or paste any picture</b>
         {link == null
-          ? <div><button onClick={() => file.current.click()}>Upload</button><button onClick={() => setLink('')}>Paste link</button></div>
-          : <input autoFocus value={link} onChange={e => setLink(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') goLink() }} onBlur={() => { if (!link.trim()) setLink(null) }} placeholder="Link, then Enter" aria-label="Link to a picture" autoComplete="off" />}
+          ? <div><Button kind="plain" size="sm" onClick={() => file.current.click()}>Upload</Button><Button kind="plain" size="sm" onClick={() => setLink('')}>Paste link</Button></div>
+          : <Input autoFocus value={link} onChange={e => setLink(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') goLink() }} onBlur={() => { if (!link.trim()) setLink(null) }} placeholder="Link, then Enter" aria-label="Link to a picture" autoComplete="off" />}
       </div>
       <input ref={file} type="file" accept="image/*" multiple hidden onChange={e => { [...e.target.files].forEach(f => fromFile(f)); e.target.value = '' }} />
       {note && <p className="kerr" role="alert">{note}</p>}
@@ -277,7 +278,7 @@ function Tray({ swap, note, fromFile, fromUrl, fromItem, lib, fromLib, dropLib, 
         {lib.length > 6 && <button className="kall" onClick={() => setAllLib(!allLib)}>{allLib ? 'Show less' : `Show all ${lib.length}`}</button>}
       </>}
       <h3>From braindump</h3>
-      <label className="kse"><Ic n="search" px={16} /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search" aria-label="Search pictures in braindump" autoComplete="off" /></label>
+      <FieldBox icon="search"><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search" aria-label="Search pictures in braindump" autoComplete="off" /></FieldBox>
       <div className="kths k3">{all.slice(0, words ? 60 : 6).map(i => <button key={i.id} title={i.title} aria-label={i.title} onPointerDown={e => pull(e, { img: i.image }, p => fromItem(i, p))} onKeyDown={press(() => fromItem(i))}><img alt="" loading="lazy" src={i.image} draggable={false} /></button>)}{!all.length && <p className="kfaint">Nothing found</p>}</div>
       <h3>Drawings</h3>
       <div className="kths k4">{Object.keys(DRAW).map(n => <button key={n} aria-label={'Drawing: ' + n} onPointerDown={e => pull(e, { draw: n }, p => draw(n, p))} onKeyDown={press(() => draw(n))}><Pen n={n} /></button>)}</div>

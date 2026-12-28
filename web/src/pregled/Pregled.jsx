@@ -122,7 +122,7 @@ function MonthBar({ P }) {
       {m && <><button type="button" className="ib" aria-label="Prejšnji mesec" disabled={at < 1} onClick={() => go(at - 1)}><Ic n="chevron-left" px={16} /></button>
         <b className="zmonth" aria-live="polite">{cap(monthName(m))}</b>
         <button type="button" className="ib" aria-label="Naslednji mesec" disabled={at >= ms.length - 1} onClick={() => go(at + 1)}><Ic n="chevron-right" px={16} /></button></>}
-      <button type="button" className="zdark" onClick={() => file.current.click()}><Ic n="upload" px={16} />Uvozi CSV</button>
+      <button type="button" className="btn zup" onClick={() => file.current.click()}><Ic n="upload" px={16} />Uvozi CSV</button>
       <input ref={file} type="file" accept=".csv,text/csv" multiple hidden onChange={e => { const l = [...e.target.files]; e.target.value = ''; if (l.length) importFiles(l) }} />
     </>
   )
@@ -135,7 +135,7 @@ function Edit({ value, label, show, num, save }) {
   const [on, setOn] = useState(false), left = useRef(false)
   if (!on) return <button type="button" className="zedit" title={label} aria-label={`${label}: ${show || value}`} onClick={() => { left.current = false; setOn(true) }}>{show || value}</button>
   const done = e => { if (left.current) return; left.current = true; setOn(false); const t = e.target.value.trim(), v = num ? parseFloat(t.replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')) : t; if (num ? v >= 0 : v) if (v !== value) save(v) }
-  return <input className={'zin' + (num ? ' n' : '')} autoFocus defaultValue={num ? String(value ?? '').replace('.', ',') : value} inputMode={num ? 'decimal' : undefined} aria-label={label} onFocus={e => e.target.select()} onBlur={done} onKeyDown={e => { if (e.key === 'Enter') done(e); else if (e.key === 'Escape') { e.stopPropagation(); left.current = true; setOn(false) } }} />
+  return <input className={'fld zin' + (num ? ' n' : '')} autoFocus defaultValue={num ? String(value ?? '').replace('.', ',') : value} inputMode={num ? 'decimal' : undefined} aria-label={label} onFocus={e => e.target.select()} onBlur={done} onKeyDown={e => { if (e.key === 'Enter') done(e); else if (e.key === 'Escape') { e.stopPropagation(); left.current = true; setOn(false) } }} />
 }
 function Plan({ docs }) {
   const rem = useRem(), N = plan(docs), [pop, setPop] = useState(null), close = useCallback(() => setPop(null), [])
@@ -171,7 +171,7 @@ export function PregledBar() {
   const P = usePregled(), go = k => { set({ tab: k, note: '' }); document.getElementById('content').scrollTop = 0 }
   return (
     <>
-      <div className="ksg hviews" role="group" aria-label="Zavihki" lang="sl">
+      <div className="ksg vsw hviews" role="group" aria-label="Zavihki" lang="sl">
         {TABS.map(([k, n]) => <button key={k} type="button" className={P.tab === k ? 'on' : ''} aria-pressed={P.tab === k} onClick={() => go(k)}>{n}</button>)}
       </div>
       <div className="zbar" lang="sl">{P.state === 'ready' && P.tab === 'poraba' && <MonthBar P={P} />}</div>

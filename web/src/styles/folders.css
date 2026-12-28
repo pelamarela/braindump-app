@@ -21,8 +21,7 @@
 .fc-pat.on{border-color:var(--ink)}
 
 .fc-sw{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:center}
-.fc-swb{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);cursor:pointer;padding:0}
-.fc-swb.on{outline:2px solid var(--ink);outline-offset:2px}
+
 .fc-sw input[type=color]{width:24px;height:24px;border:0;padding:0;background:none;cursor:pointer}
 
 .fc-bar{display:flex;flex-direction:column;gap:var(--space-12);width:100%;margin-top:var(--space-8);padding-top:var(--space-12);border-top:1px solid var(--hair)}
@@ -30,4 +29,15 @@
 .fc-szrow input{flex:1;min-width:0}
 .fc-szl{font-size:var(--fs-small);color:var(--muted)}
 .fc-btns{display:flex;gap:var(--space-8)}
-.fc-btn{flex:1;white-space:nowrap;height:var(--size-row);padding:0 var(--space-8);border-radius:var(--radius-ui);border:1px solid var(--line);background:var(--card);color:var(--ink);font:400 var(--fs-small) var(--font-ui);cursor:pointer}
+
+
+.fc-btns .btn{flex:1}
+.fc-swb{position:relative;border-radius:50%}
+
+/* Area settings: the on/off settings under the folder, the actions at the bottom (Delete on the right) */
+.fc-left{min-width:0}
+.aswl{margin-top:var(--space-16);padding:0 var(--space-16)}
+.asw{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12);min-height:var(--size-control);font:var(--text-meta);color:var(--ink);cursor:pointer}
+.asw>span{min-width:0;overflow-wrap:anywhere}
+#asDel{margin-left:auto}
+.fc-swb[title="#ffffff"]{border:1px solid var(--line)}

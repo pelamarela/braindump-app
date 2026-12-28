@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
+import { Button, Input } from '../ui/ui.jsx'
 import { Pop } from '../gifts/Pop.jsx'
 import { tok } from '../design/tokens.js'
 import { CHAPTERS, HOLDS, addComponent, addFiles, addTokens, book, busy, change, copy, dims, download, ext, families, familyOf, fontFaces, go, hsl, kb, load, pairs, pick, picked, ratio, removeThings, rgb, setText, slug, stem, sum, unpick } from './data.js'
@@ -21,7 +22,7 @@ export function BrandTabs() {
 
 /* ---------- small pieces ---------- */
 const IconBtn = ({ icon, label, onClick, ...p }) => <button type="button" className="gbi" aria-label={label} title={label} onClick={onClick} {...p}><Ic n={icon} px={16} /></button>
-const Btn = ({ icon, dark, small, children, ...p }) => <button type="button" className={'gbb' + (dark ? ' dark' : '') + (small ? ' small' : '')} {...p}>{icon && <Ic n={icon} px={small ? 14 : 16} />}{children}</button>
+const Btn = ({ icon, dark, small, children, ...p }) => <Button kind={dark ? undefined : 'plain'} size={small ? 'sm' : undefined} icon={icon} {...p}>{children}</Button>
 const Img = ({ t, ...p }) => <img src={t.file} alt={stem(t.name)} loading="lazy" draggable="false" {...p} />
 
 // words you change by clicking them; they save when you leave the field
@@ -39,7 +40,7 @@ function Words({ value, hint, label, onSave, one, className = '' }) {
 function Delete({ n, onYes }) {
   const [sure, setSure] = useState(false)
   useEffect(() => { if (!sure) return; const t = setTimeout(() => setSure(false), 3000); return () => clearTimeout(t) }, [sure])
-  return <button type="button" className={'gbb' + (sure ? ' sure' : '')} onClick={() => sure ? onYes() : setSure(true)}>{sure ? `Delete ${n > 1 ? n + ' files' : 'it'}?` : 'Delete'}</button>
+  return <Button kind={sure ? 'sure' : 'del'} onClick={() => sure ? onYes() : setSure(true)}>{sure ? `Delete ${n > 1 ? n + ' files' : 'it'}?` : 'Delete'}</Button>
 }
 
 function Crumbs({ a, chap }) {
@@ -336,10 +337,10 @@ function Ask({ a, what, thing, close }) {
   return (
     <Dialog title={col ? 'Add colours' : thing ? 'Edit component' : 'Add a component'} close={close}>
       <form onSubmit={save}>
-        {!col && <input ref={first} value={name} onChange={e => setName(e.target.value)} placeholder="Name" aria-label="Name" autoComplete="off" maxLength={120} />}
-        <textarea ref={col ? first : undefined} value={text} onChange={e => { setText_(e.target.value); setBad(false) }} placeholder={col ? 'blush #e1afa1\nink #1b1210' : 'Paste HTML'} aria-label={col ? 'Colours' : 'HTML'} spellCheck={false} rows={8} />
+        {!col && <Input ref={first} value={name} onChange={e => setName(e.target.value)} placeholder="Name" aria-label="Name" autoComplete="off" maxLength={120} />}
+        <textarea className="fld" ref={col ? first : undefined} value={text} onChange={e => { setText_(e.target.value); setBad(false) }} aria-invalid={bad} placeholder={col ? 'blush #e1afa1\nink #1b1210' : 'Paste HTML'} aria-label={col ? 'Colours' : 'HTML'} spellCheck={false} rows={8} />
         {bad && <p role="alert">No new colours found. Write a name and a hex code on each line.</p>}
-        <div className="gbacts">{col && <Btn onClick={() => { close(); pickFiles(a.id, 'colour', '.json,.css') }}>Choose a file</Btn>}<Btn onClick={close}>Cancel</Btn><button type="submit" className="gbb dark" disabled={!text.trim()}>{thing ? 'Save' : 'Add'}</button></div>
+        <div className="gbacts">{col && <Btn onClick={() => { close(); pickFiles(a.id, 'colour', '.json,.css') }}>Choose a file</Btn>}<Btn onClick={close}>Cancel</Btn><button type="submit" className="btn" disabled={!text.trim()}>{thing ? 'Save' : 'Add'}</button></div>
       </form>
     </Dialog>
   )

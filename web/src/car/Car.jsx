@@ -60,7 +60,7 @@ function Check({ data, onClose }) {
           ))}
         </ul>
         <div className="carfoot">
-          <button className="ghost" type="button" id="carNo" onClick={onClose}>Cancel</button>
+          <button className="btn b-plain" type="button" id="carNo" onClick={onClose}>Cancel</button>
           <button className="btn" type="button" id="carYes" ref={yes} disabled={state === 'adding' || !n} onClick={add}>
             {state === 'adding' ? 'Adding…' : typeof state === 'number' ? `${state} not added. Try again` : `Add ${n}`}
           </button>
