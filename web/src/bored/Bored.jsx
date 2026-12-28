@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
 import { look, shuffled } from '../home/Brick.jsx'
@@ -177,10 +178,8 @@ export default function Bored({ v }) {
   const cls = id => roll && roll.flash === id ? ' flash' : pid === id ? ' away' : ''
   return (
     <>
-      <div className="whead">
-        <h1 className="wsy">When bored</h1>
-        {all.length > 0 && <button className={'wroll' + (roll ? ' rolling' : '')} data-roll="" disabled={!!roll} ref={dice}><Die n={n} />Roll the dice</button>}
-      </div>
+      {/* on the same line as Home's switch, outside the part that scrolls */}
+      {all.length > 0 && createPortal(<button className={'wroll' + (roll ? ' rolling' : '')} disabled={!!roll} ref={dice} onClick={() => X.rollDice()}><Die n={n} />Roll the dice</button>, document.getElementById('topend'))}
       <label className="wadd"><Ic n="plus" px={14} /><input id="taskin" placeholder="Add a task" aria-label="Add a task" autoComplete="off" /></label>
       {all.length
         ? <div className={'wboard' + (roll ? ' rolling' : '')} ref={board}>{cols.map((c, k) => <div className="wcol" key={k}>{c.map(i => <Sticker key={i.id} i={i} lk={looks.get(i.id)} cls={cls(i.id)} />)}</div>)}</div>

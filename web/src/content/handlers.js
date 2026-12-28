@@ -8,11 +8,24 @@ export function attachHandlers() {
 
   /* tasks dragged into a list, between lists, or back out */
   let dragTask = null
-  const dropZone = e => e.target.closest && e.target.closest('[data-droplist],[data-dropday]')
+  const dropZone = e => {
+    const z = e.target.closest && e.target.closest('[data-droplist],[data-dropday]')
+    // Home's Inbox takes back only what has a day
+    if (z && z.dataset.dropday === '' && !(L().item(dragTask) || {}).due) return null
+    return z
+  }
+  // what follows the cursor on Home: a small card with the title, not the whole tile
+  const dragCard = (e, i) => {
+    const d = document.createElement('div'); d.className = 'dragcard'
+    if (i.kind === 'todo') { const t = document.createElement('span'); t.className = 'tcheck'; d.append(t) }
+    d.append(i.title); document.body.append(d)
+    e.dataTransfer.setDragImage(d, 24, d.offsetHeight / 2); setTimeout(() => d.remove())
+  }
   const clearDrop = () => document.querySelectorAll('.dropon').forEach(x => x.classList.remove('dropon'))
   c.addEventListener('dragstart', e => {
     const el = e.target.closest && e.target.closest('[data-id][draggable="true"]'); if (!el) return
     dragTask = +el.dataset.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragTask))
+    if (el.closest('.foc')) dragCard(e, L().item(dragTask))
     setTimeout(() => el.classList.add('dragging'))
   })
   c.addEventListener('dragover', e => {
@@ -68,7 +81,7 @@ export function attachHandlers() {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset
     const stop = () => { e.stopPropagation(); e.preventDefault() }
     if (d.go === 'tasks') { stop(); X.goTasks(); return }
-    if (d.go === 'all') { stop(); X.leaveBoard(); X.clearFilters(); S.mode = 'all'; S.f.label = 'All items'; X.render(); return }
+    if (d.go === 'all') { stop(); X.goAll(); return }
     if (d.aback !== undefined) { stop(); if (d.aback) { X.clearFilters(); S.mode = 'all'; S.f.area = +d.aback; S.f.label = X.areaName(+d.aback); X.render() } else X.goHome(); return }
     if (d.areaset) { stop(); X.openAreaSet(+d.areaset); return }
     if (d.lexp) { stop(); const id = +d.lexp; S.lexp.has(id) ? S.lexp.delete(id) : S.lexp.add(id); X.renderBody(); return }
@@ -133,6 +146,7 @@ export function attachHandlers() {
     if (t) { const i = X.item(+t.dataset.tick); X.patch(i.id, { done: !i.done }); X.renderBody(); return }
     const dt = e.target.closest('[data-details]')
     if (dt) { X.openPanel(+dt.dataset.details); return }
+    if (e.target.closest('.iwhen')) return // the little calendar on a task
     if (e.target.closest('.tladd')) return // typing a task into a list tile
     const card = e.target.closest('[data-id]')
     if (!card) return

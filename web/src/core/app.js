@@ -656,11 +656,13 @@ function render() {
   else renderBody();
   navRecord();
 }
+// a picture once saved as a link to braindump's own file: it opens here, never in the browser
+const ownFile = url => { try { const u = new URL(url); return u.host === location.host && u.pathname.startsWith('/files/'); } catch { return false; } };
 // One click opens the thing itself: a board opens its canvas, a link opens its page, the rest open in the panel.
 function openItem(id) {
   const i = item(id); if (!i) return;
   if (i.kind === 'board') { openBoard(id); return; }
-  if (i.kind === 'bookmark' && i.url) {
+  if (i.kind === 'bookmark' && i.url && !ownFile(i.url)) {
     if (i.is_new) { S.keepNew.add(id); i.is_new = false; patch(id, { is_new: false }); }
     window.openOut(i.url); return;
   }
@@ -807,6 +809,6 @@ addEventListener('popstate', e => {
 });
 
 // shared with React
-Object.assign(__late, { hasBoard: () => !!B, boardImage, upload, renderPlist, renderSubs, syncSubs, closeBulkPop, pickedItems, syncPicks, runBulk, afterBulk, afterTaxonomy, NO_KEY, RTE, KINDS, cleanHTML, startPoll, addedItem, yearsInUse, enterSelect, exitSelect, pickItem, loadState, dateLabel, setupRTE, bodyHTML, patch, delItem, openBoard, refreshLists, openPanel, dateInput, renderBody, renderSide, todayStr, steps, filtered, KIND_NAME, kids, descendants, inAreas, hueOf, grad, ago, areaNames, item, thumbSrc, bodyPlain, areasOf, areaById, areaColor, fmtDate, dueInfo, listTasks, listName, S, api, setTaxonomy, areaName, hName, roots, areaRows, topAreaOf, openItem, openManage, renderManage, renderChips, leaveBoard, closePanel, render });
+Object.assign(__late, { ownFile, hasBoard: () => !!B, boardImage, upload, renderPlist, renderSubs, syncSubs, closeBulkPop, pickedItems, syncPicks, runBulk, afterBulk, afterTaxonomy, NO_KEY, RTE, KINDS, cleanHTML, startPoll, addedItem, yearsInUse, enterSelect, exitSelect, pickItem, loadState, dateLabel, setupRTE, bodyHTML, patch, delItem, openBoard, refreshLists, openPanel, dateInput, renderBody, renderSide, todayStr, steps, filtered, KIND_NAME, kids, descendants, inAreas, hueOf, grad, ago, areaNames, item, thumbSrc, bodyPlain, areasOf, areaById, areaColor, fmtDate, dueInfo, listTasks, listName, S, api, setTaxonomy, areaName, hName, roots, areaRows, topAreaOf, openItem, openManage, renderManage, renderChips, leaveBoard, closePanel, render });
 
 export { $, AREA_COLORS, B, KINDS, KIND_NAME, NO_KEY, OKTAG, RTE, RTE_COLORS, RTE_HILITES, S, addedItem, afterBulk, afterTaxonomy, ago, api, applyNav, areaById, areaColor, areaMark, areaName, areaNames, areaRows, areasOf, boardImage, bodyHTML, bodyPlain, cardHTML, cleanHTML, closeBulkPop, closePanel, colCount, dateInput, dateLabel, days, delItem, descendants, dueInfo, eid, enterSelect, esc, exitSelect, filtered, flushBoard, fmtDate, grad, gridCols, hName, hueOf, inAreas, item, kids, leaveBoard, listName, listTasks, listsFromText, loadState, metaLine, navApplying, navKey, navReady, navRecord, navSnap, norm, openBoard, openItem, openManage, openPanel, patch, pickItem, pickedItems, pollTimer, pollUntil, refreshLists, render, renderBoard, renderBulk, renderCanvas, renderGrid, renderList, renderManage, renderPlist, renderSeq, renderSubs, roots, rteBarHTML, runBulk, rzT, safeName, saveBoardSoon, setTaxonomy, setupRTE, startPoll, steps, syncPanelMode, syncPicks, syncSubs, taskRow, thumb, thumbSrc, todayStr, topAreaOf, upload, yearsInUse }

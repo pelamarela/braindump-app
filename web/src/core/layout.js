@@ -66,6 +66,9 @@ const isHome = () => __late.S.mode === 'home' && filtersOff() && __late.S.view =
 const isTasks = () => __late.S.mode === 'tasks' && !__late.S.f.q.trim() && !__late.S.ask;
 const isCal = () => __late.S.mode === 'calendar' && !__late.S.f.q.trim() && !__late.S.ask;
 const isBored = () => __late.S.mode === 'bored' && !__late.S.f.q.trim() && !__late.S.ask;
+// All: every item, on Home; choosing a filter keeps it (an Area opens as its own page)
+const isAll = () => { const { S } = __late, f = S.f; return S.mode === 'all' && !f.area && !f.isNew && !f.imported && !f.q.trim() && !S.ask && S.view !== 'canvas' && (f.label === 'All items' || f.label === 'All'); };
+const homeView = () => isHome() ? 'focused' : isAll() ? 'all' : isBored() ? 'bored' : null;
 const boredH = () => __late.S.horizons.find(h => /bored/i.test(h.name));
 const boredItems = () => { const h = boredH(); return h ? __late.S.items.filter(i => !i.in_import && i.horizon_id === h.id && !i.done) : []; };
 const inArea = () => __late.S.f.area && !__late.S.f.q.trim() && !__late.S.ask ? __late.areaById(__late.S.f.area) : null;
@@ -100,6 +103,7 @@ function areaHead(a) {
 }
 const clearFilters = () => { Object.assign(__late.S.f, { q: '', area: null, horizon: null, tag: null, kind: null, date: null, isNew: false, imported: false, label: 'All', chap: null }); __late.S.ask = null; __late.S.searchIds = null; document.getElementById('q').value = ''; window.__search.close(); };
 function goHome() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'home'; __late.S.view = 'grid'; __late.render(); }
+function goAll() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'all'; __late.S.f.label = 'All items'; if (__late.S.view !== 'list') __late.S.view = 'grid'; __late.render(); }
 function goBored() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'bored'; __late.S.view = 'grid'; __late.S.boredPick = null; __late.render(); }
 function goCal() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'calendar'; __late.S.view = 'grid'; __late.render(); }
 function goTasks() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'tasks'; __late.S.view = 'grid'; __late.render(); }
@@ -303,6 +307,7 @@ function renderBody() {
   const st = c.scrollTop;
   c.style.padding = '';
   document.body.classList.toggle('home', isHome());
+  document.body.classList.toggle('homeview', !!homeView());
   document.body.classList.toggle('taskspage', isTasks());
   document.body.classList.toggle('calpage', isCal());
   document.body.classList.toggle('boredpage', isBored());
@@ -328,7 +333,7 @@ function renderBody() {
 }
 /* ---------- middle: header, chips ---------- */
 function renderChips() {
-  const f = __late.S.f;
+  if (window.__renderViews) window.__renderViews(); // Home's switch (web/src/home/Views.jsx)
   window.__extras.chips(document.getElementById('chips')); // drawn by React (web/src/extras/Extras.jsx)
   const t = document.getElementById('ttl'); if (t) t.textContent = isHome() ? 'Home' : isTasks() ? 'Tasks' : isCal() ? 'Calendar' : isBored() ? 'When bored' : __late.isShop() ? 'Shopping' : __late.isGift() ? 'Gifts' : __late.S.f.q.trim() || __late.S.ask ? 'Search' : __late.S.f.label === 'All' ? 'Library' : __late.S.f.label;
 }
@@ -348,6 +353,6 @@ function renderAreaSet(id) {
   window.__extras.areaSet(box, id); // drawn by React (web/src/extras/Extras.jsx)
 }
 // shared with React
-Object.assign(__late, { rollDice, openAreaSet, areaDesign, renderAreaSet, closeAreaSet, STICKY, LS, inMainTasks, tileKind, boardArt, BRICK_ICON, areaInk, shortDate, taskOrder, MAS_W, MAS_GAP, filtersOff, isHome, isTasks, isCal, goCal, isBored, boredH, boredItems, inArea, isBrand, openTodos, clearFilters, STAR_PATH, tagClass, folderSVG, areaCounts, goHome, goTasks, goBored, syncTabs });
+Object.assign(__late, { rollDice, openAreaSet, areaDesign, renderAreaSet, closeAreaSet, STICKY, LS, inMainTasks, tileKind, boardArt, BRICK_ICON, areaInk, shortDate, taskOrder, MAS_W, MAS_GAP, filtersOff, isHome, isAll, homeView, goAll, isTasks, isCal, goCal, isBored, boredH, boredItems, inArea, isBrand, openTodos, clearFilters, STAR_PATH, tagClass, folderSVG, areaCounts, goHome, goTasks, goBored, syncTabs });
 
 export { BRICK_ICON, LS, MAS_GAP, MAS_W, PIPS, STAR_PATH, STICKY, TAGN, WB_COL, WB_SH, addTaskRow, areaCounts, areaDesign, areaHead, areaInk, areaListsHTML, asTimer, bento, boardArt, boardHTML, boredH, boredHTML, boredItems, brickHTML, brickPin, clearFilters, closeAreaSet, dieHTML, filtersOff, folderSVG, goBored, goHome, goTasks, hashN, hexLum, homeHTML, ic, inArea, inMainTasks, initLayout, isBored, isHome, isTasks, kic, layoutMas, lexpRows, listTileHTML, masCols, masLater, masT, miniTile, mosaicHTML, openAreaSet, openTodos, pickBar, renderAreaSet, renderBody, renderChips, renderSide, rollDice, shortDate, sticker, syncTabs, tagBtn, tagClass, tagPill, taskLine, taskOrder, tasksHTML, tile, tileAreas, tileKind, ts }

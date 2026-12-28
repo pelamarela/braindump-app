@@ -51,7 +51,6 @@ body.calpage .content{padding-bottom:0}
 .kaw time{font:var(--text-small);font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
 .kaw .pen{width:18px;height:20px;stroke-width:3}
 .kdn .kaw{min-width:0}.kaw .ic{flex:none}.kaw time{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.wkdt .kaw{align-self:center;margin:calc(var(--space-4) * -1) 0}
 .kdh+.kaw{margin:var(--space-4) 0 0 calc(var(--space-4) * -1)}
 .paw{position:absolute;z-index:7;left:32px;top:var(--space-4);display:flex}
 .edm .paw{opacity:.4;pointer-events:none}

@@ -3,6 +3,8 @@ import { flushSync } from 'react-dom'
 import { L } from '../core/start.js'
 import { Ic, AreaMark } from '../common/bits.jsx'
 import { Thumb } from '../library/Library.jsx'
+import TagInput from '../common/TagInput.jsx'
+import When, { euDate } from '../cal/When.jsx'
 import { tok, fam } from '../design/tokens.js'
 
 // The item panel: head (kind, Send to Claude, Turn into task list, Pin, Full size, Delete, Close), picture,
@@ -51,8 +53,8 @@ export function RteBar() {
 // the line on the closed Details: due, Areas, Horizon, how many tags
 function MetaLine({ i }) {
   const X = L(), S = X.S
-  const du = i.kind === 'todo' && i.due ? X.dueInfo(i.due) : null, hz = S.horizons.find(h => h.id === i.horizon_id)
-  const bits = [du && <span className={du.cls}>{du.txt}</span>, <span>{X.areaNames(i)}</span>, hz && <span>{hz.name}</span>, i.tags.length > 0 && <span>{`${i.tags.length} ${i.tags.length === 1 ? 'tag' : 'tags'}`}</span>].filter(Boolean)
+  const du = i.due ? X.dueInfo(i.due) : null, hz = S.horizons.find(h => h.id === i.horizon_id)
+  const bits = [du && <span className={i.kind === 'todo' && !i.done ? du.cls : ''}>{du.txt}</span>, <span>{X.areaNames(i)}</span>, hz && <span>{hz.name}</span>, i.tags.length > 0 && <span>{`${i.tags.length} ${i.tags.length === 1 ? 'tag' : 'tags'}`}</span>].filter(Boolean)
   return <><span className="mlab">Details</span>{bits.map((b, k) => <Fragment key={k}>{k > 0 && <i>·</i>}{b}</Fragment>)}</>
 }
 
@@ -130,7 +132,7 @@ function PanelBody({ id }) {
   const X = L(), S = X.S, i = X.item(id)
   const [sure, setSure] = useState(false)
   const timer = useRef(null)
-  const due = useRef(null)
+  const [when, setWhen] = useState(null), [, redraw] = useReducer(x => x + 1, 0)
   useEffect(() => () => clearTimeout(timer.current), [])
   if (!i) return null
   const open = () => X.openPanel(id)
@@ -161,13 +163,10 @@ function PanelBody({ id }) {
     onKeyDown: e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur() } },
   }
   const titleEl = <h2 className="ptitle" contentEditable="plaintext-only" suppressContentEditableWarning id="ptitle" role="textbox" aria-label="Title" {...title}>{i.title}</h2>
-  const addTag = e => {
-    if (e.key === 'Enter' && e.target.value.trim()) {
-      const t = e.target.value.trim()
-      if (!S.tags.some(x => x.name === t)) S.tags.push({ id: null, name: t })
-      if (!i.tags.includes(t)) X.patch(id, { tags: [...i.tags, t] })
-      open(); X.refreshLists(); setTimeout(() => { const f = document.getElementById('ptagin'); if (f) f.focus() }, 0)
-    }
+  const addTag = t => {
+    if (!S.tags.some(x => x.name === t)) S.tags.push({ id: null, name: t })
+    if (!i.tags.includes(t)) X.patch(id, { tags: [...i.tags, t] })
+    open(); X.refreshLists(); setTimeout(() => { const f = document.getElementById('ptagin'); if (f) f.focus() }, 0)
   }
 
   return (
@@ -185,7 +184,7 @@ function PanelBody({ id }) {
               ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg>
               : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>}
           </button>
-          <button id="pclose" aria-label="Close" onClick={() => X.closePanel()}><Ic n="x" px={18} /></button>
+          <button id="pclose" aria-label="Close" onClick={() => X.closePanel()}><Ic n="x" px={16} /></button>
         </span>
       </div>
       <div className="pbody">
@@ -193,18 +192,16 @@ function PanelBody({ id }) {
         {i.kind === 'todo'
           ? <div className="ptask"><button className={'tcheck ' + (i.done ? 'done' : '')} id="ptick" aria-label="Mark done" aria-pressed={i.done ? 'true' : 'false'} onClick={() => { X.patch(id, { done: !i.done }); X.refreshLists(); open() }}></button>{titleEl}</div>
           : titleEl}
-        {(i.kind === 'bookmark' || i.kind === 'image') && i.url && <a className="olink" href={i.url} target="_blank" rel="noopener">Open link</a>}
+        {(i.kind === 'bookmark' || i.kind === 'image') && i.url && !X.ownFile(i.url) && <a className="olink" href={i.url} target="_blank" rel="noopener">Open link</a>}
         {showBody && <Body id={id} i={i} />}
         {i.kind === 'todo' && <Subs id={id} />}
         {i.kind === 'list' && <Plist id={id} />}
         <details className="meta" id="pmeta" open={!!(S.metaOpen || S.pfull)} onToggle={e => { S.metaOpen = e.target.open }}>
           <summary><MetaLine i={i} /></summary>
-          {i.kind === 'todo' && (
-            <div className="field due"><label>Due</label>
-              <input type="date" id="pdue" aria-label="Due date" defaultValue={i.due || ''} className="dinput" ref={due} onChange={e => { X.patch(id, { due: e.target.value || null }); X.refreshLists() }} />
-              <button className="x" id="pdueclear" title="Clear due date" aria-label="Clear due date" style={{ width: 28, height: 28 }} onClick={() => { due.current.value = ''; X.patch(id, { due: null }); X.refreshLists() }}><Ic n="x" px={14} /></button>
-            </div>
-          )}
+          <div className="field"><label htmlFor="pwhen">When</label>
+            <button className="fwhen" id="pwhen" aria-haspopup="dialog" aria-expanded={!!when} onClick={e => { const b = e.currentTarget.getBoundingClientRect(); setWhen({ left: b.right - 336, right: b.right - 344, top: b.bottom + 8, bottom: b.bottom }) }}><span className={i.due || i.horizon_id != null ? '' : 'none'}>{i.due ? euDate(i.due) : X.hName(i.horizon_id) || 'No date'}</span><Ic n="calendar" px={16} /></button>
+            {when && <When id={id} rect={when} close={() => setWhen(null)} changed={redraw} />}
+          </div>
           <div className="field"><label>Date</label><input type="date" id="pdate" aria-label="Date" defaultValue={X.dateInput(i.created_at)} className="dinput" onChange={e => { const t = e.target.value && new Date(e.target.value + 'T12:00:00').getTime(); if (t) { X.patch(id, { created_at: t }); X.refreshLists() } }} /></div>
           <div className="field" style={{ alignItems: 'start' }}><label style={{ paddingTop: 5 }}>Area</label>
             <div className="tagedit areaedit" id="pareas" onClick={async e => { const b = e.target.closest('[data-arm]'); if (!b) return; await X.patch(id, { areas: X.areasOf(i).filter(a => a !== +b.dataset.arm) }); open(); X.refreshLists() }}>
@@ -214,12 +211,6 @@ function PanelBody({ id }) {
                 {areaOpts.map(({ a, d }) => <option key={a.id} value={a.id}>{'— '.repeat(d) + a.name}</option>)}
               </select>
             </div>
-          </div>
-          <div className="field"><label>Horizon</label>
-            <select id="phor" aria-label="Horizon" defaultValue={i.horizon_id != null ? String(i.horizon_id) : ''} onChange={e => { X.patch(id, { horizon_id: e.target.value ? +e.target.value : null }); X.refreshLists() }}>
-              <option value="">None</option>
-              {S.horizons.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
-            </select>
           </div>
           {i.kind === 'list' && (
             <div className="field"><label>Tasks</label>
@@ -231,7 +222,7 @@ function PanelBody({ id }) {
           <div className="field" style={{ alignItems: 'start' }}><label style={{ paddingTop: 5 }}>Tags</label>
             <div className="tagedit" id="ptags" onClick={e => { const b = e.target.closest('[data-rm]'); if (b) { X.patch(id, { tags: i.tags.filter(t => t !== b.dataset.rm) }); open(); X.refreshLists() } }}>
               {i.tags.map(t => <span key={t} className={'tag pill ' + X.tagClass(t)}>{t}<button data-rm={t} aria-label={'Remove tag ' + t}><Ic n="x" px={14} /></button></span>)}
-              <input id="ptagin" placeholder="Add tag" aria-label="Add tag" onKeyDown={addTag} />
+              <TagInput id="ptagin" has={i.tags} add={addTag} />
             </div>
           </div>
         </details>

@@ -1,6 +1,9 @@
+import { useState } from 'react'
 import { L } from '../core/start.js'
 import { Ic, AreaMark } from '../common/bits.jsx'
 import Masonry from '../home/Masonry.jsx'
+import { TaskTile } from '../home/Home.jsx'
+import When from '../cal/When.jsx'
 import Brick, { Card, NewListTile } from '../home/Brick.jsx'
 
 // The Library: All items, an opened Area, a Horizon or Tag, Imported, New, and search results.
@@ -79,18 +82,18 @@ function AreaFlow({ items, a, canDrag, only }) {
   )
 }
 
-// pinned items first, a line, then the rest (the first 120 until "Show all")
-function Mosaic({ items, canDrag }) {
+// pinned items first, a line, then the rest (the first 120 until "Show all"); `lead` stays on top of the first column
+function Mosaic({ items, canDrag, lead }) {
   const S = L().S
   const pins = items.filter(i => i.pinned), rest = items.filter(i => !i.pinned)
   const cut = S.restAll ? rest : rest.slice(0, 120)
   return (
     <>
-      {pins.length > 0 && <Masonry items={pins} canDrag={canDrag} />}
-      {rest.length > 0 && (
+      {pins.length > 0 && <Masonry items={pins} canDrag={canDrag} lead={lead} wide />}
+      {(rest.length > 0 || (lead && !pins.length)) && (
         <>
           {pins.length > 0 && <div className="divline"></div>}
-          <Masonry items={cut} canDrag={canDrag} />
+          <Masonry items={cut} canDrag={canDrag} lead={pins.length ? undefined : lead} wide />
           {rest.length > cut.length && <button className="showall" data-restall="">{`Show all ${rest.length}`}</button>}
         </>
       )}
@@ -132,7 +135,8 @@ function List({ items, canDrag }) {
 }
 
 export default function Library() {
-  const X = L(), S = X.S
+  const X = L(), S = X.S, all = X.isAll()
+  const [when, setWhen] = useState(null)
   let items = X.filtered()
   const searching = S.f.q.trim() || S.ask, mosaic = S.view === 'grid' && !searching && !S.f.isNew && !S.f.imported
   const area = X.inArea()
@@ -141,25 +145,32 @@ export default function Library() {
   // (but under a tag, Horizon or date filter their list is not shown, so they must show here or the count would promise items that are not there)
   const narrowed = S.f.tag || S.f.horizon || S.f.date
   if (!searching && !narrowed && S.f.kind !== 'todo') items = items.filter(i => !(i.kind === 'todo' && i.list_id && X.item(i.list_id)))
+  // All on Home: the open tasks are one list on top, as in Focused; the filters show them as tiles again
+  let lead
+  if (all && mosaic && !narrowed && !S.f.kind && !S.selMode) {
+    const open = X.openTodos().sort(X.taskOrder), inList = new Set(open.map(i => i.id))
+    items = items.filter(i => !inList.has(i.id)); lead = <TaskTile tasks={open} setWhen={setWhen} />
+  }
   // in an opened Area, tasks can be dragged into a list, between lists, or back out
   const canDrag = area && !searching ? i => i.kind === 'todo' : null
 
   let body
   if (area && !searching && S.view === 'grid') body = <AreaFlow items={items} a={area} canDrag={canDrag} />
   else if (area && !searching) body = <><AreaFlow items={items} a={area} only /><List items={items.filter(i => i.kind !== 'list')} canDrag={canDrag} /></>
-  else if (!items.length) body = S.ask && S.ask.answer ? null : <div className="empty">Nothing here</div>
+  else if (!items.length && !lead) body = S.ask && S.ask.answer ? null : <div className="empty">Nothing here</div>
   else if (S.view === 'list') body = <List items={items} canDrag={canDrag} />
-  else if (mosaic) body = <Mosaic items={items} canDrag={canDrag} />
+  else if (mosaic) body = <Mosaic items={items} canDrag={canDrag} lead={lead} />
   else body = <Grid items={items} canDrag={canDrag} />
 
   return (
     <>
       {area && !searching
         ? <AreaHead a={area} />
-        : <div className="heading"><h1>{S.f.q ? 'Results' : S.f.label}</h1><span>{count}</span></div>}
+        : !all && <div className="heading"><h1>{S.f.q ? 'Results' : S.f.label}</h1><span>{count}</span></div>}
       {S.ask && <div className="ans">{S.ask.answer}</div>}
       {S.notice && <p className="line">{S.notice}</p>}
       {area && !searching ? <div className="aloose" data-droplist="">{body}</div> : body}
+      {when && <When key={when.id} id={when.id} rect={when.rect} close={() => setWhen(null)} />}
     </>
   )
 }

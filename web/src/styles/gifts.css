@@ -145,3 +145,8 @@ button.gpill:hover{background:var(--hair)!important}
   .gchip.gnew{width:calc(var(--size-control) * 4);border:0;outline:0;color:var(--ink);box-shadow:0 0 0 var(--stroke-control) var(--ink);background:var(--card)!important;padding:0 var(--space-16)!important}
   .gpop > button{height:var(--size-tap-phone)}
 }
+
+/* tag suggestions under the field, in the tags' own colours */
+.tagsug{min-width:0;box-sizing:border-box}
+.tagsug > button.at{background:var(--soft)}
+.tagsug .pill{pointer-events:none}

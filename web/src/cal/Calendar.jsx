@@ -161,10 +161,10 @@ export default function Calendar() {
   const key = <Keys list={keys} planner={planner} />
   const top = (
     <div className="kh" ref={head}>
-      <h1>{title(view, d)}</h1>
-      <button className="kib" aria-label="Previous" onClick={() => step(-1)}><Ic n="chevron-left" px={16} /></button>
+      <button className="kib kprev" aria-label="Previous" onClick={() => step(-1)}><Ic n="chevron-left" px={16} /></button>
       <button className="kib" aria-label="Next" onClick={() => step(1)}><Ic n="chevron-right" px={16} /></button>
-      <button className="ktd" onClick={() => go(today)}>Today</button>
+      <h1>{title(view, d)}</h1>
+      <button className="ktoday" aria-label="Today" title="Today" onClick={() => go(today)}><Ic n="calendar-check" px={16} /></button>
       {planner && <button className="ktd kedit" onClick={() => { close(); setEditing(true) }}><Ic n="pencil" px={16} />Edit month</button>}
       <div className="ksg" role="group" aria-label="View">{views.map(v => <button key={v} className={v === view ? 'on' : ''} aria-pressed={v === view} onClick={() => setView(v)}>{v}</button>)}</div>
     </div>

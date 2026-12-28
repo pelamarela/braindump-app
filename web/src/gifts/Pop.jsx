@@ -37,8 +37,8 @@ export function Pop({ pop, close }) {
   if (!pop) return null
   const style = at ? { left: at.x, top: at.y } : { left: -9999, top: 0 }
   return createPortal(
-    <div className="gpop" ref={ref} style={style} role="menu" aria-label={pop.label || 'Menu'}>
-      {pop.edit ? <GiftForm item={pop.edit} close={close} /> : pop.form ? <OccForm form={pop.form} close={close} /> : pop.items.map((it, k) => (
+    <div className="gpop" ref={ref} style={style} role={pop.items ? 'menu' : 'dialog'} aria-label={pop.label || 'Menu'}>
+      {pop.rename ? <NameForm form={pop.rename} close={close} /> : pop.edit ? <GiftForm item={pop.edit} close={close} /> : pop.form ? <OccForm form={pop.form} close={close} /> : pop.items.map((it, k) => (
         <button key={k} role="menuitem" className={(it.danger && sure === k ? 'sure' : '') + (it.muted ? ' muted' : '')} onClick={() => {
           if (it.danger && sure !== k) { setSure(k); return }
           if (!it.keep) close()
@@ -53,6 +53,18 @@ export function Pop({ pop, close }) {
         </button>
       ))}
     </div>, document.body)
+}
+
+// a new name: Enter or Save keeps it, Escape leaves the old one
+function NameForm({ form, close }) {
+  const [title, setTitle] = useState(form.title || ''), name = title.trim()
+  const go = e => { e.preventDefault(); if (!name) return; close(); if (name !== form.title) form.submit(name) }
+  return (
+    <form className="gform" onSubmit={go}>
+      <input value={title} onChange={e => setTitle(e.target.value)} onFocus={e => e.target.select()} aria-label="Name" autoComplete="off" maxLength={300} />
+      <button type="submit" className="gbtn" disabled={!name}>Save</button>
+    </form>
+  )
 }
 
 // a gift's own words: name, link and price

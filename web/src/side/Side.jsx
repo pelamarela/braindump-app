@@ -10,7 +10,7 @@ import { Av, Pop } from '../gifts/Pop.jsx'
 
 
 const Nv = ({ on, act, icon, label, n, onGo }) => (
-  <button className={'nv ' + (on ? 'on' : '')} data-act={act} onClick={() => onGo({ act })}>
+  <button className={'nv ' + (on ? 'on' : '')} data-act={act} title={label} onClick={() => onGo({ act })}>
     <Ic n={icon} />{label}{n != null && <b>{n}</b>}
   </button>
 )
@@ -23,9 +23,15 @@ const More = ({ k, all, rest, onClick }) => (
 
 const horIcon = name => /today/i.test(name) ? 'sun' : /some/i.test(name) ? 'calendar-days' : 'clock'
 
+// collapsed to icons (remembered); styles/home.css does the rest
+const RAIL = 'bd-side-rail'
+const setRail = v => { document.body.classList.toggle('rail', v); try { localStorage.setItem(RAIL, v ? '1' : '0') } catch { /* ignore */ } }
+try { document.body.classList.toggle('rail', localStorage.getItem(RAIL) === '1') } catch { /* ignore */ }
+
 export default function Side() {
   const [, redraw] = useReducer(x => x + 1, 0)
   const [pop, setPop] = useState(null)
+  const rail = document.body.classList.contains('rail')
   const closePop = useCallback(() => setPop(null), [])
 
   // the old scripts call renderSide(); it redraws this at once, as before
@@ -91,14 +97,12 @@ export default function Side() {
     if (d.act === 'home') { X.goHome(); return }
     if (d.act === 'tasks') { X.goTasks(); return }
     if (d.act === 'calendar') { X.goCal(); return }
-    if (d.act === 'bored') { X.goBored(); return }
     if (d.act === 'shop') { X.goShop(); return }
     if (d.act === 'gift') { X.goGift(); return }
     X.leaveBoard(); X.closePanel(); S.keepNew.clear(); X.clearFilters()
     S.mode = 'all'
     if (d.act === 'imported') { f.imported = true; f.label = 'Imported' }
     else if (d.impfolder) { f.imported = true; f.tag = d.impfolder; f.label = 'Imported' }
-    else if (d.act === 'all') { f.label = 'All items' }
     else if (d.area) { f.area = d.area; f.label = X.areaName(d.area) }
     else if (d.hor) { f.horizon = d.hor; f.label = X.hName(d.hor) }
     else if (d.tag) { f.tag = d.tag; f.label = d.tag }
@@ -137,11 +141,10 @@ export default function Side() {
     <>
       <div className="ltop">
         <button className="brand" data-act="home" onClick={() => go({ act: 'home' })}>braindump</button>
-        <Nv on={X.isHome()} act="home" icon="house" label="Home" onGo={go} />
+        <button className="sbt" title={rail ? 'Show sidebar' : 'Collapse sidebar'} aria-label={rail ? 'Show sidebar' : 'Collapse sidebar'} aria-expanded={!rail} onClick={() => { setRail(!rail); redraw() }}><Ic n={rail ? 'chevron-right' : 'chevron-left'} px={16} /></button>
+        <Nv on={!!X.homeView()} act="home" icon="house" label="Home" onGo={go} />
         <Nv on={X.isTasks()} act="tasks" icon="list-checks" label="Tasks" n={X.openTodos().length} onGo={go} />
         <Nv on={X.isCal()} act="calendar" icon="calendar" label="Calendar" onGo={go} />
-        <Nv on={S.mode === 'all' && X.filtersOff()} act="all" icon="layout-grid" label="All items" n={live.length} onGo={go} />
-        {X.boredH() && <Nv on={X.isBored()} act="bored" icon="dices" label="When bored" n={X.boredItems().length} onGo={go} />}
       </div>
       {pins.length > 0 && (
         <div className="blk" aria-label="Pinned">
@@ -155,13 +158,13 @@ export default function Side() {
           {pins.length > 5 && <More k="pins" all={S.pinsAll} rest={pins.length - 5} onClick={() => toggle('pinsAll')} />}
         </div>
       )}
-      <div className="blk">
+      <div className="blk areas">
         <div className="lab"><Ic n="folder" />Areas<button className="labadd" data-addarea="" title="New" aria-label="New Area or brand guidebook" aria-haspopup="menu" onClick={newMenu}><Ic n="plus" px={16} /></button></div>
-        <button className={'nv ar ' + (X.isShop() ? 'on' : '')} data-act="shop" onClick={() => go({ act: 'shop' })}>
+        <button className={'nv ar ' + (X.isShop() ? 'on' : '')} data-act="shop" title="Shopping" onClick={() => go({ act: 'shop' })}>
           <span className="afm"><Ic n="shopping-bag" /></span><span className="an">Shopping</span>
         </button>
         <div className="gside">
-          <button className={'nv ar ' + (X.isGift() && !S.giftPerson ? 'on' : '')} data-act="gift" onClick={() => go({ act: 'gift' })}>
+          <button className={'nv ar ' + (X.isGift() && !S.giftPerson ? 'on' : '')} data-act="gift" title="Gifts" onClick={() => go({ act: 'gift' })}>
             <span className="afm"><Ic n="gift" /></span><span className="an">Gifts</span>
             {X.people().length > 0 && <span className="afold" role="button" tabIndex={0} aria-label={S.giftFold ? 'Show people' : 'Hide people'} aria-expanded={!S.giftFold} onClick={foldGifts} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); foldGifts(e) } }}><Ic n={S.giftFold ? 'chevron-right' : 'chevron-down'} px={14} /></span>}
           </button>
@@ -182,7 +185,7 @@ export default function Side() {
           </div>
         )}
         {arRows.map(({ a, d }) => (
-          <button key={a.id} className={'nv ar ' + (openA && openA.id === a.id ? 'on' : '')} data-area={a.id} style={{ paddingLeft: 8 + d * 20 }} title={a.name} onClick={() => go({ area: a.id })}>
+          <button key={a.id} className={'nv ar ' + (d ? 'kid ' : '') + (openA && openA.id === a.id ? 'on' : '')} data-area={a.id} style={{ paddingLeft: 8 + d * 20 }} title={a.name} onClick={() => go({ area: a.id })}>
             <span className="afm" dangerouslySetInnerHTML={{ __html: X.folderSVG(a) }}></span><span className="an">{a.name}</span>
             {kidsOf[a.id] && <span className="afold" role="button" tabIndex={0} aria-label={S.areaFold.has(a.id) ? 'Show sub-areas' : 'Hide sub-areas'} aria-expanded={!S.areaFold.has(a.id)} onClick={e => fold(e, a.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fold(e, a.id) } }}><Ic n={S.areaFold.has(a.id) ? 'chevron-right' : 'chevron-down'} px={14} /></span>}
             {a.kind !== 'brand' && <b>{cnt[a.id] || 0}</b>}
