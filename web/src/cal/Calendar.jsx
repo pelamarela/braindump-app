@@ -158,6 +158,13 @@ export default function Calendar() {
     } : null
     return () => { delete window.__calAdd }
   })
+  // opened from a banner (notify/data.js): go to its day, then show the event
+  useEffect(() => {
+    const o = S.calOpen; if (!o) return
+    if (atKey !== S.calAt) { setAtKey(S.calAt); return }
+    const e = cal.events.find(x => x.id === o.id && x.occ === o.occ)
+    if (e) { S.calOpen = null; const x = innerWidth / 2 - 170; setPop({ e, rect: { left: x, right: x, top: 160, bottom: 160 } }) }
+  })
   const keys = keyFor(from, to), planner = view === 'Month'
   const key = <Keys list={keys} planner={planner} />
   const top = (

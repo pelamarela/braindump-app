@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { L } from '../core/start.js'
-import { openOnHome } from '../lists/data.js'
+import { allLists, areasOfList, openOnHome } from '../lists/data.js'
 import { Ic, AreaMark } from '../common/bits.jsx'
 import Masonry from '../home/Masonry.jsx'
-import { TaskTile } from '../home/Home.jsx'
+import { HomeLists, useGroceries } from '../home/Home.jsx'
 import { useRem } from '../rem/data.js'
 import When from '../cal/When.jsx'
-import Brick, { Card, NewListTile } from '../home/Brick.jsx'
+import Brick, { Card } from '../home/Brick.jsx'
+import { ListCard, NewListCard } from '../lists/ListCard.jsx'
 
 // The Library: All items, an opened Area, a Horizon or Tag, Imported, New, and search results.
 // Same as the old renderBody (the part after Home, Tasks, When bored and Shopping), areaHead,
@@ -65,17 +66,20 @@ function AreaHead({ a }) {
 // an opened Area: its task lists in a row of their own (you can work in them), then, a bit apart,
 // all other tiles in one flow: pinned first, then the rest (the first 120 until "Show all")
 function AreaFlow({ items, a, canDrag, only }) {
-  const S = L().S, byAge = (x, y) => (y.pinned ? 1 : 0) - (x.pinned ? 1 : 0) || x.created_at - y.created_at
+  const X = L(), S = X.S, inside = X.descendants(a.id), f = S.f, byAge = (x, y) => (y.pinned ? 1 : 0) - (x.pinned ? 1 : 0) || x.created_at - y.created_at
   const lists = items.filter(i => i.kind === 'list').sort(byAge), rest = only ? [] : items.filter(i => i.kind !== 'list')
   const all = [...rest.filter(i => i.pinned), ...rest.filter(i => !i.pinned)], cut = S.restAll ? all : all.slice(0, 120)
   const naming = S.newList === a.id
-  if (!all.length && !lists.length && !naming) return only ? null : <div className="empty">Nothing here</div>
+  // Reminders lists that are set to show in this Area (list menu, Show in Areas)
+  const rems = f.tag || f.horizon || f.date || (f.kind && f.kind !== 'list') ? [] : allLists().filter(l => l.kind === 'rem' && areasOfList(l).some(x => inside.has(x)))
+  if (!all.length && !lists.length && !rems.length && !naming) return only ? null : <div className="empty">Nothing here</div>
   return (
     <>
-      {(naming || lists.length > 0) && (
+      {(naming || lists.length > 0 || rems.length > 0) && (
         <div className="tllists">
-          {naming && <NewListTile />}
+          {naming && <NewListCard />}
           {lists.map(i => <Brick key={i.id} i={i} live eager draggable={canDrag && canDrag(i)} />)}
+          {rems.map(l => <ListCard key={l.key} l={l} live />)}
         </div>
       )}
       {all.length > 0 && <Masonry items={cut} canDrag={canDrag} />}
@@ -138,7 +142,7 @@ function List({ items, canDrag }) {
 
 export default function Library() {
   const X = L(), S = X.S, all = X.isAll()
-  const [when, setWhen] = useState(null)
+  const [when, setWhen] = useState(null), gro = useGroceries()
   useRem()
   let items = X.filtered()
   const searching = S.f.q.trim() || S.ask, mosaic = S.view === 'grid' && !searching && !S.f.isNew && !S.f.imported
@@ -152,7 +156,7 @@ export default function Library() {
   let lead
   if (all && mosaic && !narrowed && !S.f.kind && !S.selMode) {
     const open = openOnHome().sort(X.taskOrder), inList = new Set(open.map(i => i.id))
-    items = items.filter(i => !inList.has(i.id)); lead = <TaskTile tasks={open} setWhen={setWhen} />
+    items = items.filter(i => !inList.has(i.id)); lead = <HomeLists tasks={open} setWhen={setWhen} {...gro} />
   }
   // in an opened Area, tasks can be dragged into a list, between lists, or back out
   const canDrag = area && !searching ? i => i.kind === 'todo' : null

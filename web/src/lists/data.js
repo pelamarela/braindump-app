@@ -32,6 +32,8 @@ export function allLists() {
     ...rem.lists.map(l => ({ key: l.id, kind: 'rem', id: l.id, name: l.name, icon: l.icon, color: l.color, shade: sh.get(l.id), offHome: !!prefs(l.id).off_home, offTasks: !!prefs(l.id).hide_tasks, writable: l.writable })),
   ]
 }
+// the Areas a list is shown in
+export const areasOfList = l => (l.item ? L().areasOf(l.item) : prefs(l.key).areas || []).filter(a => L().areaById(a))
 export const listByKey = k => allLists().find(l => l.key === k)
 // the list a task is in
 export const keyOf = i => i.rem ? i.list : i.list_id && L().item(i.list_id) ? 'i:' + i.list_id : OWN
@@ -42,6 +44,16 @@ export const offTasks = i => off(i, 'hide_tasks')
 export const allTasks = () => [...L().S.items.filter(i => i.kind === 'todo' && !i.in_import), ...rem.items]
 export const openInTasks = () => allTasks().filter(i => !i.done && !offTasks(i))
 export const openOnHome = () => allTasks().filter(i => !i.done && !offHome(i))
+
+// The groceries list is special: on Home it stands apart from the other tasks, closed until you open it. It is found by its
+// name once and then remembered, so it can be renamed.
+export function groceries() {
+  const all = allLists(); let k = null
+  try { k = localStorage.getItem('bd-groceries') } catch { /* ignore */ }
+  const l = all.find(x => x.key === k) || all.find(x => x.kind !== OWN && /^\W*(essentials|groceries)\W*$/i.test(x.name))
+  if (l && l.key !== k) try { localStorage.setItem('bd-groceries', l.key) } catch { /* ignore */ }
+  return l || null
+}
 
 /* ---------- settings of one list ---------- */
 const again = () => { L().refreshLists(); redrawRems() }

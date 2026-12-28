@@ -1265,29 +1265,7 @@ summary:focus-visible{outline:2px solid var(--focus)!important}
 /* a list you can work in (opened Areas) */
 /* the lists fill a row of their own, a bit apart from the other tiles */
 .tllists{display:flex;flex-wrap:wrap;gap:var(--space-16);margin:0 0 calc(var(--space-32) + var(--space-16))}
-.tllists .mini.brick{flex:1 1 260px;min-width:0;width:auto;aspect-ratio:auto;height:auto}
-.tllists .tlfoot{margin-top:auto}
-.brick .tllive{align-items:stretch;gap:0;margin-top:calc(var(--space-8) * -1);font-size:var(--fs-body);line-height:var(--lh-body)}
-.brick .tllive .tlrow,.brick .tladd{align-items:flex-start;gap:var(--space-12);padding:var(--space-8) 0}
-.brick .tllive .tlrow{border-bottom:var(--stroke-line) solid color-mix(in srgb,currentColor 25%,transparent)}
-.brick .tllive .tcheck,.brick .tladd i{width:var(--size-tick);height:var(--size-tick);margin-top:0}
-.brick .tllive .tlmore{margin:var(--space-8) 0}
-.brick .tllive .tlrow{cursor:pointer}
-.brick .tllive .tlrow span{display:block;overflow:visible}
-.brick .tllive .tlrow:hover span{text-decoration:underline;text-underline-offset:2px}
-.brick .tllive .tcheck:hover{background:currentColor}
-.brick .tllive small{display:block;font-size:var(--fs-small);font-weight:500}
-.brick .tllive .tlmore{align-self:flex-start}
-.brick .tladd{display:flex;cursor:text}.brick .tllive .tladd{align-items:center}
-.brick .tladd i{box-sizing:border-box;flex:none;border:var(--stroke-control) dashed currentColor;border-radius:50%}
-.brick .tladd input,.brick > #newlistin{flex:1;width:100%;min-width:0;min-height:var(--size-pill);padding:0;border:0;border-bottom:var(--stroke-control) solid transparent;background:none;font:inherit;color:inherit}
-.brick .tladd input::placeholder,.brick > #newlistin::placeholder{color:inherit;opacity:.8}
-.brick .tladd input:focus{border-bottom-color:currentColor}
-.brick > #newlistin{font-family:var(--font-display);font-size:var(--fs-card-title)}
-.brick .tlsave{align-self:flex-start;height:var(--size-row);padding:0 var(--space-16);border-radius:var(--radius-ui);background:var(--ink);color:var(--card);font-weight:500}
-.brick.mhead{cursor:default}.brick.mhead:hover{transform:none}
 .brick.dropon{outline:var(--stroke-select) dashed var(--ink);outline-offset:3px;border-radius:var(--radius-row)}
-@media (hover:none){.brick .tladd input,.brick .tladd{min-height:var(--size-tap-phone)}}
 /* the star pins; it sits on the bottom row, clear of every shape's edge */
 .brick > .bpin{all:unset;position:absolute;right:var(--tl-x);bottom:var(--tl-bot);width:var(--size-pill);height:var(--size-pill);display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .15s;color:var(--cv-fg);z-index:var(--z-tile-controls)}
 .brick .bpin svg{width:var(--size-tick);height:var(--size-tick);fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;transform:rotate(-8deg)}

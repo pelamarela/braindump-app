@@ -1,12 +1,11 @@
 import { useRef, useState } from 'react'
 import { L } from '../core/start.js'
 import { Ic, AreaMark } from '../common/bits.jsx'
-import { AddTask } from '../home/Home.jsx'
-import { cover } from '../home/Brick.jsx'
+import { AddIn, AddTask, Circle, Mark, words } from '../lists/ListCard.jsx'
 import { Pop } from '../gifts/Pop.jsx'
 import { openListMenu } from '../common/ItemMenu.jsx'
 import { OWN, allLists, allTasks, keyOf, newList } from '../lists/data.js'
-import { addRem, connectRem, hourOf, idOf, rem, remSettings, tickOf, useRem } from '../rem/data.js'
+import { connectRem, hourOf, idOf, rem, remSettings, tickOf, useRem } from '../rem/data.js'
 
 // The Tasks page. On the left every task list, wherever it was made (lists/data.js): All, braindump's loose tasks, the
 // lists from Areas, the Apple Reminders lists. On the right the chosen one, grouped Overdue / Today / Later, done ones
@@ -14,10 +13,6 @@ import { addRem, connectRem, hourOf, idOf, rem, remSettings, tickOf, useRem } fr
 // onto a list. Right click on a task or a list (or the list's "…") opens its menu: common/ItemMenu.jsx.
 // Ticking, adding (Enter), "Show done", opening, dragging and picking several are handled by the shared handlers on the
 // middle area; for reminders by rem/RemHost.jsx.
-
-const EMOJI = /\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/u
-const words = l => l.icon ? l.name : l.name.replace(EMOJI, '').trim()
-const Mark = ({ l, px }) => l.icon ? <Ic n={l.icon} px={px} /> : <span className="tkem">{(l.name.match(EMOJI) || [''])[0]}</span>
 
 function TaskRow({ i, l }) {
   const X = L(), S = X.S
@@ -36,15 +31,6 @@ function TaskRow({ i, l }) {
       <span className="tkdue">{du && !i.done && <span className={'tdue ' + du.cls}>{du.txt.replace(' ' + new Date().getFullYear(), '')}{hour && ' ' + hour}</span>}</span>
     </div>
   )
-}
-
-// a new task in one list
-function AddIn({ l }) {
-  const label = 'Add a task to ' + l.name
-  const add = e => { const v = e.target.value.trim(); if (e.key !== 'Enter' || !v) return; e.target.value = ''; addRem(l.id, v) }
-  return <div className="addt"><span className="tcheck ghost"></span>{l.kind === 'rem'
-    ? <input placeholder="Add a task" aria-label={label} autoComplete="off" onKeyDown={add} />
-    : <input data-listin={l.id} placeholder="Add a task" aria-label={label} autoComplete="off" />}</div>
 }
 
 function Connect() {
@@ -81,7 +67,7 @@ export default function Tasks() {
     const on = l === x, drop = x.kind === 'rem' ? (x.writable ? { 'data-dropremlist': x.id } : {}) : { 'data-droplist': x.id || '' }
     return (
       <button key={x.key} className={on ? 'on' : ''} aria-pressed={on} aria-label={`${x.name}, ${left(x)}`} data-list={x.key} {...drop} onClick={() => go(x.key)}>
-        <span className={'tkb1 ' + (x.item ? cover(x.item) : '')} style={x.shade && { '--cv-bg': `var(--${x.shade}-light)` }}><Mark l={x} px={16} /></span>
+        <Circle l={x} />
         <b>{words(x)}</b><em>{left(x)}</em>
       </button>
     )

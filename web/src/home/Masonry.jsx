@@ -20,7 +20,7 @@ const place = (ids, heights, n, gap, lead, span) => {
   return cols.map(c => c.ids)
 }
 
-export default function Masonry({ items, canDrag, still, lead, min, wide }) {
+export default function Masonry({ items, canDrag, lead, min, wide }) {
   const X = L(), span = wide ? 2 : 1
   const ref = useRef(null)
   const [n, setN] = useState(0)
@@ -68,7 +68,7 @@ export default function Masonry({ items, canDrag, still, lead, min, wide }) {
         <div className="mcol" key={c}>
           {lead && !wide && c === 0 && <div className="mlead">{lead}</div>}
           {lead && wide && c < 2 && <div aria-hidden="true" style={{ height: leadH }}></div>}
-          {col.map(id => byId.get(id) && <Brick key={id} i={byId.get(id)} still={still} eager onImg={onImg} draggable={canDrag && canDrag(byId.get(id))} />)}
+          {col.map(id => byId.get(id) && <Brick key={id} i={byId.get(id)} eager onImg={onImg} draggable={canDrag && canDrag(byId.get(id))} />)}
         </div>
       ))}
     </div>

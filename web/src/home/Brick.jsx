@@ -1,5 +1,7 @@
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
+import { listByKey } from '../lists/data.js'
+import { ListCard } from '../lists/ListCard.jsx'
 
 // The item tile (23 Dec 2026): one coloured, shaped card for every kind of item, used on Home and in the
 // whole Library. Title, then a preview of what is inside, then the Area as a pill and the date.
@@ -108,49 +110,12 @@ function Rows({ rows }) {
   )
 }
 
-// a list you can work in (opened Areas): tick, drag and add tasks right in the tile
-const MANY = 20
-function LiveList({ i }) {
-  const X = L(), S = X.S, big = S.lexp.has(i.id)
-  const open = X.listTasks(i.id).filter(x => !x.done).sort(X.taskOrder), cut = big ? open : open.slice(0, MANY)
-  return (
-    <div className="tlrows tllive">
-      {cut.map(x => {
-        const du = x.due ? X.dueInfo(x.due) : null
-        return (
-          <div key={x.id} className="tlrow" data-id={x.id} draggable>
-            <button className="tcheck" data-tick={x.id} aria-label={'Done: ' + x.title}></button>
-            <span>{x.title}{du && <small>{du.txt}</small>}</span>
-          </div>
-        )
-      })}
-      {open.length > MANY && <button className="tlmore" data-lexp={i.id} aria-expanded={big}>{big ? 'Show less' : `${open.length - MANY} more`}</button>}
-      <label className="tladd"><i></i><input data-listin={i.id} placeholder="Add a task" aria-label={'Add a task to ' + i.title} autoComplete="off" /></label>
-    </div>
-  )
-}
-
-function Preview({ i, src, still, live }) {
-  const X = L(), S = X.S
+function Preview({ i, src }) {
+  const X = L()
   if (i.kind === 'board') return <Drawing i={i} />
   if (i.kind === 'todo') {
     const du = i.due && !i.done ? X.dueInfo(i.due) : null
     return du ? <div className="tldue">{'Due ' + (/^[A-Z][a-z]+$/.test(du.txt) ? du.txt.toLowerCase() : du.txt)}</div> : null
-  }
-  if (i.kind === 'list' && live) return <LiveList i={i} />
-  if (i.kind === 'list') {
-    const open = X.listTasks(i.id).filter(x => !x.done).sort(X.taskOrder)
-    if (!open.length) return <div>No open tasks</div>
-    if (still) return <Rows rows={open} />
-    const big = S.lexp.has(i.id)
-    return (
-      <div className="tlrows">
-        {big
-          ? open.map(x => <div key={x.id} className="tlrow"><button className="tcheck" data-tick={x.id} aria-label={'Done: ' + x.title}></button><span>{x.title}</span></div>)
-          : open.slice(0, 3).map(x => <div key={x.id} className="tlrow"><i></i><span>{x.title}</span></div>)}
-        {open.length > 3 && <button className="tlmore" data-lexp={i.id} aria-expanded={big}>{big ? 'Show less' : `${open.length - 3} more`}</button>}
-      </div>
-    )
   }
   if (src) return null
   if (i.kind === 'bookmark') { const w = i.brand || site(i.url); return w ? <span className="tllink">{w}</span> : null }
@@ -158,20 +123,19 @@ function Preview({ i, src, still, live }) {
   return body ? <NotePreview body={body} title={i.title} /> : null
 }
 
-// in an opened Area a list keeps a plain shape and full rows, so it reads as a list
-function Inner({ i, eager, onImg, still, live }) {
+function Inner({ i, eager, onImg }) {
   const X = L()
   const src = i.kind === 'board' ? null : X.thumbSrc(i)
   const as = X.areasOf(i).filter(a => X.areaById(a))
   return (
     <>
-      <Bg s={live ? 'plain' : look(i).s} />
+      <Bg s={look(i).s} />
       <div className={'tltitle' + (i.kind === 'todo' && i.done ? ' isdone' : '')}>
         {i.kind === 'todo' && <button className={'tcheck' + (i.done ? ' done' : '')} data-tick={i.id} aria-label={'Done: ' + i.title}></button>}
         <h3>{i.title}</h3>
       </div>
       {src && <img className="tlpic" src={src} alt="" loading={eager ? 'eager' : 'lazy'} onLoad={onImg} />}
-      <Preview i={i} src={src} still={still} live={live} />
+      <Preview i={i} src={src} />
       <div className="tlfoot">
         {as.length > 0 && <span className="tlarea"><span>{X.areaName(as[0])}</span></span>}
         {as.length > 1 && <span title={as.slice(1).map(a => X.areaName(a)).join(', ')}>{'+' + (as.length - 1)}</span>}
@@ -187,31 +151,24 @@ const Pin = ({ i }) => {
   return <button className={'bpin' + (i.pinned ? ' on' : '')} data-pin={i.id} title={i.pinned ? 'Unpin' : 'Pin'} aria-label={i.pinned ? 'Unpin' : 'Pin'}><svg viewBox="0 0 24 24"><path d={X.STAR_PATH} /></svg></button>
 }
 
-// a tile in the Pinterest-style columns; `still` (Home) never opens up inside the tile,
-// `live` (opened Areas) makes a list tile workable and lets tasks be dropped on it
-export default function Brick({ i, eager, onImg, draggable, still, live }) {
-  const S = L().S, picked = S.multi.has(i.id)
+// a tile in the Pinterest-style columns; a task list is a list card, the same everywhere (lists/ListCard.jsx),
+// and `live` (opened Areas) makes it workable and lets tasks be dropped on it
+export default function Brick({ i, eager, onImg, draggable, live }) {
+  const S = L().S, picked = S.multi.has(i.id), l = i.kind === 'list' && listByKey('i:' + i.id)
+  if (l) return <ListCard l={l} live={live} draggable={draggable} />
   return (
-    <div className={'mini brick ' + cover(i) + (live ? ' tl-plain' : shape(i)) + (S.sel === i.id ? ' sel' : '') + (picked ? ' picked' : '')} data-id={i.id} title={live ? undefined : i.title} draggable={draggable || undefined} data-droplist={live ? i.id : undefined}>
+    <div className={'mini brick ' + cover(i) + shape(i) + (S.sel === i.id ? ' sel' : '') + (picked ? ' picked' : '')} data-id={i.id} title={i.title} draggable={draggable || undefined}>
       <span className="pick">{picked ? '✓' : ''}</span>
       <Pin i={i} />
-      <Inner i={i} eager={eager} onImg={onImg} still={still} live={live} />
+      <Inner i={i} eager={eager} onImg={onImg} />
     </div>
   )
 }
 
-// naming a new list, as the first tile of the Area
-export const NewListTile = () => (
-  <div className="mini brick cv-1 tl-plain mhead">
-    <span className="tlbg" aria-hidden="true"></span>
-    <input id="newlistin" placeholder="List name" aria-label="New list name" autoComplete="off" />
-    <button className="tlsave" data-savelist="">Save list</button>
-  </div>
-)
-
 // a tile in the even Grid: shows when searching, in New and in Imported
 export function Card({ i, draggable }) {
-  const S = L().S, picked = S.multi.has(i.id)
+  const S = L().S, picked = S.multi.has(i.id), l = i.kind === 'list' && !i.in_import && listByKey('i:' + i.id)
+  if (l) return <ListCard l={l} draggable={draggable} cls="card" />
   return (
     <div className={'card brick ' + cover(i) + shape(i) + (S.sel === i.id ? ' sel' : '') + (picked ? ' picked' : '')} data-id={i.id} draggable={draggable || undefined}>
       <span className="pick">{picked ? '✓' : ''}</span>

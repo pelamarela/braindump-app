@@ -3,7 +3,7 @@ import { L } from '../core/start.js'
 import { Pop } from '../gifts/Pop.jsx'
 import When from '../cal/When.jsx'
 import { deleteRem, isRem, openRem, remById, saveRem } from '../rem/data.js'
-import { allLists, allTasks, deleteList, keyOf, listByKey, renameList, setList } from '../lists/data.js'
+import { allLists, allTasks, areasOfList, deleteList, keyOf, listByKey, renameList, setList } from '../lists/data.js'
 
 // Right click, one menu for the whole app: any item (a tile, a row, a pinned pill), any task (braindump's or a reminder,
 // on every page and inside an opened list) and any task list. Gifts, Shopping, boards and guidebooks keep their own.
@@ -45,6 +45,15 @@ export default function ItemMenu() {
       ]
     }
 
+    // every Area with a check where the list shows; it stays open, so several can be picked
+    const pickAreas = (X, key, at) => {
+      const l = listByKey(key), now = l && areasOfList(l); if (!l) { setPop(null); return }
+      setPop({ ...at, hold: true, label: 'Show in Areas', items: X.areaRows().map(({ a, d }) => ({
+        label: a.name, svg: X.folderSVG(a), depth: d, on: now.includes(a.id), keep: true,
+        act: async () => { await setList(l, { areas: now.includes(a.id) ? now.filter(x => x !== a.id) : [...now, a.id] }); pickAreas(X, key, at) },
+      })) })
+    }
+
     const forList = (X, l, at) => {
       const n = allTasks().filter(i => !i.done && keyOf(i) === l.key).length, tasks = n === 1 ? '1 task' : `${n} tasks`, by = l.item && hidingArea(X, l.item)
       const fixed = l.kind === 'own' || !l.writable
@@ -54,6 +63,7 @@ export default function ItemMenu() {
         by ? { label: `Hidden from Home with ${by.name}`, icon: 'house', muted: true, act: () => {} }
           : { label: 'Show on Home', icon: 'house', on: !l.offHome, act: () => setList(l, { off_home: !l.offHome }) },
         { label: 'Show in Tasks', icon: 'list-checks', on: !l.offTasks, act: () => setList(l, { hide_tasks: !l.offTasks }) },
+        ...(l.kind === 'own' ? [] : [{ label: 'Show in Areas', icon: 'folder', on: areasOfList(l).length > 0, keep: true, act: () => pickAreas(X, l.key, at) }]),
         ...(l.item ? [pin(X, l.item)] : []),
         ...(fixed ? [] : [{ label: 'Delete', icon: 'trash-2', danger: true, sure: !n ? undefined : l.kind === 'rem' ? `Delete with ${tasks}?` : `Delete and keep ${tasks}?`, act: () => deleteList(l) }]),
       ]

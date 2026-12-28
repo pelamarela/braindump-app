@@ -247,6 +247,7 @@ async function handleApi(req, res, url) {
     const b = await readJson(req), f = {};
     if (typeof b.id !== 'string' || !b.id || b.id.length > 200) throw new HttpError(400, 'Unknown list');
     for (const k of ['off_home', 'hide_tasks']) if (k in b) f[k] = !!b[k];
+    if (Array.isArray(b.areas)) f.areas = [...new Set(b.areas.map(Number))].filter(areaExists);
     return send(res, 200, { listPrefs: store.setListPrefs(b.id, f) });
   }
 
@@ -284,6 +285,7 @@ async function handleApi(req, res, url) {
       const b = await readJson(req), f = {};
       if ('name' in b) f.name = giftName(b.name);
       if ('month' in b) f.month = giftMonth(b.month);
+      if ('done' in b) f.done = !!b.done;
       return send(res, 200, { giftBlocks: store.updateGiftBlock(id, f) });
     }
     if (m === 'DELETE') return send(res, 200, { giftBlocks: store.deleteGiftBlock(id) });

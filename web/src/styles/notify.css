@@ -1,0 +1,32 @@
+/* Notifications page (web/src/notify). It uses the full width and has no floating bar (she asked, 28 Dec 2026). */
+body.notifypage :is(.top,#float){display:none}
+body.notifypage .content{padding-bottom:var(--space-24)}
+.npage>header{display:flex;align-items:center;justify-content:space-between;height:var(--size-control);margin-bottom:var(--space-16)}
+.npage h1{margin:0;font:var(--text-page-title)}
+.npage>h2{margin:var(--space-24) 0 var(--space-8);font:var(--text-card-title)}
+.npage .ghost{font:var(--text-button)}
+.npage .ghost:hover:not(:disabled){background:var(--soft)}
+.npage .ghost:disabled{color:var(--muted);cursor:default}
+.npage section{border-bottom:1px solid var(--hair)}
+.nrow{display:flex;align-items:center;gap:var(--space-12);min-height:56px;font:var(--text-body)}
+.nrow:has(.tkb1){min-height:64px}
+.nrow>b{flex:1;min-width:0;font-weight:500}
+.nrow>span:not([class]){color:var(--muted)}
+.nchips{display:flex;flex-wrap:wrap;gap:var(--space-8);padding:0 0 var(--space-16) 44px}
+.nchip{display:inline-flex;align-items:center;gap:var(--space-8);height:var(--size-row);padding:0 var(--space-12);border:1px solid var(--line);border-radius:var(--radius-round);background:var(--card);color:var(--muted);font:var(--text-body);white-space:nowrap}
+.nchip[aria-pressed=true]{border-color:var(--soft);background:var(--soft);color:var(--ink)}
+.nchip:hover{border-color:var(--focus)}
+.nsel{flex:none;display:inline-flex}
+.nsel.w1{width:112px}.nsel.w2{width:136px}.nsel.w3{width:224px}
+.nsel select{box-sizing:border-box;width:100%;height:var(--size-control);padding:0 var(--space-32) 0 var(--space-16);border:1px solid var(--line);border-radius:var(--radius-ui);appearance:none;background:var(--card) url(/icons/chevron-down.svg) no-repeat right 12px center/14px;font:var(--text-body);cursor:pointer}
+.nsel select:hover{background-color:var(--soft)}
+.nsw{flex:none;position:relative;box-sizing:border-box;width:40px;height:var(--size-pill);border:var(--stroke-control) solid var(--muted);border-radius:var(--radius-round);background:var(--card)}
+.nsw::after{content:"";position:absolute;top:50%;left:4px;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--muted);transition:transform .15s ease-out}
+.nsw[aria-checked=true]{border-color:var(--ink);background:var(--ink)}
+.nsw[aria-checked=true]::after{background:var(--card);transform:translateX(15px)}
+.noff :is(select,.nchip){color:var(--muted)}
+.side .nfy{color:var(--ink);border-radius:var(--radius-row)}
+.side .nfy .ic{color:var(--ink)}
+.side .nfy:is(:hover,.on){background:var(--soft)}
+.nfy+.mng{margin-top:0}
+@media (prefers-reduced-motion:reduce){.nsw::after{transition:none}}

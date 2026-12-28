@@ -96,7 +96,7 @@ button.gpill:hover{background:var(--hair)!important}
 .gdragging{opacity:.4}
 
 /* menus */
-.gpop{position:fixed;z-index:var(--z-bulk);background:var(--card);border:var(--stroke-line) solid var(--hair);border-radius:var(--radius-ui);box-shadow:var(--shadow-pop);padding:var(--space-4);min-width:calc(var(--size-side) - var(--space-32) - var(--space-12));max-width:calc(100vw - var(--space-16));font:var(--text-body);color:var(--ink)}
+.gpop{position:fixed;box-sizing:border-box;max-height:calc(100vh - var(--space-16));overflow-y:auto;z-index:var(--z-bulk);background:var(--card);border:var(--stroke-line) solid var(--hair);border-radius:var(--radius-ui);box-shadow:var(--shadow-pop);padding:var(--space-4);min-width:calc(var(--size-side) - var(--space-32) - var(--space-12));max-width:calc(100vw - var(--space-16));font:var(--text-body);color:var(--ink)}
 .gpop > button{display:flex;align-items:center;gap:var(--space-8);width:100%;height:var(--size-row);padding:0 var(--space-12);border:0;background:none;border-radius:var(--radius-row);font:inherit;color:inherit;cursor:pointer;text-align:left}
 .gpop > button:hover,.gpop > button:focus-visible{background:var(--soft);outline:0}
 .gpop > button .ic{color:var(--muted)}

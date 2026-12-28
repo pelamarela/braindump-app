@@ -98,6 +98,7 @@ export default function Side() {
     if (d.act === 'home') { X.goHome(); return }
     if (d.act === 'tasks') { X.goTasks(); return }
     if (d.act === 'calendar') { X.goCal(); return }
+    if (d.act === 'notify') { X.goNotify(); return }
     if (d.act === 'shop') { X.goShop(); return }
     if (d.act === 'gift') { X.goGift(); return }
     X.leaveBoard(); X.closePanel(); S.keepNew.clear(); X.clearFilters()
@@ -229,6 +230,7 @@ export default function Side() {
           ))}
         </div>
       )}
+      <button className={'mng nfy' + (X.isNotify() ? ' on' : '')} title="Notifications" data-act="notify" onClick={() => go({ act: 'notify' })}><Ic n="bell" />Notifications</button>
       <button className="mng" title="Manage" data-act="manage" onClick={() => X.openManage()}><Ic n="settings" />Manage</button>
       <Pop pop={pop} close={closePop} />
     </>

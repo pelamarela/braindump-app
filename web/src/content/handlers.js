@@ -152,7 +152,7 @@ export function attachHandlers() {
     const dt = e.target.closest('[data-details]')
     if (dt) { X.openPanel(+dt.dataset.details); return }
     if (e.target.closest('.iwhen')) return // the little calendar on a task
-    if (e.target.closest('.tladd')) return // typing a task into a list tile
+    if (e.target.closest('.addt')) return // typing a task into a list tile
     const card = e.target.closest('[data-id]')
     if (!card) return
     if (S.selMode || e.metaKey || e.ctrlKey || e.shiftKey) { e.preventDefault(); if (!S.selMode) X.enterSelect(); X.pickItem(+card.dataset.id, e.shiftKey); return }

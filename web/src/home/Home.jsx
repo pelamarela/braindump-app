@@ -1,51 +1,39 @@
 import { useEffect, useRef, useState } from 'react'
 import { L } from '../core/start.js'
-import { Ic, AreaMark } from '../common/bits.jsx'
+import { Ic } from '../common/bits.jsx'
 import Masonry from './Masonry.jsx'
 import { cover } from './Brick.jsx'
 import { DayShape } from './DayShape.jsx'
 import { DAYS, addDays, eventsOn, fullOn, hourOn, keyOf, mon3, useCal, weekStart } from '../cal/data.js'
 import { Away } from '../cal/Away.jsx'
 import { EventCard, EventForm, draftOf } from '../cal/Event.jsx'
-import { offHome as listOff, openOnHome } from '../lists/data.js'
+import { groceries, keyOf as keyOfList, offHome as listOff, openOnHome } from '../lists/data.js'
+import { AddTask, ListCard, TaskLine } from '../lists/ListCard.jsx'
 import { hourOf, idOf, rem, tickOf, useRem } from '../rem/data.js'
-import { ListMark } from '../rem/RemHost.jsx'
-import When, { under } from '../cal/When.jsx'
+import When from '../cal/When.jsx'
 
 // Home, Focused: what has no day yet on the left (the task list, then the newest items), the week on the right.
 // Drag anything onto a day to give it that date (its `due`); drop it back on the left to clear the date.
 // The drop itself is handled by the shared handler on the middle area (data-dropday), which then asks this
 // to redraw. Ticking, adding a task (Enter) and pinning are handled there too.
 
-export const AddTask = () => (
-  <div className="addt"><span className="tcheck ghost"></span><input id="taskin" placeholder="Add a task" aria-label="Add a task" autoComplete="off" /></div>
-)
-
-// the task list as one tile: tick, title, a dot per Area (its name opens on hover), a date, and a row to add one
-export function TaskTile({ tasks, setWhen }) {
-  const X = L()
+// What Home shows on top, in Focused and in All: the task list, and under it the groceries as a list of their own
+export function HomeLists({ tasks, setWhen, open, toggle }) {
+  const g = groceries(), apart = g && !g.offHome, mine = i => apart && keyOfList(i) === g.key
   return (
-    <div className="ilist">
-      {tasks.map(i => {
-        const du = X.dueInfo(i.due)
-        const tail = <>
-          {i.rem ? <span className="tarea" style={{ '--ac': i.l.color }}><ListMark l={i.l} px={12} /><span className="tn">{i.l.name}</span></span>
-            : X.areasOf(i).filter(a => X.areaById(a)).map(a => <span key={a} className="tarea" style={{ '--ac': X.areaColor(a) }}><AreaMark id={a} px={12} /><span className="tn">{X.areaName(a)}</span></span>)}
-        </>
-        return (
-          <div key={i.id} className="irow" {...idOf(i)} draggable title={i.title}>
-            <button className="tcheck" {...tickOf(i)} aria-label={'Done: ' + i.title}></button>
-            <span className="inm">{i.title}</span>
-            {du && <span className={'tdue ' + du.cls}>{du.txt}</span>}
-            {tail}
-            {/* on hover the same things with their names and the calendar, over the end of the row, so the row never changes height */}
-            <span className="iov">{tail}<button className="iwhen" aria-label={'Set a date: ' + i.title} title="Set a date" onClick={e => setWhen({ id: i.id, rect: under(e.currentTarget.closest('.irow')) })}><Ic n="calendar" px={16} /></button></span>
-          </div>
-        )
-      })}
-      <AddTask />
+    <div className="hlists">
+      <div className="ilist">
+        {tasks.filter(i => !mine(i)).map(i => <TaskLine key={i.id} i={i} setWhen={setWhen} />)}
+        <AddTask />
+      </div>
+      {apart && <ListCard l={g} tasks={tasks.filter(mine)} fold={{ open, toggle }} />}
     </div>
   )
+}
+// closed when the app opens; it stays open while you go from page to page
+export function useGroceries() {
+  const S = L().S, [open, set] = useState(!!S.groOpen)
+  return { open, toggle: () => { S.groOpen = !open; set(!open) } }
 }
 
 const FLOWER = 'M71.3 30.7A29 29 0 0 1 128.7 30.7A29 29 0 0 1 169.3 71.3A29 29 0 0 1 169.3 128.7A29 29 0 0 1 128.7 169.3A29 29 0 0 1 71.3 169.3A29 29 0 0 1 30.7 128.7A29 29 0 0 1 30.7 71.3A29 29 0 0 1 71.3 30.7Z'
@@ -117,7 +105,7 @@ function Week({ off, setOff }) {
 
 export default function Home() {
   const X = L(), S = X.S
-  const [off, setOff] = useState(0), [when, setWhen] = useState(null)
+  const [off, setOff] = useState(0), [when, setWhen] = useState(null), gro = useGroceries()
   useRem()
   // no day yet; a task whose day passed before this week comes back here, so it is never lost
   const monday = keyOf(weekStart(new Date()))
@@ -126,7 +114,7 @@ export default function Home() {
   return (
     <div className="foc">
       <section className="inb" aria-label="Inbox" data-dropday="">
-        <Masonry items={recent} canDrag={() => true} still min={252} lead={<TaskTile tasks={tasks} setWhen={setWhen} />} />
+        <Masonry items={recent} canDrag={() => true} min={252} lead={<HomeLists tasks={tasks} setWhen={setWhen} {...gro} />} />
       </section>
       <Week off={off} setOff={setOff} />
       {when && <When key={when.id} id={when.id} rect={when.rect} close={() => setWhen(null)} />}

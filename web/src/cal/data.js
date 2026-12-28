@@ -98,6 +98,13 @@ function once(list) {
 // With anything more in the name ("Out of office, dentist") it stays a normal event.
 const isAway = e => /^(ooo|out of (the )?office|odsot(en|na|nost))$/.test(plain(e.title).replace(/[^a-z ]/g, '').trim())
 
+// for the banners (notify/data.js): the same birthday once, and no "Out of office"
+export function tidy(events, calendars) {
+  const by = new Map(calendars.map((c, k) => [c.id, { ...c, icon: iconFor(c, k) }])), days = new Map()
+  events.filter(e => by.has(e.cal) && !isAway(e)).forEach(e => { const k = firstDay(e); days.set(k, [...(days.get(k) || []), { ...e, c: by.get(e.cal) }]) })
+  return [...days.values()].flatMap(once)
+}
+
 const allOn = k => cal.events.filter(e => shown(e.cal) && covers(e, k)).sort(order(k))
 export const eventsOn = k => once(allOn(k).filter(e => !isAway(e)))
 export const awayOn = k => allOn(k).filter(isAway)

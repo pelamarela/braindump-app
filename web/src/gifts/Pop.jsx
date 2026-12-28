@@ -31,7 +31,7 @@ export function Pop({ pop, close }) {
     const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close() } }
     const scroll = e => { if (ref.current && !ref.current.contains(e.target)) close() }
     document.addEventListener('pointerdown', out, true); document.addEventListener('keydown', key, true); document.addEventListener('scroll', scroll, true)
-    const f = ref.current && ref.current.querySelector('input,button'); if (f) f.focus({ preventScroll: true })
+    const f = ref.current && ref.current.querySelector('input,button'); if (f && !(pop.hold && ref.current.contains(document.activeElement))) f.focus({ preventScroll: true })
     return () => { document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', key, true); document.removeEventListener('scroll', scroll, true) }
   }, [pop, close])
   if (!pop) return null
@@ -39,7 +39,7 @@ export function Pop({ pop, close }) {
   return createPortal(
     <div className="gpop" ref={ref} style={style} role={pop.items ? 'menu' : 'dialog'} aria-label={pop.label || 'Menu'}>
       {pop.rename ? <NameForm form={pop.rename} close={close} /> : pop.edit ? <GiftForm item={pop.edit} close={close} /> : pop.form ? <OccForm form={pop.form} close={close} /> : pop.items.map((it, k) => (
-        <button key={k} role="menuitem" className={(it.danger && sure === k ? 'sure' : '') + (it.muted ? ' muted' : '')} onClick={() => {
+        <button key={k} role="menuitem" className={(it.danger && sure === k ? 'sure' : '') + (it.muted ? ' muted' : '')} style={it.depth ? { paddingLeft: 12 + it.depth * 20 } : undefined} onClick={() => {
           if (it.danger && sure !== k) { setSure(k); return }
           if (!it.keep) close()
           it.act()
