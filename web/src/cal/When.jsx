@@ -9,7 +9,7 @@ export const euDate = k => { const d = dayOf(k); return `${d.getDate()}. ${d.get
 // just below what was clicked, on the same left edge
 export const under = el => { const b = el.getBoundingClientRect(); return { left: b.left, right: b.left - 8, top: b.bottom + 8, bottom: b.bottom } }
 
-export default function When({ id, rect, close, changed }) {
+export default function When({ id, rect, close, changed, dateOnly }) {
   const X = L(), i = X.item(id), today = X.todayStr()
   const [, redraw] = useReducer(x => x + 1, 0)
   const [at, setAt] = useState(() => { const d = dayOf((i && i.due) || today); return new Date(d.getFullYear(), d.getMonth(), 1) })
@@ -21,9 +21,9 @@ export default function When({ id, rect, close, changed }) {
   for (let d = from; d <= last || days.length % 7; d = addDays(d, 1)) days.push(d)
   return (
     <Float rect={rect} label={'When: ' + i.title} close={close}>
-      <div className="ksg whz" role="group" aria-label="Horizon">
+      {!dateOnly && <div className="ksg whz" role="group" aria-label="Horizon">
         {X.S.horizons.map(h => { const on = i.horizon_id === h.id; return <button key={h.id} className={on ? 'on' : ''} aria-pressed={on} onClick={() => { save({ horizon_id: on ? null : h.id }); redraw() }}>{h.name}</button> })}
-      </div>
+      </div>}
       <div className="whm">
         <b>{MONTHS[at.getMonth()]} {at.getFullYear()}</b>
         <button className="kib" aria-label="Previous month" onClick={() => step(-1)}><Ic n="chevron-left" px={16} /></button>

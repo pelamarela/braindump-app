@@ -1,3 +1,4 @@
+import TagInput from '../common/TagInput.jsx'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { L } from '../core/start.js'
 import { Ic, AreaMark } from '../common/bits.jsx'
@@ -38,49 +39,57 @@ export function Chips() {
 
 export const Pop = ({ opts, cur }) => opts.map(([v, t]) => <button key={v} data-val={v}>{t}{cur === v && <span className="tick">✓</span>}</button>)
 
+// a name you can type in: it follows the data, but never while you are in the field
+function Name({ v, ...rest }) {
+  const el = useRef(null)
+  useLayoutEffect(() => { if (el.current !== document.activeElement) el.current.value = v }, [v])
+  return <input ref={el} defaultValue={v} {...rest} />
+}
+
+// The Manage page (opens like Notifications). Its clicks and dragging are in content/pageHandlers.js.
 export function Manage() {
   const X = L(), S = X.S
   return (
-    <>
-      <div className="mrow" style={{ margin: '0 0 14px' }}><strong style={{ fontSize: 16 }}>Manage</strong><button className="ghost" id="mdone" type="button">Done</button></div>
-      <h3>Areas</h3>
+    <div className="npage mpage">
+      <header><h1>Manage</h1></header>
+      <h2>Areas</h2>
       {X.areaRows(true).map(({ a, d }) => (
         <div key={a.id} className={'ed ' + (d ? 'sub' : '')} data-row={a.id} style={d > 1 ? { paddingLeft: 22 * d } : undefined}>
           <span className="grip" data-grip={a.id} title="Drag to move">⋮⋮</span>
           <button className="cmark" data-mfold={a.id} title="Folder" aria-label={'Folder for ' + a.name}><AreaMark id={a.id} px={24} /></button>
-          <input key={a.name} data-an={a.id} aria-label="Area name" defaultValue={a.name} />
+          <Name v={a.name} data-an={a.id} aria-label="Area name" />
           <button className={'pinb ' + (a.pinned ? 'on' : '')} data-pin={'area:' + a.id} title="Pin to top of sidebar" aria-label={'Pin ' + a.name} aria-pressed={a.pinned ? 'true' : 'false'}><Pin /></button>
           {a.kind !== 'brand' && <button className="x" data-sub={a.id} title="Add sub-area" aria-label={'Add sub-area to ' + a.name}><Ic n="plus" px={15} /></button>}
           <button className="x" data-rma={a.id} aria-label={'Remove area ' + a.name}><Ic n="x" px={14} /></button>
         </div>
       ))}
       <button className="add" data-addarea="">Add area</button><button className="add" data-sortareas="">Sort A–Z</button>
-      <h3>Horizons</h3>
+      <h2>Horizons</h2>
       {S.horizons.map(x => (
         <div key={x.id} className="ed" data-hrow={x.id}>
           <span className="grip" data-hgrip={x.id} title="Drag to move">⋮⋮</span>
-          <input key={x.name} data-hn={x.id} aria-label="Horizon name" defaultValue={x.name} />
+          <Name v={x.name} data-hn={x.id} aria-label="Horizon name" />
           <button className={'pinb ' + (x.pinned ? 'on' : '')} data-pin={'hor:' + x.id} title="Pin to top of sidebar"><Pin /></button>
           <button className="x" data-rmh={x.id} aria-label={'Remove horizon ' + x.name}><Ic n="x" px={14} /></button>
         </div>
       ))}
       <button className="add" data-addhor="">Add horizon</button>
-      <h3>Tags</h3>
+      <h2>Tags</h2>
       {S.tags.map(t => (
         <div key={t.id} className="ed" data-trow={t.id}>
           <span className="grip" data-tgrip={t.id} title="Drag to move">⋮⋮</span>
           <span className={'tdot pill ' + X.tagClass(t.name)}></span>
-          <input key={t.name} data-tn={t.id} aria-label="Tag name" defaultValue={t.name} />
+          <Name v={t.name} data-tn={t.id} aria-label="Tag name" />
           <button className={'pinb ' + (t.pinned ? 'on' : '')} data-pin={'tag:' + t.id} title="Pin to top of sidebar"><Pin /></button>
           <button className="x" data-rmt={t.id} aria-label={'Remove tag ' + t.name}><Ic n="x" px={14} /></button>
         </div>
       ))}
       <button className="add" data-addtag="">Add tag</button>
-      <h3>Settings</h3>
+      <h2>Settings</h2>
       <div className="imp"><button className="ghost" data-imp="notes">Import Apple Notes</button><button className="ghost" data-impfile="">Import Safari bookmarks…</button><input type="file" id="impfile" accept=".html,.htm,.plist" hidden /></div>
       <p className="res">In Safari: File, Export, Bookmarks. Then pick the file here.</p>
       <p className="res" id="impres" role="status" aria-live="polite"></p>
-    </>
+    </div>
   )
 }
 
@@ -147,8 +156,7 @@ export function BulkPop({ k, list }) {
     return (
       <>
         <h6>{`Add a tag to ${n}`}</h6>
-        <input id="btag" list="btags" placeholder="Tag name, press Enter" aria-label="Tag name" />
-        <datalist id="btags">{S.tags.map(t => <option key={t.name} value={t.name} />)}</datalist>
+        <TagInput id="btag" has={Object.keys(cnt).filter(t => cnt[t] === n)} add={t => document.getElementById('bpop').dispatchEvent(new CustomEvent('addtag', { detail: t }))} />
         {Object.keys(cnt).length > 0 && <><h6>Remove</h6><div className="bt">{Object.keys(cnt).sort().map(t => <span key={t} className={'tag pill ' + X.tagClass(t)}>{t + ' '}<small>{cnt[t]}</small><button data-rmtag={t}><Ic n="x" px={14} /></button></span>)}</div></>}
       </>
     )
@@ -163,4 +171,3 @@ export const AddAreaOptions = ({ areas }) => {
   return <><option value="">{areas.length ? 'Add area' : 'Claude chooses'}</option>{X.areaRows().filter(({ a }) => !areas.includes(a.id)).map(({ a, d }) => <option key={a.id} value={a.id}>{'— '.repeat(d) + a.name}</option>)}</>
 }
 export const HorizonOptions = () => <><option value="">None</option>{L().S.horizons.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</>
-export const TagOptions = () => L().S.tags.map(t => <option key={t.name} value={t.name} />)

@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { L } from '../core/start.js'
 import { RteBar } from '../panel/Panel.jsx'
-import { AddPills, AddAreaOptions, HorizonOptions, TagOptions } from '../extras/Extras.jsx'
+import TagInput, { clean } from '../common/TagInput.jsx'
+import { Ic } from '../common/bits.jsx'
+import { AddPills, AddAreaOptions, HorizonOptions } from '../extras/Extras.jsx'
 
 // Add: a note, a to-do or a board. The note box still uses the shared note editor engine.
 const ic = (name, size) => ({ '--i': `url(/icons/${name}.svg)`, width: size, height: size })
@@ -15,8 +17,9 @@ export default function Add({ api }) {
   const [open, setOpen] = useState(false)
   const [kind, setKindS] = useState('note')
   const [areas, setAreas] = useState([])
+  const [tags, setTags] = useState([]), [round, setRound] = useState(0)
   const kindNow = useRef('note'), areasNow = useRef([]), full = useRef(false), keep = useRef({ html: '', text: '' }), rteState = useRef({ body: '' }), wired = useRef(false), rec = useRef(null)
-  const title = useRef(null), ed = useRef(null), text = useRef(null), wrap = useRef(null), area = useRef(null), hor = useRef(null), tags = useRef(null), due = useRef(null), mic = useRef(null)
+  const title = useRef(null), ed = useRef(null), text = useRef(null), wrap = useRef(null), area = useRef(null), hor = useRef(null), due = useRef(null), mic = useRef(null)
 
   const rich = () => kindNow.current === 'note'
   const setKind = k => { kindNow.current = k; flushSync(() => setKindS(k)) }
@@ -48,7 +51,8 @@ export default function Add({ api }) {
     const body = k === 'board' ? { kind: k, text: v || X.KIND_NAME.board } : k === 'todo' ? { kind: k, text: v } : ownTitle ? { kind: k, title: ownTitle, text: v } : isUrl(v) ? { url: v } : { text: v }
     if (areasNow.current.length) body.areas = areasNow.current.slice()
     if (hor.current.value) body.horizon_id = +hor.current.value
-    const tagList = tags.current.value.split(',').map(t => t.trim().toLowerCase()).filter(Boolean); if (tagList.length) body.tags = tagList
+    // a word still in the field counts too
+    const left = document.getElementById('addTags').value.trim(), tagList = [...new Set([...tags, ...(left ? [clean(left)] : [])])]; if (tagList.length) body.tags = tagList
     const dueV = k === 'todo' ? due.current.value : ''
     text.current.value = ''; title.current.value = ''; el.innerHTML = ''; rteState.current.body = ''; keep.current = { html: '', text: '' }
     close(); setKind('note')
@@ -71,7 +75,7 @@ export default function Add({ api }) {
     areasNow.current = S.f.area && X.areaById(S.f.area) ? [S.f.area] : []
     flushSync(() => { setAreas(areasNow.current); setOpen(true) })
     hor.current.value = S.f.horizon ? String(S.f.horizon) : ''
-    tags.current.value = S.f.tag && !S.f.imported ? S.f.tag : ''
+    setTags(S.f.tag && !S.f.imported ? [S.f.tag] : []); setRound(r => r + 1) // a new round empties the field
     due.current.value = ''
     focusBox()
   }
@@ -126,8 +130,11 @@ export default function Add({ api }) {
             </div>
             <label>Horizon<select id="addHor" ref={hor}>{ready && <HorizonOptions />}</select></label>
             <label id="addDueWrap" hidden={kind !== 'todo'}>Due<input type="date" id="addDue" ref={due} /></label>
-            <label className="wide">Tags<input id="addTags" ref={tags} placeholder="comma separated" autoComplete="off" list="addTagList" /></label>
-            <datalist id="addTagList">{ready && <TagOptions />}</datalist>
+            <div className="addareas addtags" role="group" aria-label="Tags">
+              <span className="alab">Tags</span>
+              {ready && tags.map(t => <span key={t} className={'tag pill ' + L().tagClass(t)}>{t}<button type="button" aria-label={'Remove tag ' + t} onClick={() => setTags(tags.filter(x => x !== t))}><Ic n="x" px={14} /></button></span>)}
+              {ready && <TagInput key={round} id="addTags" has={tags} add={t => setTags(l => l.includes(t) ? l : [...l, t])} />}
+            </div>
           </div>
           <button className="ghost" id="mic" ref={mic} aria-label="Dictate" type="button" style={SR ? undefined : { display: 'none' }} onClick={dictate}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg></button>
           <button className="btn" id="addSave" onClick={save}>Save</button>

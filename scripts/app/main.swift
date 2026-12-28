@@ -29,11 +29,15 @@ class Delegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDeleg
     var server: Process?
     let calendar = CalendarBridge(host: url.host!)
 
+    // before the app has started, so a click on a banner that opens it is not lost
+    func applicationWillFinishLaunching(_ n: Notification) { Notices.shared.start() }
+
     func applicationDidFinishLaunching(_ n: Notification) {
         let conf = WKWebViewConfiguration()
         conf.userContentController.addScriptMessageHandler(calendar, contentWorld: .page, name: "calendar")
         web = WKWebView(frame: .zero, configuration: conf)
         calendar.web = web
+        Notices.shared.web = web
         web.uiDelegate = self
         web.navigationDelegate = self
         web.allowsBackForwardNavigationGestures = true
@@ -91,6 +95,8 @@ class Delegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDeleg
         let panel = NSOpenPanel(); panel.allowsMultipleSelection = p.allowsMultipleSelection
         panel.begin { completionHandler($0 == .OK ? panel.urls : nil) }
     }
+
+    func webView(_ w: WKWebView, didStartProvisionalNavigation n: WKNavigation!) { Notices.shared.pageGone() }
 
     @objc func reload() { web.reload() }
 

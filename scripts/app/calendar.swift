@@ -21,7 +21,7 @@ final class CalendarBridge: NSObject, WKScriptMessageHandlerWithReply {
         NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: store, queue: .main) { [weak self] _ in
             // one saved event sends several of these
             self?.waiting?.cancel()
-            let w = DispatchWorkItem { self?.web?.evaluateJavaScript("window.__calChanged && window.__calChanged(); window.__remChanged && window.__remChanged()") }
+            let w = DispatchWorkItem { self?.web?.evaluateJavaScript("window.__calChanged && window.__calChanged(); window.__remChanged && window.__remChanged(); window.__ntfChanged && window.__ntfChanged()") }
             self?.waiting = w
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: w)
         }
@@ -52,7 +52,7 @@ final class CalendarBridge: NSObject, WKScriptMessageHandlerWithReply {
                 let png = cutout(d)
                 DispatchQueue.main.async { reply(["png": png?.base64EncodedString() ?? NSNull()] as [String: Any], nil) }
             }
-        default: reminders(op, b, reply)
+        default: op.hasPrefix("ntf") ? Notices.shared.ask(op, b, reply) : reminders(op, b, reply)
         }
     }
 

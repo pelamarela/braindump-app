@@ -152,6 +152,6 @@ button.gpill:hover{background:var(--hair)!important}
 }
 
 /* tag suggestions under the field, in the tags' own colours */
-.tagsug{min-width:0;box-sizing:border-box}
+.tagsug{min-width:0;box-sizing:border-box;z-index:calc(var(--z-bulk) + 2)}
 .tagsug > button.at{background:var(--soft)}
 .tagsug .pill{pointer-events:none}

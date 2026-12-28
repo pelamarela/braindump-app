@@ -261,7 +261,16 @@ async function handleApi(req, res, url) {
       f.list_id = l;
     }
     if ('areas' in b) f.areas = Array.isArray(b.areas) ? [...new Set(b.areas.map(Number))].filter(areaExists) : null;
-    return send(res, 200, { remPrefs: store.setRemPrefs(b.id, f) });
+    if (b.extra && typeof b.extra === 'object' && !Array.isArray(b.extra)) {
+      const x = b.extra, o = f.extra = {};
+      const tags = [...new Set(nameList(x.tags))]; if (tags.length) o.tags = tags;
+      if (x.pinned) o.pinned = true;
+      if (x.horizon_id != null && horizonExists(Number(x.horizon_id))) o.horizon_id = Number(x.horizon_id);
+      for (const k of ['created_at', 'made']) if (Number.isFinite(x[k])) o[k] = x[k];
+      if (typeof x.body === 'string' && x.body) { o.body = x.body; o.plain = String(x.plain || ''); }
+      if (Array.isArray(x.subs) && x.subs.length) o.subs = x.subs.filter(s => s && Number.isInteger(s.id)).map(s => ({ id: s.id, title: String(s.title || ''), body: String(s.body || ''), done: !!s.done }));
+    }
+    return send(res, 200, { remPrefs: store.setRemPrefs(b.id, f), tags: taxonomy().tags });
   }
 
   // ----- Outside links: always the Mac's default browser -----
@@ -590,6 +599,7 @@ async function handleApi(req, res, url) {
       if (target === id || (target !== null && !horizonExists(target))) target = null;
       db.prepare('UPDATE items SET horizon_id = ? WHERE horizon_id = ?').run(target, id);
       db.prepare('DELETE FROM horizons WHERE id = ?').run(id);
+      store.remHorizon(id, target);
       store.reindexAll();
       return send(res, 200, taxonomy());
     }
@@ -616,6 +626,7 @@ async function handleApi(req, res, url) {
       const name = String(b.name || '').trim();
       if (!name) throw new HttpError(400, 'Name needed');
       const other = db.prepare('SELECT id FROM tags WHERE name = ? AND id <> ?').get(name, id);
+      store.remTag(db.prepare('SELECT name FROM tags WHERE id = ?').get(id).name, name);
       if (other) {
         db.prepare('INSERT OR IGNORE INTO item_tags (item_id, tag_id) SELECT item_id, ? FROM item_tags WHERE tag_id = ?').run(other.id, id);
         db.prepare('DELETE FROM tags WHERE id = ?').run(id);
@@ -624,6 +635,7 @@ async function handleApi(req, res, url) {
       return send(res, 200, taxonomy());
     }
     if (m === 'DELETE') {
+      store.remTag(db.prepare('SELECT name FROM tags WHERE id = ?').get(id).name, null);
       db.prepare('DELETE FROM tags WHERE id = ?').run(id);
       store.reindexAll();
       return send(res, 200, taxonomy());

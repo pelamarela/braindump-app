@@ -1,10 +1,9 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { L } from '../core/start.js'
 import { Ic, AreaMark } from '../common/bits.jsx'
 import { cover } from '../home/Brick.jsx'
 import { addRem, idOf, tickOf } from '../rem/data.js'
-import { ListMark } from '../rem/RemHost.jsx'
 import When, { under } from '../cal/When.jsx'
 import { allTasks, areasOfList, keyOf, listByKey } from './data.js'
 
@@ -29,31 +28,54 @@ export function AddIn({ l }) {
     : <input data-listin={l.id} placeholder="Add a task" aria-label={label} autoComplete="off" />}</div>
 }
 
-// one task: tick, title, date, and where it is from (not inside its own list); on hover the names and the calendar.
+// a name you change right in the row (groceries on Home): click it and type. Enter or a click elsewhere saves, Escape
+// takes it back, and an empty name stays as it was. The rest of the item opens with a right click.
+function EditName({ i, on, set }) {
+  const ref = useRef(null), at = useRef(null)
+  useLayoutEffect(() => {
+    if (!on) return
+    const el = ref.current, sel = getSelection(); el.focus()
+    let r = at.current && document.caretRangeFromPoint && document.caretRangeFromPoint(...at.current)
+    if (!r || !el.contains(r.startContainer)) { r = document.createRange(); r.selectNodeContents(el); r.collapse(false) }
+    sel.removeAllRanges(); sel.addRange(r)
+  }, [on])
+  const done = () => {
+    const el = ref.current, v = el.textContent.replace(/\s+/g, ' ').trim(); set(false)
+    if (!v || v === i.title) { el.textContent = i.title; return }
+    L().patch(i.id, { title: v })
+  }
+  const key = e => {
+    if (!on) { if (e.key === 'Enter') { e.preventDefault(); at.current = null; set(true) } return }
+    e.stopPropagation()
+    if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); ref.current.blur() }
+    if (e.key === 'Escape') { e.preventDefault(); ref.current.textContent = i.title; ref.current.blur() }
+  }
+  return <span ref={ref} className="inm ined" role="textbox" tabIndex={0} aria-label={'Name: ' + i.title} contentEditable={on ? 'plaintext-only' : undefined} suppressContentEditableWarning spellCheck={false}
+    onClick={e => { if (!on) { at.current = [e.clientX, e.clientY]; set(true) } }} onKeyDown={key} onBlur={() => on && done()}>{i.title}</span>
+}
+
+// one task: tick, title, date and its Areas; on hover their names and the calendar.
 // `flat` is a list between other tiles: only the tick works, a click opens the list
-export function TaskLine({ i, setWhen, inList, flat }) {
-  const X = L(), du = X.dueInfo(i.due)
+export function TaskLine({ i, setWhen, inList, flat, edit }) {
+  const [on, setOn] = useState(false), X = L(), du = X.dueInfo(i.due)
   const home = inList && i.rem ? listByKey(keyOf(i)) : null, same = home ? areasOfList(home) : []
   const areas = X.areasOf(i).filter(a => X.areaById(a) && !same.includes(a))
-  const tail = inList && !i.rem ? null : !areas.length ? !inList && i.rem && <span className="tarea" style={{ '--ac': i.l.color }}><ListMark l={i.l} px={12} /><span className="tn">{i.l.name}</span></span>
-    : areas.map(a => <span key={a} className="tarea" style={{ '--ac': X.areaColor(a) }}><AreaMark id={a} px={12} /><span className="tn">{X.areaName(a)}</span></span>)
-  // on hover the list always has its name too, "braindump" as much as any other
-  const l = !inList && listByKey(keyOf(i))
-  const from = l && <span className="tarea tfrom" title={l.name} style={{ '--ac': l.color || (l.shade ? `var(--${l.shade}-dark)` : 'var(--ink)') }}><Mark l={l} px={12} /><span className="tn">{words(l)}</span></span>
+  // only its Areas, never the list it is in (she asked, 28 Dec)
+  const tail = (!inList || i.rem) && areas.map(a => <span key={a} className="tarea" style={{ '--ac': X.areaColor(a) }}><AreaMark id={a} px={12} /><span className="tn">{X.areaName(a)}</span></span>)
   return (
-    <div className="irow" {...(flat ? {} : idOf(i))} draggable={!flat || undefined} title={i.title}>
+    <div className="irow" {...(flat ? {} : idOf(i))} draggable={on ? false : !flat || undefined} title={edit ? undefined : i.title}>
       <button className="tcheck" {...tickOf(i)} aria-label={'Done: ' + i.title}></button>
-      <span className="inm">{i.title}</span>
+      {edit ? <EditName key={i.title} i={i} on={on} set={setOn} /> : <span className="inm">{i.title}</span>}
       {du && <span className={'tdue ' + du.cls}>{du.txt}</span>}
       {tail}
       {/* on hover the same things with their names and the calendar, over the end of the row, so the row never changes height */}
-      {!flat && <span className="iov">{from}{(inList || areas.length > 0) && tail}<button className="iwhen" aria-label={'Set a date: ' + i.title} title="Set a date" onClick={e => setWhen({ id: i.id, rect: under(e.currentTarget.closest('.irow')) })}><Ic n="calendar" px={16} /></button></span>}
+      {!flat && <span className="iov">{tail}<button className="iwhen" aria-label={'Set a date: ' + i.title} title="Set a date" onClick={e => setWhen({ id: i.id, rect: under(e.currentTarget.closest('.irow')) })}><Ic n="calendar" px={16} /></button></span>}
     </div>
   )
 }
 
 // A named list as a card. `tasks`: which ones to show (default: all open ones); `fold`: { open, toggle } makes the header
-// open and close it (groceries on Home); `live`: you can work in it (opened Areas), else it shows the first three.
+// open and close it (groceries on Home, drawn as a receipt in the list's own colour, only its name until you open it); `live`: you can work in it (opened Areas), else it shows the first three.
 const MANY = 20
 export function ListCard({ l, tasks, fold, live, draggable, cls = '' }) {
   const X = L(), S = X.S, i = l.item, [when, setWhen] = useState(null), [more, setMore] = useState(false)
@@ -63,15 +85,15 @@ export function ListCard({ l, tasks, fold, live, draggable, cls = '' }) {
   const name = <><Circle l={l} /><b>{words(l)}</b><em>{open.length}</em></>
   const box = i ? { 'data-id': i.id, 'data-droplist': live ? i.id : undefined, draggable: draggable || undefined } : { 'data-list': l.key, 'data-dropremlist': live && l.writable ? l.id : undefined }
   return (
-    <div className={`ilist lcard ${cls}${i ? ' mini' : ''}${i && S.sel === i.id ? ' sel' : ''}${picked ? ' picked' : ''}`} {...box}>
-      {fold ? <button className="lch" aria-expanded={fold.open} aria-label={`${l.name}, ${open.length}`} onClick={fold.toggle}>{name}<Ic n={fold.open ? 'chevron-up' : 'chevron-down'} px={16} /></button>
+    <div style={fold && { '--rc': `var(--${l.shade || 'teal'}-light)`, '--rd': `var(--${l.shade || 'teal'}-dark)` }} className={`ilist lcard ${fold ? 'rcp ' : ''}${cls}${i ? ' mini' : ''}${i && S.sel === i.id ? ' sel' : ''}${picked ? ' picked' : ''}`} {...box}>
+      {fold ? <button className="lch" aria-expanded={fold.open} aria-label={`${l.name}, ${open.length}`} onClick={fold.toggle}><b>{words(l)}</b><em>{open.length}</em><Ic n={fold.open ? 'chevron-up' : 'chevron-down'} px={16} /></button>
         : !i ? <div className="lch">{name}</div>
         : <div className="lch">{name}
           {area && <span className="lca"><AreaMark id={area} px={12} />{X.areaName(area)}</span>}
           <button className={'ib lpin' + (i.pinned ? ' on' : '')} data-pin={i.id} title={i.pinned ? 'Unpin' : 'Pin'} aria-label={i.pinned ? 'Unpin' : 'Pin'}><svg viewBox="0 0 24 24"><path d={X.STAR_PATH} /></svg></button>
           <span className="pick">{picked ? '✓' : ''}</span>
         </div>}
-      {!shut && cut.map(t => <TaskLine key={t.id} i={t} setWhen={setWhen} inList flat={!fold && !live} />)}
+      {!shut && cut.map(t => <TaskLine key={t.id} i={t} setWhen={setWhen} inList flat={!fold && !live} edit={!!fold && l.writable} />)}
       {!shut && open.length > most && <button className="lcm" data-lexp={i ? i.id : undefined} onClick={i ? undefined : () => setMore(!more)} aria-expanded={big}>{big ? 'Show less' : `${open.length - most} more`}</button>}
       {!shut && (fold || live) && l.writable && <AddIn l={l} />}
       {when && createPortal(<When key={when.id} id={when.id} rect={when.rect} close={() => setWhen(null)} />, document.body)}

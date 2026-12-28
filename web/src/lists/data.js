@@ -14,9 +14,13 @@ function hue(hex) {
   const [r, g, b] = [1, 3, 5].map(k => parseInt(String(hex).slice(k, k + 2), 16) / 255), top = Math.max(r, g, b), d = top - Math.min(r, g, b)
   return !d ? 0 : 60 * (top === r ? ((g - b) / d + 6) % 6 : top === g ? (b - r) / d + 2 : (r - g) / d + 4)
 }
+// the groceries are always teal, whatever their colour in Reminders
+const groKey = () => { try { return localStorage.getItem('bd-groceries') } catch { return null } }
 function shades(lists) {
-  const used = new Set(), out = new Map()
+  const used = new Set(), out = new Map(), g = groKey()
+  if (lists.some(l => l.id === g)) { used.add('teal'); out.set(g, 'teal') }
   lists.forEach(l => {
+    if (out.has(l.id)) return
     const h = hue(l.color), near = SHADES.map(([n, x]) => [n, Math.min(Math.abs(x - h), 360 - Math.abs(x - h))]).sort((a, b) => a[1] - b[1]).map(([n]) => n)
     const n = near.find(x => !used.has(x)) || near[0]; used.add(n); out.set(l.id, n)
   })
@@ -68,11 +72,19 @@ export const openOnHome = () => allTasks().filter(i => !i.done && !offHome(i))
 // The groceries list is special: on Home it stands apart from the other tasks, closed until you open it. It is found by its
 // name once and then remembered, so it can be renamed.
 export function groceries() {
-  const all = allLists(); let k = null
-  try { k = localStorage.getItem('bd-groceries') } catch { /* ignore */ }
+  const all = allLists(), k = groKey()
   const l = all.find(x => x.key === k) || all.find(x => x.kind !== OWN && /^\W*(essentials|groceries)\W*$/i.test(x.name))
   if (l && l.key !== k) try { localStorage.setItem('bd-groceries', l.key) } catch { /* ignore */ }
   return l || null
+}
+
+// "essentials" becomes "groceries", in Reminders too (she asked, 28 Dec 2026). Once: a name she gives it later stays.
+export async function nameGroceries() {
+  const l = groceries(), done = 'bd-groceries-named'
+  try { if (!l || l.kind !== 'rem' || !l.writable || localStorage.getItem(done)) return; localStorage.setItem(done, '1') } catch { return }
+  if (!/^\W*essentials\W*$/i.test(l.name)) return
+  await renameList(l, 'groceries')
+  if (listByKey(l.key)?.name !== 'groceries') localStorage.removeItem(done) // it didn't work: again next time
 }
 
 /* ---------- settings of one list ---------- */

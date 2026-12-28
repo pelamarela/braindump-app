@@ -48,7 +48,6 @@ export default function App() {
       <ItemMenu />
       <RemHost />
       <div className="scrim" id="areaScrim"><div className="modal aset" id="areaSet" role="dialog" aria-modal="true" aria-label="Area settings"></div></div>
-      <div className="scrim" id="mgrScrim"><div className="modal mgr" id="mgr" role="dialog" aria-modal="true" aria-label="Manage"></div></div>
       <input type="file" id="boardFile" accept="image/*" hidden />
     </>
   )

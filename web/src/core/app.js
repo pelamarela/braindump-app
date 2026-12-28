@@ -764,11 +764,15 @@ function startPoll() {
 }
 
 /* ---------- manage ---------- */
-function openManage() { $('#mgrScrim').classList.add('open'); renderManage(); }
+// a page of its own, like Notifications (web/src/extras/Extras.jsx)
+function openManage() {
+  leaveBoard(); closePanel(); S.keepNew.clear(); __late.clearFilters(); S.mode = 'manage'; S.view = 'grid'; render();
+  $('#content').scrollTop = 0;
+}
 function renderManage(focusSel) {
-  const st = $('#mgr').scrollTop;
-  window.__extras.manage($('#mgr')); $('#mgr').scrollTop = st; // drawn by React (web/src/extras/Extras.jsx)
-  if (focusSel) { const el = $('#mgr').querySelector(focusSel); if (el) { el.focus(); el.select(); } }
+  if (!__late.isManage()) return;
+  renderBody();
+  if (focusSel) { const el = $('#content').querySelector(focusSel); if (el) { el.focus(); el.select(); } }
 }
 function afterTaxonomy() { renderSide(); renderChips(); if (S.view === 'grid' || S.view === 'list') renderBody(); }
 /* ---------- start ---------- */
@@ -799,7 +803,7 @@ function navRecord() {
 function applyNav(s) {
   navApplying = true;
   try {
-    window.__addClose(); $('#mgrScrim').classList.remove('open'); closeAreaSet();
+    window.__addClose(); closeAreaSet();
     if (S.selMode) exitSelect();
     leaveBoard(); closePanel(); S.keepNew.clear(); S.ask = null; S.searchIds = null; S.notice = null;
     S.mode = s.mode; S.view = s.view; S.mapMode = s.mapMode || 'all'; Object.assign(S.f, s.f);

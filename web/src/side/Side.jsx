@@ -100,6 +100,7 @@ export default function Side() {
     if (d.act === 'tasks') { X.goTasks(); return }
     if (d.act === 'calendar') { X.goCal(); return }
     if (d.act === 'notify') { X.goNotify(); return }
+    if (d.act === 'manage') { X.openManage(); return }
     if (d.act === 'shop') { X.goShop(); return }
     if (d.act === 'gift') { X.goGift(); return }
     X.leaveBoard(); X.closePanel(); S.keepNew.clear(); X.clearFilters()
@@ -119,7 +120,7 @@ export default function Side() {
       S.areasAll = true // show the whole list, so the new Area is never hidden behind "Show more"
       X.renderSide(); X.renderChips()
       requestAnimationFrame(() => n && document.querySelector(`.side [data-area="${n.id}"]`)?.scrollIntoView({ block: 'nearest' }))
-      document.getElementById('mgrScrim').classList.add('open')
+      X.openManage()
       X.renderManage(n ? `[data-an="${n.id}"]` : null)
     })
   }
@@ -232,7 +233,7 @@ export default function Side() {
         </div>
       )}
       <button className={'mng nfy' + (X.isNotify() ? ' on' : '')} title="Notifications" data-act="notify" onClick={() => go({ act: 'notify' })}><Ic n="bell" />Notifications</button>
-      <button className="mng" title="Manage" data-act="manage" onClick={() => X.openManage()}><Ic n="settings" />Manage</button>
+      <button className={'mng' + (X.isManage() ? ' on' : '')} title="Manage" data-act="manage" onClick={() => go({ act: 'manage' })}><Ic n="settings" />Manage</button>
       <Pop pop={pop} close={closePop} />
     </>
   )

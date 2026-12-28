@@ -7,7 +7,7 @@ import { DayShape } from './DayShape.jsx'
 import { DAYS, addDays, eventsOn, fullOn, hourOn, keyOf, mon3, useCal, weekStart } from '../cal/data.js'
 import { Away } from '../cal/Away.jsx'
 import { EventCard, EventForm, draftOf } from '../cal/Event.jsx'
-import { groceries, keyOf as keyOfList, offHome as listOff, openOnHome, setAreasOf } from '../lists/data.js'
+import { groceries, nameGroceries, keyOf as keyOfList, offHome as listOff, openOnHome, setAreasOf } from '../lists/data.js'
 import { AddTask, ListCard, TaskLine } from '../lists/ListCard.jsx'
 import { hourOf, idOf, rem, tickOf, useRem } from '../rem/data.js'
 import When from '../cal/When.jsx'
@@ -18,12 +18,30 @@ import When from '../cal/When.jsx'
 // to redraw. Ticking, adding a task (Enter) and pinning are handled there too.
 
 // What Home shows on top, in Focused and in All: the task list, and under it the groceries as a list of their own
+// The task list on Home sorts itself: late, pinned, today, month, then the rest (a later date, no Horizon, someday, when
+// bored). Horizons are found by name, else by their place in Manage. Inside a group: by date, then the newest first.
+function sortHome(X, tasks) {
+  const hz = X.S.horizons, at = (re, n) => { const k = hz.findIndex(h => re.test(h.name)); return k < 0 ? n : k }
+  const today = X.todayStr(), kT = at(/today/i, 0), kM = at(/month/i, 1)
+  const rank = i => {
+    const k = hz.findIndex(h => h.id === i.horizon_id)
+    if (i.due && i.due < today) return 0
+    if (i.pinned) return 1
+    if (i.due === today || (!i.due && k === kT)) return 2
+    if (i.due ? i.due.slice(0, 7) === today.slice(0, 7) : k === kM) return 3
+    return i.due ? 4 : k < 0 ? 5 : 6 + k
+  }
+  return [...tasks].sort((a, b) => rank(a) - rank(b) || X.taskOrder(a, b))
+}
+
 export function HomeLists({ tasks, setWhen, open, toggle }) {
-  const g = groceries(), apart = g && !g.offHome, mine = i => apart && keyOfList(i) === g.key
+  const g = groceries(), key = g && g.key
+  useEffect(() => { if (key) nameGroceries() }, [key])
+  const apart = g && !g.offHome, mine = i => apart && keyOfList(i) === g.key
   return (
     <div className="hlists">
       <div className="ilist">
-        {tasks.filter(i => !mine(i)).map(i => <TaskLine key={i.id} i={i} setWhen={setWhen} />)}
+        {sortHome(L(), tasks.filter(i => !mine(i))).map(i => <TaskLine key={i.id} i={i} setWhen={setWhen} />)}
         <AddTask />
       </div>
       {apart && <ListCard l={g} tasks={tasks.filter(mine)} fold={{ open, toggle }} />}

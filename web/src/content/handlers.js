@@ -88,6 +88,7 @@ export function attachHandlers() {
 
   /* buttons on the page; these run first so the item underneath doesn't also open */
   c.addEventListener('click', async e => {
+    if (e.target.closest('.mpage')) return // Manage has its own (pageHandlers.js)
     const X = L(), S = X.S
     const pb = e.target.closest('[data-pin]')
     if (pb) { e.stopPropagation(); const id = idFrom(pb.dataset.pin), i = X.item(id); if (i) { await X.patch(id, { pinned: !i.pinned }); X.renderSide(); X.renderBody() } return }
@@ -161,7 +162,7 @@ export function attachHandlers() {
     if (t) { const i = X.item(+t.dataset.tick); X.patch(i.id, { done: !i.done }); X.renderBody(); return }
     const dt = e.target.closest('[data-details]')
     if (dt) { X.openPanel(idFrom(dt.dataset.details)); return }
-    if (e.target.closest('.iwhen')) return // the little calendar on a task
+    if (e.target.closest('.iwhen,.ined')) return // the little calendar on a task, a name you edit in its row
     if (e.target.closest('.addt')) return // typing a task into a list tile
     const card = e.target.closest('[data-id]')
     if (!card) return

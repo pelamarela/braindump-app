@@ -68,7 +68,7 @@ function pickSeveral() {
   document.addEventListener('click', async e => {
     const X = L(), S = X.S
     const b = e.target.closest('#bulk [data-b]')
-    if (!b) { if (!e.target.closest('#bpop')) X.closeBulkPop(); return }
+    if (!b) { if (!e.target.closest('#bpop,.tagsug')) X.closeBulkPop(); return }
     e.stopPropagation(); const k = b.dataset.b, list = X.pickedItems()
     if (k === 'done') { X.exitSelect(); return }
     if (k === 'all') { X.filtered().forEach(i => S.multi.add(i.id)); X.syncPicks(); return }
@@ -94,18 +94,18 @@ function pickSeveral() {
         S.multi.clear(); X.afterBulk()
       }
     }
-    pop.onkeydown = async ev => {
-      if (ev.key === 'Enter' && ev.target.id === 'btag' && ev.target.value.trim()) {
-        const name = ev.target.value.trim().toLowerCase(); X.closeBulkPop()
-        await X.runBulk(list, i => i.tags.includes(name) ? null : X.patch(i.id, { tags: [...i.tags, name] })); await X.loadState(); X.afterBulk()
-      }
-    }
+    pop.addEventListener('addtag', async ev => {
+      const name = ev.detail; X.closeBulkPop()
+      await X.runBulk(list, i => i.tags.includes(name) ? null : X.patch(i.id, { tags: [...i.tags, name] })); await X.loadState(); X.afterBulk()
+    })
   }, true)
 }
 
 function manage() {
-  const box = $('#mgr'), scrim = $('#mgrScrim'), timers = {}
+  // the page comes and goes inside #content, so these listen there and only act on Manage
+  const box = $('#content'), timers = {}, here = e => !!e.target.closest('.mpage')
   box.addEventListener('input', e => {
+    if (!here(e)) return
     const X = L(), S = X.S, d = e.target.dataset, v = e.target.value.trim(); if (!v) return
     const key = e.target.getAttribute('data-an') || e.target.getAttribute('data-hn'); if (!key || (!d.an && !d.hn)) return
     clearTimeout(timers[key])
@@ -116,6 +116,7 @@ function manage() {
     }, 350)
   })
   box.addEventListener('change', async e => {
+    if (!here(e)) return
     const X = L(), d = e.target.dataset, v = e.target.value.trim(); if (!v || d.tn === undefined) return
     X.setTaxonomy(await X.api('PATCH', '/api/tags/' + d.tn, { name: v }))
     await X.loadState(); X.renderManage(); X.afterTaxonomy()
@@ -130,9 +131,9 @@ function manage() {
     await X.loadState(); X.afterTaxonomy(); X.startPoll()
   })
   box.addEventListener('click', async e => {
+    if (!here(e)) return
     const X = L(), S = X.S
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset
-    if (b.id === 'mdone') { scrim.classList.remove('open'); X.render(); return }
     if (d.impfile !== undefined) { $('#impfile').click(); return }
     if (d.imp) {
       const out = $('#impres'); b.disabled = true; out.textContent = '…'
@@ -172,7 +173,7 @@ function manage() {
   })
   // drag Horizons and Tags: reorder only
   box.addEventListener('pointerdown', e => {
-    const g = e.target.closest('[data-hgrip],[data-tgrip]'); if (!g) return; e.preventDefault()
+    const g = e.target.closest('.mpage :is([data-hgrip],[data-tgrip])'); if (!g) return; e.preventDefault()
     const X = L(), S = X.S, isH = g.dataset.hgrip !== undefined, id = +(isH ? g.dataset.hgrip : g.dataset.tgrip), attr = isH ? 'data-hrow' : 'data-trow'
     const src = box.querySelector(`[${attr}="${id}"]`); src.classList.add('dragging'); let tgt = null, after = false
     const clear = () => box.querySelectorAll('.drop-before,.drop-after').forEach(n => n.classList.remove('drop-before', 'drop-after'))
@@ -194,7 +195,7 @@ function manage() {
   })
   // drag an Area: onto the middle of a row = inside it, top or bottom edge = before or after it
   box.addEventListener('pointerdown', e => {
-    const g = e.target.closest('[data-grip]'); if (!g) return; e.preventDefault()
+    const g = e.target.closest('.mpage [data-grip]'); if (!g) return; e.preventDefault()
     const X = L(), id = +g.dataset.grip, bad = X.descendants(id)
     const src = box.querySelector(`[data-row="${id}"]`); src.classList.add('dragging')
     let tgt = null, zone = null
@@ -225,7 +226,6 @@ function manage() {
     }
     document.addEventListener('pointermove', move); document.addEventListener('pointerup', up)
   })
-  scrim.addEventListener('mousedown', e => { if (e.target === scrim) { scrim.classList.remove('open'); L().render() } })
 }
 
 function frame() {
@@ -251,7 +251,7 @@ function frame() {
     const X = L(), S = X.S
     side.classList.remove('open'); X.syncTabs()
     if (S.selMode) { if ($('#bpop')) X.closeBulkPop(); else X.exitSelect(); return }
-    X.closePanel(); closePop(); window.__addClose(); $('#mgrScrim').classList.remove('open'); X.closeAreaSet()
+    X.closePanel(); closePop(); window.__addClose(); X.closeAreaSet()
   })
   // date fields: grey while empty, and the calendar opens from anywhere in the field
   const markDates = () => document.querySelectorAll('input[type=date]').forEach(el => el.classList.toggle('empty', !el.value))
@@ -309,7 +309,7 @@ function dialogs() {
   const opener = new Map(), app = $('.app')
   let lastOutside = null
   document.addEventListener('focusin', e => { if (!e.target.closest('[role=dialog]')) lastOutside = e.target })
-  const scrims = ['addScrim', 'areaScrim', 'mgrScrim'].map(id => document.getElementById(id)).filter(Boolean)
+  const scrims = ['addScrim', 'areaScrim'].map(id => document.getElementById(id)).filter(Boolean)
   const sync = () => { if (scrims.some(x => x.classList.contains('open'))) app.setAttribute('inert', ''); else app.removeAttribute('inert') }
   scrims.forEach(sc => new MutationObserver(() => {
     const open = sc.classList.contains('open'), dlg = sc.querySelector('[role=dialog]')

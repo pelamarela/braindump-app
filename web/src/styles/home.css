@@ -41,9 +41,6 @@ body.home .content{padding-bottom:0;overflow:hidden}
 .irow:is(:hover,:has(.iwhen:focus-visible)) .iov{opacity:1;pointer-events:auto}
 .iov .tarea{width:auto;height:var(--size-pill);padding:0 var(--space-8);background:color-mix(in srgb,var(--ac) 30%,var(--card));box-shadow:none}
 .iov .tarea>*{display:inline-flex}
-/* a narrow card: list and Area together would cover the task's name, so the list is only its icon */
-.irow{container-type:inline-size}
-@container (max-width:420px){.iov .tarea.tfrom:not(:nth-last-child(2)){padding:0 var(--space-4)}.iov .tarea.tfrom:not(:nth-last-child(2)) .tn{display:none}}
 
 /* a named list: the same card with a header, its icon in the same circle as on the Tasks page */
 .hlists{display:flex;flex-direction:column;gap:var(--space-16)}
@@ -68,6 +65,25 @@ body.home .content{padding-bottom:0;overflow:hidden}
 .lcard.dropon{outline:var(--stroke-select) dashed var(--ink);outline-offset:3px}
 .tllists .lcard{flex:1 1 260px;min-width:0;align-self:flex-start}
 .card.lcard{margin:0 0 var(--space-16);padding:0 var(--space-16)}
+
+/* the groceries on Home: a receipt with a torn edge on top and at the bottom */
+.ilist.rcp{padding:var(--space-12) var(--space-16);border:0;border-radius:var(--radius-none);background:var(--rc);--torn:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/var(--space-12) 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/var(--space-12) 51% repeat-x;-webkit-mask:var(--torn);mask:var(--torn)}
+.rcp .lch b{font:400 var(--fs-card-title)/var(--lh-body) var(--font-display);color:var(--ink)}
+.rcp .lch em,.rcp .lch>.ic,.rcp .addt input::placeholder{color:var(--rd)}
+.rcp .addt input::placeholder{opacity:1}
+.rcp .lch:focus-visible{outline-offset:-2px}
+.ilist.rcp .lch+*,.ilist.rcp .irow+*{border-top-color:color-mix(in srgb,var(--rd) 18%,transparent)}
+.rcp .tcheck{border-color:var(--rd)}
+.rcp .iov{background:var(--rc)}
+.rcp .iwhen{background:var(--card)}
+/* smaller rows than in the other lists, and the names are edited in place */
+.rcp .irow,.ilist.rcp .addt{min-height:calc(var(--size-row) + var(--space-4));height:auto;padding:var(--space-8) 0}
+.rcp .inm,.ilist.rcp .addt input{font:var(--text-meta);font-weight:500}
+.ilist.rcp .addt input{height:auto;min-height:0}
+.ilist.rcp .tcheck{width:var(--size-icon-sm);height:var(--size-icon-sm)}
+.ined{cursor:text;outline:0}
+.ined:focus-visible:not([contenteditable]){outline:var(--stroke-select) solid var(--rd)}
+.rcp .irow:has(.ined[contenteditable]) .iov{display:none}
 .lch #newlistin{flex:1;min-width:0;min-height:0;height:var(--size-row);padding:0;border:0;outline:0;background:none;font:var(--text-task-title)}
 .lsave{flex:none;height:var(--size-row);min-height:0;padding:0 var(--space-16);border-radius:var(--radius-ui);background:var(--ink);color:var(--card);font:var(--text-button)}
 /* an opened list has the same rows */

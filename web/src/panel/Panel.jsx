@@ -137,6 +137,9 @@ function Body({ id, i }) {
   return <div className="ptext" contentEditable="plaintext-only" suppressContentEditableWarning id="pbody" role="textbox" aria-multiline="true" aria-label="Note" ref={ref} onBlur={save}>{i.body}</div>
 }
 
+// the calendar opens under the field, on its right edge
+const calAt = el => { const b = el.getBoundingClientRect(); return { left: b.right - 336, right: b.right - 344, top: b.bottom + 8, bottom: b.bottom } }
+
 function PanelBody({ id }) {
   const X = L(), S = X.S, i = X.item(id)
   const [sure, setSure] = useState(false)
@@ -208,8 +211,18 @@ function PanelBody({ id }) {
         <details className="meta" id="pmeta" open={!!(S.metaOpen || S.pfull)} onToggle={e => { S.metaOpen = e.target.open }}>
           <summary><MetaLine i={i} /></summary>
           <div className="field"><label htmlFor="pwhen">When</label>
-            <button className="fwhen" id="pwhen" aria-haspopup="dialog" aria-expanded={!!when} onClick={e => { const b = e.currentTarget.getBoundingClientRect(); setWhen({ left: b.right - 336, right: b.right - 344, top: b.bottom + 8, bottom: b.bottom }) }}><span className={i.due || i.horizon_id != null ? '' : 'none'}>{i.due ? euDate(i.due) : X.hName(i.horizon_id) || 'No date'}</span><Ic n="calendar" px={16} /></button>
-            {when && <When id={id} rect={when} close={() => setWhen(null)} changed={redraw} />}
+            {/* a dropdown with the Horizons; "Pick a date" opens the calendar, and once there is a date the field is that calendar */}
+            {i.due
+              ? <button className="fwhen" id="pwhen" aria-haspopup="dialog" aria-expanded={!!when} onClick={e => setWhen(calAt(e.currentTarget))}><span>{euDate(i.due)}</span><Ic n="calendar" px={16} /></button>
+              : <select id="pwhen" aria-label="When" className={i.horizon_id != null ? '' : 'none'} value={i.horizon_id ?? ''} onChange={e => {
+                  const v = e.target.value; if (v === 'date') { setWhen(calAt(e.currentTarget)); redraw(); return }
+                  X.patch(id, { horizon_id: v ? +v : null }); X.refreshLists(); redraw()
+                }}>
+                  <option value="">No date</option>
+                  {S.horizons.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
+                  <option value="date">Pick a date</option>
+                </select>}
+            {when && <When dateOnly id={id} rect={when} close={() => setWhen(null)} changed={redraw} />}
           </div>
           {i.rem && i.due && <div className="field"><label>Hour</label><input type="time" id="phour" aria-label="Hour" defaultValue={i.time || ''} className={'dinput' + (i.time ? '' : ' empty')} onBlur={e => { const t = e.target.value || null; if (t !== (X.item(id).time || null)) X.patch(id, { due: X.item(id).due, time: t }) }} /></div>}
           {i.rem && i.repeats && <div className="field"><label>Repeats</label><span>Set in Reminders</span></div>}

@@ -12,7 +12,7 @@ export default function RemHost() {
     const click = e => {
       const t = e.target.closest('[data-remtick]')
       if (t) { e.stopPropagation(); const i = remById(t.dataset.remtick); if (i) saveRem(i.id, { done: !i.done }); return }
-      const el = e.target.closest('#content [data-rem], #panel [data-rem]'); if (!el || e.target.closest('.iwhen,[data-details],[data-pin]')) return
+      const el = e.target.closest('#content [data-rem], #panel [data-rem]'); if (!el || e.target.closest('.iwhen,.ined,[data-details],[data-pin]')) return
       if (el.closest('#panel')) L().openPanel(el.dataset.rem, L().S.pfull); else openRem(el.dataset.rem)
     }
     document.addEventListener('click', click)

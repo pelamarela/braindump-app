@@ -111,9 +111,6 @@ input,select,textarea{font:inherit;color:inherit}
 .modal textarea{width:100%;border:0;outline:0;resize:none;min-height:120px;font-size:var(--fs-reading)}
 .mrow{display:flex;gap:var(--space-8);align-items:center;justify-content:space-between;margin-top:var(--space-8)}
 .ghost{height:var(--size-control);padding:0 var(--space-16);border-radius:var(--radius-ui);border:1px solid var(--line)}
-.mgr{width:min(640px,94vw);max-height:76vh;overflow:auto}
-.mgr h3{margin:var(--space-16) 0 var(--space-8);font-size:var(--fs-small);color:var(--muted);letter-spacing:.5px;text-transform:uppercase;font-weight:500}
-.mgr h3:first-child{margin-top:0}
 .ed{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-4) 0}
 .ed input{flex:1;border:1px solid transparent;border-radius:var(--radius-ui);padding:var(--space-8) var(--space-8);background:none;outline:0}
 .ed input:hover{border-color:var(--hair)}
@@ -165,7 +162,6 @@ img.ph{aspect-ratio:auto;object-fit:cover;height:auto;min-height:60px;background
 .el.link .s{color:var(--muted);font-size:12px;min-height:16px}
 .maplab{position:absolute;left:0;top:0}
 .mrow .res{color:var(--muted);font-size:var(--fs-meta)}
-.mgr .imp{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:center}
 .menu{flex:none}
 .cdate{font-size:var(--fs-small);color:var(--muted);margin-top:var(--space-8)}
 .todo .cdate{margin-top:var(--space-4)}
@@ -622,13 +618,6 @@ body.selecting .float{display:none}
 @media (max-width:860px){
   .tasks:not(.closed){background:var(--card)}
 }
-/* Manage: divider lines between rows and sections */
-.mgr .ed{border-bottom:1px solid var(--hair);padding:var(--space-4) 0}
-.mgr .ed + .add,.mgr .ed + h3{margin-top:var(--space-12)}
-.mgr h3{padding-top:var(--space-16);border-top:1px solid var(--hair)}
-.mgr h3:first-of-type{border-top:0;padding-top:0}
-.mgr .imp{padding-top:var(--space-4)}
-.mgr .ed.sub{padding-left:var(--space-24)}
 .lab .labadd{margin-left:auto;width:26px;height:26px;border-radius:var(--radius-ui);display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .lab .labadd:hover{background:var(--soft);color:var(--ink)}
 
@@ -776,7 +765,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]){min-height:24px}
 /* very narrow screens: Filters shows its icon only, rows never push past the edge */
 @media (max-width:380px){.ftog .fl{display:none}.ftog{padding:0;width:var(--size-control);justify-content:center}.ftog b{position:absolute;margin:calc(var(--space-24) * -1) 0 0 var(--space-16)}}
 .ed input{min-width:0}
-.mgr,.aset,.modal{max-width:100%;box-sizing:border-box}
+.aset,.modal{max-width:100%;box-sizing:border-box}
 @media (max-width:380px){.top{padding-left:var(--space-12)!important;padding-right:54px!important}.top,.chiprow{gap:var(--space-4)!important;column-gap:var(--space-4)!important}#addBtn{padding:0 var(--space-16)}}
 
 /* text over pictures stays readable whatever the picture is */
@@ -1555,7 +1544,13 @@ body.shoppage .shboard .pill{border-radius:var(--radius-round)}
 .shaddf:focus-within{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink),var(--shadow-float)}
 @media (max-width:860px){.shfloat{position:fixed;bottom:80px;z-index:40}.shlhead{display:none}.shlr{grid-template-columns:44px minmax(0,1fr) auto 26px}.shlr .shct,.shls{display:none}}
 /* panel: the Area picker sits inside the Tags-style box, so it must not draw its own box (box was 52px, others 38px) */
-.panel.full .meta .field .areaedit select{height:24px;width:auto;padding:0 var(--space-24) 0 var(--space-4);border:0;background-color:transparent;background-position:right 4px center;font-size:var(--fs-meta);color:var(--muted)}
+/* Area and Tags are the same field as the ones above: same height, text and gap, and Area's arrow on the far right */
+.panel.full .meta .field .areaedit select{flex:1 0 100%;max-width:none;height:24px;width:100%;padding:0 var(--space-24) 0 var(--space-4);border:0;background-color:transparent;background-position:right 2px center;font-size:var(--fs-body);color:var(--muted)}
+.panel.full .meta .field .tagedit{padding-block:calc((var(--size-control) - 26px) / 2)}
+.panel.full .meta .field label{padding-top:0!important}
+#phour,#phour::-webkit-date-and-time-value,#phour::-webkit-datetime-edit{text-align:left}
+#phour.empty,.panel .meta .field select#pwhen.none{color:var(--muted)}
+.panel.full .meta .field .tagedit input::placeholder{color:var(--muted);opacity:1}
 
 /* fold a parent Area's sub-areas: a small chevron right after the name */
 .nv .afold{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:calc(var(--space-4) * -1);border-radius:50%;color:var(--muted);flex:none}
@@ -1574,3 +1569,8 @@ body.shoppage .shboard .pill{border-radius:var(--radius-round)}
 .whead h1{line-height:var(--lh-display)}
 /* cards (item tiles, bricks, Shopping and Gifts cards) take the 16 corner, decided 10 Dec 2026 */
 .card,.tile,.shc,.brick,.mini{border-radius:var(--radius-row)}
+/* Tags in the Add window: the same field as Area next to it */
+.addtags{min-width:210px;box-sizing:border-box}
+.addtags input{flex:1 1 72px;width:72px;min-height:0;height:24px;padding:0 var(--space-8) 0 0}
+.addtags input::placeholder,#bpop #btag::placeholder{color:var(--muted);opacity:1}
+.addtags .tag button{color:var(--muted)}
