@@ -1,6 +1,8 @@
 
 *{box-sizing:border-box}
 html,body{height:100%}
+/* a sideways swipe never drags the whole page in the Mac app (29 Dec 2026) */
+html,body{overscroll-behavior-x:none}
 body{margin:0;background:var(--page);color:var(--ink);font:var(--fs-body)/1.45 var(--font-ui);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 input,select,textarea{font:inherit;color:inherit}
