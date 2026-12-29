@@ -8,6 +8,7 @@ import ItemMenu from './common/ItemMenu.jsx'
 import RemHost from './rem/RemHost.jsx'
 import SelectHost from './ui/SelectHost.jsx'
 import { startNtf } from './notify/data.js'
+import { startWdg } from './widget/data.js'
 import Car from './car/Car.jsx'
 import { attachHandlers } from './content/handlers.js'
 import { attachPageHandlers } from './content/pageHandlers.js'
@@ -17,7 +18,7 @@ const ic = (name, size) => ({ '--i': `url(/icons/${name}.svg)`, width: size, hei
 export default function App() {
   const add = useRef(null)
   useLayoutEffect(() => { attachHandlers(); attachPageHandlers() }, [])
-  useEffect(() => { startCore(); startNtf() }, [])
+  useEffect(() => { startCore(); startNtf(); startWdg() }, [])
 
   return (
     <>

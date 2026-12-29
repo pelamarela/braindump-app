@@ -76,7 +76,7 @@ const WeekEvent = ({ e, k, open }) => (
 // An Area can be kept off Home (Area settings), with everything inside it. Something that is also in another Area still shows.
 const offHome = (X, id) => { for (let a = X.areaById(id), n = 0; a && n < 20; a = a.parent_id != null && X.areaById(a.parent_id), n++) if (a.off_home) return a; return null }
 // so can one task list (lists/data.js), wherever it is
-const onHome = (X, i) => { if (listOff(i)) return false; const l = setAreasOf(i); return !l.length || l.some(a => !offHome(X, a)) }
+export const onHome = (X, i) => { if (listOff(i)) return false; const l = setAreasOf(i); return !l.length || l.some(a => !offHome(X, a)) }
 
 function Week({ off, setOff }) {
   const X = L(), S = X.S, today = X.todayStr(), from = addDays(weekStart(new Date()), off * 7), to = addDays(from, 6)
