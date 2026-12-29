@@ -52,7 +52,7 @@ final class CalendarBridge: NSObject, WKScriptMessageHandlerWithReply {
                 let png = cutout(d)
                 DispatchQueue.main.async { reply(["png": png?.base64EncodedString() ?? NSNull()] as [String: Any], nil) }
             }
-        default: op.hasPrefix("art-") ? Artifacts.shared.ask(op, b, reply) : op.hasPrefix("ntf") ? Notices.shared.ask(op, b, reply) : reminders(op, b, reply)
+        default: op.hasPrefix("art-") ? Artifacts.shared.ask(op, b, reply) : op.hasPrefix("wdg") ? WidgetHost.ask(op, b, reply) : op.hasPrefix("ntf") ? Notices.shared.ask(op, b, reply) : reminders(op, b, reply)
         }
     }
 

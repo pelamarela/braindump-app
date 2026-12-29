@@ -30,7 +30,7 @@ class Delegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDeleg
     let calendar = CalendarBridge(host: url.host!)
 
     // before the app has started, so a click on a banner that opens it is not lost
-    func applicationWillFinishLaunching(_ n: Notification) { Notices.shared.start() }
+    func applicationWillFinishLaunching(_ n: Notification) { Notices.shared.start(); WidgetHost.watch() }
 
     func applicationDidFinishLaunching(_ n: Notification) {
         let conf = WKWebViewConfiguration()
@@ -117,6 +117,8 @@ class Delegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDeleg
         NSApp.mainMenu = main
     }
 }
+
+if CommandLine.arguments.contains("--redraw-widget") { WidgetHost.redraw(); RunLoop.main.run(until: Date() + 2); exit(0) } // after a build (build.sh)
 
 let app = NSApplication.shared
 let delegate = Delegate()
