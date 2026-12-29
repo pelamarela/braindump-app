@@ -37,6 +37,7 @@
 select:is(.fld,#ui):focus-visible:not([data-open]),button:is(.fld,#ui):focus-visible{border-color:var(--line)!important}
 :is(.fld,#ui)[aria-invalid=true]{border-color:var(--danger)!important}
 :is(.fld,#ui):disabled{background-color:var(--soft);border-color:var(--hair)!important;color:var(--faint);opacity:1;cursor:default}
+:is(.fld,#ui).f-sm{height:var(--size-row)}
 :is(.fld,.fbox input,#ui)::placeholder{color:var(--muted);opacity:1;font-weight:400}
 textarea:is(.fld,#ui){height:auto;min-height:88px;padding:9px var(--space-16);resize:none}
 button:is(.fld,#ui){display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);text-align:left;cursor:pointer}
@@ -98,6 +99,10 @@ select[data-open]{background-image:url(/icons/chevron-up.svg)!important}
 .sw2[aria-checked=true]::after{background:var(--card);transform:translateX(15px)}
 .sw2:disabled{border-color:var(--hair);background:var(--hair);cursor:default}
 .sw2:disabled::after{background:var(--faint)}
+/* next to a small dropdown, exactly as tall as it */
+.sw2.s-row{width:52px;height:var(--size-row)}
+.sw2.s-row::after{left:5px;width:20px;height:20px;margin-top:-10px}
+.sw2.s-row[aria-checked=true]::after{transform:translateX(19px)}
 
 /* ---------- tick: 20 alone and on a tile, 16 in a list (she chose, 28 Dec 2026) ---------- */
 .tcheck{border-width:var(--stroke-control)}

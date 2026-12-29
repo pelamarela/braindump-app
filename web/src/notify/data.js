@@ -11,7 +11,7 @@ import { hourOf, onRem, openRem, remById, saveRem } from '../rem/data.js'
 /* ---------- settings ---------- */
 export const SOUNDS = ['Glass', 'Ping', 'Pop', 'Purr', 'Submarine', '']
 export const HOURS = Array.from({ length: 24 }, (_, h) => h + ':00')
-export const LATER = [['10', '10 min'], ['30', '30 min'], ['60', '1 hour'], ['180', '3 hours'], ['tomorrow', 'Tomorrow'], ['off', 'Off']]
+export const LATER = [['10', '10 min'], ['30', '30 min'], ['60', '1 hour'], ['180', '3 hours'], ['tomorrow', 'Tomorrow']]
 const EARLY = [['5', '5 min before'], ['10', '10 min before'], ['30', '30 min before'], ['60', '1 hour before'], ['1440', '1 day before']]
 export const KINDS = [
   { k: 'events', name: 'Events', icon: 'calendar', shade: 'blue', when: [['0', 'At the start'], ...EARLY, ['own', 'The event’s own alert']] },
@@ -22,7 +22,7 @@ export const KINDS = [
 const FIRST = {
   events: { on: true, when: '10', sound: 'Glass' }, tasks: { on: true, when: '0', sound: 'Glass' },
   items: { on: true, when: '0', sound: 'Glass' }, gifts: { on: true, when: 'month', sound: 'Glass' },
-  offCals: [], offLists: [], hour: '9:00', later: '60', quiet: { on: true, from: '22:00', to: '8:00' },
+  offCals: [], offLists: [], hour: '9:00', hourWas: '9:00', later: '60', laterWas: '60', quiet: { on: true, from: '22:00', to: '8:00' },
 }
 const KEY = 'bd-notify'
 function read() {

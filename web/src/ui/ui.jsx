@@ -15,7 +15,7 @@ export const Input = ({ className, ...p }) => <input className={cx('fld', classN
 // a field with something in it besides the text: an icon, a word, tags
 export const FieldBox = ({ icon, size, className, children, ...p }) => <label className={cx('fbox', size && 'f-' + size, className)} {...p}>{icon && <Ic n={icon} px={16} />}{children}</label>
 export const Labelled = ({ label, children }) => <label className="flab2"><span>{label}</span>{children}</label>
-export const Switch = ({ on, label, flip, ...p }) => <button type="button" className="sw2" role="switch" aria-checked={!!on} aria-label={label} onClick={flip} {...p} />
+export const Switch = ({ on, label, flip, className, ...p }) => <button type="button" className={cx('sw2', className)} role="switch" aria-checked={!!on} aria-label={label} onClick={flip} {...p} />
 export const Chip = ({ on, flip, children, ...p }) => <button type="button" className="chip" aria-pressed={!!on} onClick={flip} {...p}>{on && <Ic n="check" px={16} />}{children}</button>
 // one of a few views. list: [key, name, icon?]; with an icon only the icon shows
 export const Seg = ({ list, at, set, label, className, ...p }) => (
