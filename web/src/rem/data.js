@@ -26,7 +26,8 @@ export function listIcon(key, name) {
   const own = iconFor(name); if (own !== 'list-todo' && key !== 'own') return own
   if (!given) try { given = JSON.parse(localStorage.getItem(ICONS)) || {} } catch { given = {} }
   if (!given[key]) {
-    const used = new Set(Object.values(given)), free = FUN.filter(n => !used.has(n)), from = free.length ? free : FUN
+    let pins = []; try { pins = Object.values(JSON.parse(localStorage.getItem('bd-pins')) || {}).map(p => p[0]) } catch { /* ignore */ } // icons of pinned items (side/pinIcon.js)
+    const used = new Set([...Object.values(given), ...pins]), free = FUN.filter(n => !used.has(n)), from = free.length ? free : FUN
     given[key] = from[Math.floor(Math.random() * from.length)]
     try { localStorage.setItem(ICONS, JSON.stringify(given)) } catch { /* ignore */ }
   }
