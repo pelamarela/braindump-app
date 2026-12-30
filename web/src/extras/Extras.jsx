@@ -15,22 +15,24 @@ const FChip = ({ k, label, val, txt }) => <Chip menu on={!!val} data-chip={k}>{v
 export function Chips() {
   const X = L(), S = X.S, f = S.f
   if (X.isBrand()) return <BrandTabs />
-  const nAct = [f.area, f.kind, f.horizon, f.tag, f.date].filter(Boolean).length
+  // the page's own Area, Horizon or tag is not a filter on it; a filter with nothing to choose is left out
+  const page = X.pageIs(), when = f.horizon ? X.hName(f.horizon) : f.date ? X.DATES[f.date] : '', find = S.f.q.trim() || S.ask
+  const list = [['area', 'Area', f.area && X.areaName(f.area)], ['kind', 'Type', f.kind && X.TYPE_NAME[f.kind]], ['when', 'When', when], ['tag', 'Tag', f.tag], ['added', 'Added', f.added && X.addedName(f.added)]]
+    .filter(([k, , v]) => k !== (page === 'horizon' ? 'when' : page) && (v || !S.fOpen || X.filterOpts(k).length))
+  const nAct = list.filter(x => x[2]).length
   return (
     <>
       <Button kind="plain" icon="sliders-horizontal" className="ftog" data-ftoggle="" aria-label={nAct ? `Filters, ${nAct} on` : 'Filters'} aria-expanded={!!S.fOpen}><span className="fl">Filters</span><Count n={nAct} /></Button>
       <span className={'fchips' + (S.fOpen ? ' open' : '')}>
         <span className="flab"><Ic n="sliders-horizontal" />Filters</span>
-        <FChip k="area" label="Area" val={f.area} txt={X.areaName(f.area)} />
-        <FChip k="kind" label="Kind" val={f.kind} txt={X.KIND_NAME[f.kind] || ''} />
-        <FChip k="horizon" label="Horizon" val={f.horizon} txt={X.hName(f.horizon)} />
-        <FChip k="tag" label="Tag" val={f.tag} txt={f.tag || ''} />
-        <FChip k="date" label="Date" val={f.date} txt={X.dateLabel(f.date)} />
-        <span className="spacer"></span>
-        <FChip k="sort" label={S.sort === 'oldest' ? 'Oldest' : 'Newest'} />
-        <Chip on={!!S.selMode} data-chip="select">{S.selMode ? 'Done' : 'Select'}</Chip>
+        {list.map(([k, label, v]) => <FChip key={k} k={k} label={label} val={v} txt={v} />)}
+        {nAct > 0 && <Button kind="text" size="sm" data-chip="clear">Clear</Button>}
       </span>
       <Seg className="seg" label="View" attr="data-v" at={S.view} list={[['grid', 'Grid', 'layout-grid'], ['list', 'List', 'list']]} />
+      <span className="fview">
+        {!find && <Button kind="plain" menu data-chip="sort" aria-label={S.sort === 'oldest' ? 'Sorted by oldest first' : 'Sorted by newest first'}>{S.sort === 'oldest' ? 'Oldest' : 'Newest'}</Button>}
+        <Button kind={S.selMode ? undefined : 'plain'} aria-pressed={!!S.selMode} data-chip="select">{S.selMode ? 'Done' : 'Select'}</Button>
+      </span>
     </>
   )
 }

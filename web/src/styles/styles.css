@@ -581,6 +581,8 @@ body.selecting .float{display:none}
   .fchips.open{display:flex}
   .fchips .flab,.fchips .spacer{display:none}
 }
+/* sorting and picking several are not filters: on their own at the end of the bar */
+.fview{order:3;display:flex;gap:var(--space-8);margin-left:auto}
 /* Tasks panel: a white card with a thin border, like When bored */
 @media (min-width:861px){
   .tasks:not(.closed){margin:var(--space-12) var(--space-12) var(--space-12) 0;height:calc(100vh - 24px);border:1px solid var(--hair);border-radius:var(--radius-ui);background:var(--card)}

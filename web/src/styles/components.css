@@ -26,7 +26,7 @@
 /* even space: what starts or ends a pill sits as far from its side as from its top and bottom */
 :is(.btn,.chip,.fbox)>.ic:first-child,.kch .kci>.ic{margin-left:calc(var(--in,0px) * -1)}
 :is(.btn,#ui).b-lg>.ic:first-child{margin-left:0}
-:is(.btn,#ui):has(>.cnt){padding:0 9px 0 8px}
+:is(.btn,#ui):has(>.cnt){padding-right:17px}
 :is(.btn,#ui):disabled{background:var(--hair);border-color:var(--hair);color:var(--faint);box-shadow:none;transform:none;cursor:default}
 :is(.btn,#ui):is(.b-plain,.b-del):disabled{background:var(--card)}
 :is(.btn,#ui).b-text:disabled{background:none;border-color:transparent}

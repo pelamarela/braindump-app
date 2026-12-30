@@ -72,17 +72,18 @@ export function attachHandlers() {
     const b = e.target.closest('[data-chip]'); if (!b) return
     const k = b.dataset.chip, f = S.f
     if (k === 'select') { S.selMode ? X.exitSelect() : X.enterSelect(); return }
-    let opts = []
-    if (k === 'area') X.areaRows().forEach(({ a, d }) => opts.push([String(a.id), '  '.repeat(d) + a.name]))
-    if (k === 'kind') opts = X.KINDS.map(x => [x, X.KIND_NAME[x]])
-    if (k === 'horizon') opts = S.horizons.map(h => [String(h.id), h.name])
-    if (k === 'tag') opts = S.tags.map(t => [t.name, t.name])
-    if (k === 'date') opts = [['week', 'This week'], ['month', 'This month'], ['year', 'This year'], ...X.yearsInUse().map(y => ['y:' + y, String(y)])]
     if (k === 'sort') { showPop(b, [['newest', 'Newest first'], ['oldest', 'Oldest first']], S.sort, val => { S.sort = val; X.render() }); return }
-    showPop(b, [['', 'Any'], ...opts], f[k] == null ? '' : String(f[k]), val => {
-      S.keepNew.clear(); f[k] = val ? (k === 'area' || k === 'horizon' ? +val : val) : null; f.isNew = false; f.label = 'All'; S.mode = 'all'
-      if (k === 'area' && val) f.label = X.areaName(+val)
-      X.render()
+    // the page keeps its name while you filter it; otherwise this is All
+    const page = X.pageIs(), done = () => { S.keepNew.clear(); f.isNew = false; if (!page && !f.imported) f.label = 'All'; S.mode = 'all'; if (f.area && X.inArea()) f.label = X.areaName(f.area); X.render() }
+    if (k === 'clear') {
+      const own = page && { [page]: f[page] }
+      Object.assign(f, { area: null, kind: null, horizon: null, date: null, tag: null, added: null }, own); done(); return
+    }
+    const cur = k === 'when' ? (f.horizon ? 'h:' + f.horizon : f.date) : f[k]
+    showPop(b, [['', 'Any'], ...X.filterOpts(k)], cur == null ? '' : String(cur), val => {
+      if (k === 'when') { const h = val.startsWith('h:'); f.horizon = h ? +val.slice(2) : null; f.date = h || !val ? null : val }
+      else f[k] = val ? (k === 'area' ? +val : val) : null
+      done()
     })
   })
 
@@ -104,7 +105,7 @@ export function attachHandlers() {
     if ('savelist' in d) { stop(); saveNewList(); return }
     if (d.asub) { stop(); S.f.area = +d.asub; S.f.label = X.areaName(+d.asub); S.f.horizon = null; S.f.tag = null; S.f.chap = null; X.render(); return }
     // horizons and tags inside an opened Area narrow that Area
-    if (d.ahor) { stop(); S.f.horizon = S.f.horizon === +d.ahor ? null : +d.ahor; X.render(); return }
+    if (d.ahor) { stop(); S.f.horizon = S.f.horizon === +d.ahor ? null : +d.ahor; S.f.date = null; X.render(); return }
     if (d.atag) { stop(); S.f.tag = S.f.tag === d.atag ? null : d.atag; X.render(); return }
     if ('showdone' in d) { stop(); S.showDone = !S.showDone; X.renderBody(); return }
     if ('roll' in d) { stop(); X.rollDice(); return }
