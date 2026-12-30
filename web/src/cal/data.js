@@ -5,7 +5,7 @@ import { workOn } from '../work/data.js'
 
 // Apple Calendar, as the screens see it. The Mac app answers through window.webkit (scripts/app/calendar.swift);
 // in a normal browser there is no calendar and only tasks and month pictures show.
-const native = () => { const w = window.webkit; return w && w.messageHandlers && w.messageHandlers.calendar }
+export const native = () => { const w = window.webkit; return w && w.messageHandlers && w.messageHandlers.calendar }
 export const ask = msg => native() ? native().postMessage(msg).then(r => r, e => { throw new Error(String((e && e.message) || e)) }) : Promise.reject(new Error('Open braindump from its Mac app'))
 
 /* ---------- days ---------- */

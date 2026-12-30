@@ -5,6 +5,7 @@ import { Ic, AreaMark } from '../common/bits.jsx'
 import { Button, Chip, DeleteButton, FieldBox, IconButton, Input, Labelled, Seg, Select, Switch } from '../ui/ui.jsx'
 import { BrandTabs } from '../brand/Brand.jsx'
 import FolderDesigner from './FolderDesigner.jsx'
+import { useLogin } from './login.js'
 
 // The last small parts: filters and view switch, their little menus, pick-several, Manage, Area settings,
 // and the lists inside Add. Same as the old renderChips, showPop, renderBulk, renderManage, renderAreaSet
@@ -50,6 +51,19 @@ function Name({ v, ...rest }) {
   return <Input size="sm" bare ref={el} defaultValue={v} {...rest} />
 }
 
+const LOGIN_NOTE = { none: 'Open braindump from its icon to change this.', old: 'Quit and reopen braindump to change this.', blocked: 'Your Mac blocks this. Allow braindump in Login Items.' }
+function AtLogin() {
+  const { state, error, flip, openSettings } = useLogin(), note = error || LOGIN_NOTE[state]
+  return (
+    <section>
+      <div className="nrow"><b>Open braindump at login</b>
+        {state === 'blocked' && <Button kind="plain" onClick={openSettings}>Open settings</Button>}
+        <Switch className="s-row" label="Open braindump at login" on={state === 'on'} disabled={state === 'none' || state === 'old'} flip={flip} /></div>
+      {note && <p className="res" role="status">{note}</p>}
+    </section>
+  )
+}
+
 // The Manage page (opens like Notifications). Its clicks and dragging are in content/pageHandlers.js.
 export function Manage() {
   const X = L(), S = X.S
@@ -90,6 +104,7 @@ export function Manage() {
       ))}
       <Button kind="text" className="madd" data-addtag="">Add tag</Button>
       <h2>Settings</h2>
+      <AtLogin />
       <div className="imp"><Button kind="plain" data-imp="notes">Import Apple Notes</Button><Button kind="plain" data-impfile="">Import Safari bookmarks…</Button><input type="file" id="impfile" accept=".html,.htm,.plist" hidden /></div>
       <p className="res">In Safari: File, Export, Bookmarks. Then pick the file here.</p>
       <p className="res" id="impres" role="status" aria-live="polite"></p>

@@ -21,6 +21,8 @@ body:is(.notifypage,.managepage) .content{padding-bottom:var(--space-24)}
 
 .mpage .imp{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:center}
 .mpage .res{color:var(--muted)}
+.mpage section .res{margin:0 0 var(--space-16);font:var(--text-body)}
+.mpage section+.imp{margin-top:var(--space-16)}
 .side .mng{color:var(--ink);border-radius:var(--radius-row)}
 .side .mng .ic{color:var(--ink)}
 .side .mng:is(:hover,.on){background:var(--soft)}
