@@ -2,7 +2,7 @@ import TagInput from '../common/TagInput.jsx'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { L } from '../core/start.js'
 import { Ic, AreaMark } from '../common/bits.jsx'
-import { Button, Chip, Count, FieldBox, IconButton, Input, Labelled, Seg, Select, Switch } from '../ui/ui.jsx'
+import { Button, Chip, DeleteButton, FieldBox, IconButton, Input, Labelled, Seg, Select, Switch } from '../ui/ui.jsx'
 import { BrandTabs } from '../brand/Brand.jsx'
 import FolderDesigner from './FolderDesigner.jsx'
 
@@ -10,28 +10,28 @@ import FolderDesigner from './FolderDesigner.jsx'
 // and the lists inside Add. Same as the old renderChips, showPop, renderBulk, renderManage, renderAreaSet
 // and fillAddMeta.
 
-const FChip = ({ k, label, val, txt }) => <Chip menu on={!!val} data-chip={k}>{val ? txt : label}</Chip>
+const FChip = ({ k, label, val, txt, off }) => <Chip menu on={!!val} data-chip={k} disabled={off}>{val ? txt : label}</Chip>
 
 export function Chips() {
   const X = L(), S = X.S, f = S.f
   if (X.isBrand()) return <BrandTabs />
-  // the page's own Area, Horizon or tag is not a filter on it; a filter with nothing to choose is left out
+  // the page's own Area, Horizon or tag is not a filter on it; a filter with nothing to choose is grey but keeps its place
   const page = X.pageIs(), when = f.horizon ? X.hName(f.horizon) : f.date ? X.DATES[f.date] : '', find = S.f.q.trim() || S.ask
   const list = [['area', 'Area', f.area && X.areaName(f.area)], ['kind', 'Type', f.kind && X.TYPE_NAME[f.kind]], ['when', 'When', when], ['tag', 'Tag', f.tag], ['added', 'Added', f.added && X.addedName(f.added)]]
-    .filter(([k, , v]) => k !== (page === 'horizon' ? 'when' : page) && (v || !S.fOpen || X.filterOpts(k).length))
+    .filter(([k]) => k !== (page === 'horizon' ? 'when' : page))
   const nAct = list.filter(x => x[2]).length
   return (
     <>
-      <Button kind="plain" icon="sliders-horizontal" className="ftog" data-ftoggle="" aria-label={nAct ? `Filters, ${nAct} on` : 'Filters'} aria-expanded={!!S.fOpen}><span className="fl">Filters</span><Count n={nAct} /></Button>
+      <Button kind="plain" icon="sliders-horizontal" n={nAct} className="ftog" data-ftoggle="" aria-label={nAct ? `Filters, ${nAct} on` : 'Filters'} aria-expanded={!!S.fOpen}><span className="fl">Filters</span></Button>
       <span className={'fchips' + (S.fOpen ? ' open' : '')}>
         <span className="flab"><Ic n="sliders-horizontal" />Filters</span>
-        {list.map(([k, label, v]) => <FChip key={k} k={k} label={label} val={v} txt={v} />)}
+        {list.map(([k, label, v]) => <FChip key={k} k={k} label={label} val={v} txt={v} off={!v && !!S.fOpen && !X.filterOpts(k).length} />)}
         {nAct > 0 && <Button kind="text" size="sm" data-chip="clear">Clear</Button>}
       </span>
       <Seg className="seg" label="View" attr="data-v" at={S.view} list={[['grid', 'Grid', 'layout-grid'], ['list', 'List', 'list']]} />
       <span className="fview">
-        {!find && <Button kind="plain" menu data-chip="sort" aria-label={S.sort === 'oldest' ? 'Sorted by oldest first' : 'Sorted by newest first'}>{S.sort === 'oldest' ? 'Oldest' : 'Newest'}</Button>}
-        <Button kind={S.selMode ? undefined : 'plain'} aria-pressed={!!S.selMode} data-chip="select">{S.selMode ? 'Done' : 'Select'}</Button>
+        {!find && <Button kind="plain" menu hold="Newest" data-chip="sort" aria-label={S.sort === 'oldest' ? 'Sorted by oldest first' : 'Sorted by newest first'}>{S.sort === 'oldest' ? 'Oldest' : 'Newest'}</Button>}
+        <Button kind={S.selMode ? undefined : 'plain'} aria-pressed={!!S.selMode} hold="Select" data-chip="select">{S.selMode ? 'Done' : 'Select'}</Button>
       </span>
     </>
   )
@@ -138,7 +138,7 @@ export function AreaSet({ id }) {
       </FolderDesigner></div>
       <div className="abtns">
         {!a.kind && <Button kind="plain" icon="folder-plus" id="asSub" onClick={async () => { X.setTaxonomy(await X.api('POST', '/api/areas', { name: 'New sub-area', parent_id: id })); await X.loadState(); X.render(); again() }}>Add sub-area</Button>}
-        <Button kind={sure ? 'sure' : 'del'} icon="trash-2" id="asDel" onClick={del}>{!sure ? 'Delete' : a.kind === 'brand' ? 'Delete with all its files?' : a.kind ? 'Delete this page?' : 'Delete? Items move up'}</Button>
+        <DeleteButton sure={sure} icon="trash-2" id="asDel" onClick={del} ask={a.kind === 'brand' ? 'Delete with all its files?' : a.kind ? 'Delete this page?' : 'Delete? Items move up'} />
       </div>
     </>
   )

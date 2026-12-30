@@ -190,7 +190,7 @@ function PanelBody({ id }) {
         {art ? <h2 className="arttitle" contentEditable="plaintext-only" suppressContentEditableWarning id="ptitle" role="textbox" aria-label="Title" {...title}>{i.title}</h2>
           : <span className="kicker" style={{ justifyContent: 'flex-start' }}>{kicker}</span>}
         <span className="acts">
-          {i.kind !== 'todo' && i.kind !== 'list' && <Button kind={i.done ? undefined : 'plain'} icon="check" id="pdone" aria-pressed={i.done ? 'true' : 'false'} title={i.done ? 'Mark as not done' : undefined} onClick={async () => { await X.patch(id, { done: !i.done }); X.renderSide(); X.refreshLists(); open() }}>{i.done ? 'Done' : 'Mark as done'}</Button>}
+          {i.kind !== 'todo' && i.kind !== 'list' && <Button kind={i.done ? undefined : 'plain'} icon="check" hold="Mark as done" id="pdone" aria-pressed={i.done ? 'true' : 'false'} title={i.done ? 'Mark as not done' : undefined} onClick={async () => { await X.patch(id, { done: !i.done }); X.renderSide(); X.refreshLists(); open() }}>{i.done ? 'Done' : 'Mark as done'}</Button>}
           {(i.kind === 'note' || i.kind === 'todo') && <IconButton id="psend" label="Send to Claude" title="Send to Claude" onClick={send}><Ico n="sparkles" px={16} /></IconButton>}
           {i.kind === 'note' && <IconButton icon="list-todo" id="ptolist" label="Turn into task list" title="Turn into task list" onClick={toList} />}
           {art && <IconButton icon="external-link" id="pout" label="Open in browser" title="Open in browser" onClick={() => window.openOut(i.url)} />}

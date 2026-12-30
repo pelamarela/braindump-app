@@ -215,7 +215,7 @@ export default function Month({ first, to, month, today, editing, done, keyRow, 
   return (
     <>
       {editing && <div className="kh"><h1>{MONTHS[m.getMonth()]} {m.getFullYear()}</h1>
-        <Button kind="plain" className="kedit" onClick={cancel}>{leave && changed ? 'Drop changes?' : 'Cancel'}</Button><Button className="kdone" disabled={busy} onClick={finish}>{busy ? 'Saving' : 'Done'}</Button></div>}
+        <Button kind="plain" className="kedit" hold="Drop changes?" onClick={cancel}>{leave && changed ? 'Drop changes?' : 'Cancel'}</Button><Button className="kdone" hold="Saving" disabled={busy} onClick={finish}>{busy ? 'Saving' : 'Done'}</Button></div>}
       {editing && <div className="kdim" inert>{keyRow}</div>}
       <div className="pwn">{DAYS.map(x => <span key={x}>{x}</span>)}</div>
       <div className={'plgrid' + (editing ? ' edm' : '')} ref={grid} onPointerDown={editing ? () => setSel(null) : undefined}>
@@ -276,7 +276,7 @@ function Tray({ swap, note, fromFile, fromUrl, fromItem, lib, fromLib, dropLib, 
             <button aria-label="Your picture" onPointerDown={e => pull(e, { img: l.cut || l.file }, p => fromLib(l, p))} onKeyDown={press(() => fromLib(l))}><img alt="" loading="lazy" src={l.cut || l.file} draggable={false} /></button>
             <IconButton icon="x" over className="klx" label="Remove from your pictures" title="Remove from your pictures" onClick={() => dropLib(l)} />
           </div>))}</div>
-        {lib.length > 6 && <Button kind="text" size="sm" className="kall" onClick={() => setAllLib(!allLib)}>{allLib ? 'Show less' : `Show all ${lib.length}`}</Button>}
+        {lib.length > 6 && <Button kind="text" size="sm" className="kall" hold={`Show all ${lib.length}`} onClick={() => setAllLib(!allLib)}>{allLib ? 'Show less' : `Show all ${lib.length}`}</Button>}
       </>}
       <h3>From braindump</h3>
       <FieldBox icon="search"><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search" aria-label="Search pictures in braindump" autoComplete="off" /></FieldBox>

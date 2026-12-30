@@ -159,7 +159,7 @@ function Plan({ docs }) {
         <Part title="Naročnine"><Table cls={['s', 'n', 'n', 'n']} head={['', 'na mesec', 'na leto', '']} rows={[
           ...N.subs.map(s => ({ key: s.k, cut: s.cut, v: [<Edit value={s.name} label="Ime" save={name => saveSub(s, { name })} />, e2(s.month),
             <button type="button" className="zedit" title={`Plačuješ ${s.freq}`} onClick={e => setPop({ rect: e.currentTarget.getBoundingClientRect(), label: 'Kako pogosto', items: ['mesečno', 'letno'].map(q => ({ label: cap(q), on: s.freq === q, act: () => q !== s.freq && saveSub(s, { freq: q }) })) })}>{eur(s.year)}</button>,
-            <TextLink onClick={() => toggleSub(s.k)} aria-label={`${s.name}: ${s.cut ? 'obdržim' : 'odpovem'}`}>{s.cut ? 'Obdržim' : 'Odpovem'}</TextLink>] })),
+            <TextLink hold="Odpovem" onClick={() => toggleSub(s.k)} aria-label={`${s.name}: ${s.cut ? 'obdržim' : 'odpovem'}`}>{s.cut ? 'Obdržim' : 'Odpovem'}</TextLink>] })),
           { sum: true, v: ['Skupaj', e2(sum(N.subs, s => s.month)), eur(sum(N.subs, s => s.year)), ''] }]} /></Part>
       </div>
       <Pop pop={pop} close={close} />

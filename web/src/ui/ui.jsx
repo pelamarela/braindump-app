@@ -6,11 +6,15 @@ import { Ic } from '../common/bits.jsx'
 const cx = (...a) => a.filter(Boolean).join(' ')
 
 // kind: none = main (black), 'plain', 'del', 'sure' (the second click before deleting), 'text'. size: 'sm' 32, none 40, 'lg' 48
-export const Button = ({ kind, size, icon, menu, className, children, type = 'button', ...p }) => (
-  <button type={type} className={cx('btn', kind && 'b-' + kind, size && 'b-' + size, menu && 'has-menu', className)} {...p}>
-    {icon && <Ic n={icon} px={16} />}{children}{menu && <Ic n="chevron-down" px={16} />}
-  </button>
-)
+// n: a number that takes the icon's place. hold: the longest text the button can show, whenever its text changes:
+// the button is always that wide, with what it shows now in the middle. So a button never changes its size.
+const Held = ({ hold, inside }) => hold ? <span className="hold"><span>{inside[0]}</span><span aria-hidden="true">{inside[1]}</span></span> : inside[0]
+export const Button = ({ kind, size, icon, menu, n, hold, className, children, type = 'button', ...p }) => {
+  const all = text => <>{n > 0 ? <Count n={n} /> : icon && <Ic n={icon} px={16} />}{text}{menu && <Ic n="chevron-down" px={16} />}</>
+  return <button type={type} className={cx('btn', kind && 'b-' + kind, size && 'b-' + size, menu && 'has-menu', className)} {...p}><Held hold={hold} inside={[all(children), all(hold)]} /></button>
+}
+// a delete that asks for a second click; sure: that click is next, ask: its question
+export const DeleteButton = ({ sure, ask, ...p }) => <Button kind={sure ? 'sure' : 'del'} hold={ask} {...p}>{sure ? ask : 'Delete'}</Button>
 // only an icon: 32, black, a soft grey circle on hover. label is for screen readers, title is the tip. With href it is a link.
 // over: on a picture, with its own white circle
 export const IconButton = ({ icon, label, over, className, children, href, ...p }) => {
@@ -18,8 +22,8 @@ export const IconButton = ({ icon, label, over, className, children, href, ...p 
   return href ? <a href={href} {...all}>{inside}</a> : <button type="button" {...all}>{inside}</button>
 }
 // an underlined word inside text
-export const TextLink = p => <button type="button" className="tlink" {...p} />
-// how many, white on black, inside a button
+export const TextLink = ({ hold, children, ...p }) => <button type="button" className="tlink" {...p}><Held hold={hold} inside={[children, hold]} /></button>
+// how many, white on black, in the place of a button's icon
 export const Count = ({ n }) => n > 0 ? <b className="cnt">{n}</b> : null
 // the circle of a task: 16 in a list, 20 alone and on a tile (the place decides)
 export const Tick = ({ done, label, ...p }) => <button type="button" className={cx('tcheck', done && 'done')} aria-label={label} aria-pressed={!!done} {...p} />
@@ -36,7 +40,8 @@ export const FieldBox = ({ icon, size, tags, className, children, ...p }) => {
 export const Labelled = ({ label, children }) => <label className="flab2"><span>{label}</span>{children}</label>
 export const Switch = ({ on, label, flip, className, ...p }) => <button type="button" className={cx('sw2', className)} role="switch" aria-checked={!!on} aria-label={label} onClick={flip} {...p} />
 // on left out: a chip that only opens or changes something, so it is never "chosen". menu: it opens a list, with the arrow at the end
-export const Chip = ({ on, flip, menu, children, ...p }) => <button type="button" className={cx('chip', menu && 'has-menu')} aria-pressed={on == null ? undefined : !!on} onClick={flip} {...p}>{on && <Ic n="check" px={16} />}{children}{menu && <Ic n="chevron-down" px={16} />}</button>
+// and a tick in its place when chosen. A chip is as wide with the tick as without it, so its neighbours never move
+export const Chip = ({ on, flip, menu, children, ...p }) => <button type="button" className={cx('chip', menu && 'has-menu')} aria-pressed={on == null ? undefined : !!on} onClick={flip} {...p}>{on && !menu && <Ic n="check" px={16} />}{menu ? <><span className="cut">{children}</span><Ic n={on ? 'check' : 'chevron-down'} px={16} /></> : children}</button>
 // one of a few views. list: [key, name, icon, count]; with an icon only the icon shows. set(key) on a click;
 // attr puts the key on the button (data-v="list") for the shared click handlers; loose: clicking the chosen one calls set too
 export const Seg = ({ list, at, set, label, attr, loose, className, ...p }) => (

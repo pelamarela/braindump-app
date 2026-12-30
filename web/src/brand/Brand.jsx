@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
-import { Button, IconButton, Input, Select, TextArea, Tick } from '../ui/ui.jsx'
+import { DeleteButton, Button, IconButton, Input, Select, TextArea, Tick } from '../ui/ui.jsx'
 import { Pop } from '../gifts/Pop.jsx'
 import { tok } from '../design/tokens.js'
 import { CHAPTERS, HOLDS, addComponent, addFiles, addTokens, book, busy, change, copy, dims, download, ext, families, familyOf, fontFaces, go, hsl, kb, load, pairs, pick, picked, ratio, removeThings, rgb, setText, slug, stem, sum, unpick } from './data.js'
@@ -40,7 +40,7 @@ function Words({ value, hint, label, onSave, one, className = '' }) {
 function Delete({ n, onYes }) {
   const [sure, setSure] = useState(false)
   useEffect(() => { if (!sure) return; const t = setTimeout(() => setSure(false), 3000); return () => clearTimeout(t) }, [sure])
-  return <Button kind={sure ? 'sure' : 'del'} onClick={() => sure ? onYes() : setSure(true)}>{sure ? `Delete ${n > 1 ? n + ' files' : 'it'}?` : 'Delete'}</Button>
+  return <DeleteButton sure={sure} ask={`Delete ${n > 1 ? n + ' files' : 'it'}?`} onClick={() => sure ? onYes() : setSure(true)} />
 }
 
 function Crumbs({ a, chap }) {
