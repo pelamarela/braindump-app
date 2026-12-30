@@ -7,6 +7,8 @@ import { Ic } from '../common/bits.jsx'
 import { Av, Pop } from '../gifts/Pop.jsx'
 import { openInTasks } from '../lists/data.js'
 import { IconButton } from '../ui/ui.jsx'
+import { cover } from '../home/Brick.jsx'
+import { pinIcons } from './pinIcon.js'
 
 // The left column: pages, pinned items, Areas, Horizons, Tags, Imported, Settings.
 // Same look and behaviour as the old one (layout.js sideRoot); the data still lives in the old scripts' state.
@@ -52,6 +54,7 @@ export default function Side() {
   const folders = {}; imp.forEach(i => i.tags.forEach(t => { folders[t] = (folders[t] || 0) + 1 }))
   const folderRows = Object.entries(folders).sort((x, y) => y[1] - x[1]).slice(0, 8)
   const pins = [...S.items, ...rem.items].filter(i => i.pinned && !i.in_import).sort((x, y) => y.created_at - x.created_at)
+  const pinIc = pinIcons(pins)
   const pinShow = S.pinsAll || rail ? pins : pins.slice(0, 5)
   const tops = X.roots().slice().sort((x, y) => (y.pinned ? 1 : 0) - (x.pinned ? 1 : 0))
   const arShow = S.areasAll || rail ? tops : tops.slice(0, 6)
@@ -160,7 +163,8 @@ export default function Side() {
           <div className="ppills">
             {pinShow.map(i => (
               <button key={i.id} className="ppill" data-item={i.id} title={i.title} onClick={() => go({ item: i.id })}>
-                <svg className="pstar" viewBox="0 0 24 24" aria-hidden="true"><path d={X.STAR_PATH} /></svg><span>{i.title}</span>
+                {pinIc.has(i.id) ? <i className={'pmark ' + cover(i)} aria-hidden="true"><Ic n={pinIc.get(i.id)} px={14} /></i>
+                  : <svg className="pstar" viewBox="0 0 24 24" aria-hidden="true"><path d={X.STAR_PATH} /></svg>}<span>{i.title}</span>
               </button>
             ))}
           </div>
