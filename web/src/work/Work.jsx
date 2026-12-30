@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Ic } from '../common/bits.jsx'
 import { Float } from '../cal/Event.jsx'
 import { STATUS } from './data.js'
+import { IconButton } from '../ui/ui.jsx'
 
 // A work task in the schedule: a briefcase where an event has its icon, a dot for the status at the end, never a tick. There is nothing to
 // click, drag or change, so it carries no data-id: the shared clicks, dragging and right-click menu don't know it.
@@ -27,7 +28,7 @@ export function WorkChip({ t, className }) {
       <button className={className + ' wchip'} title={`Work task: ${t.title}`} onClick={e => { e.stopPropagation(); setAt(e.currentTarget.getBoundingClientRect()) }}><Ic n="briefcase" px={14} /><Name t={t} /></button>
       {at && <Float rect={at} label="Work task" close={close}>
         <div onClick={e => e.stopPropagation()}>
-          <div className="kpt"><h2>{t.title}</h2><button className="kib" aria-label="Close" onClick={close}><Ic n="x" px={16} /></button></div>
+          <div className="kpt"><h2>{t.title}</h2><IconButton icon="x" label="Close" onClick={close} /></div>
           <div className="kpr"><Ic n="briefcase" px={16} /><div>Work task</div></div>
           <div className="kpr"><span className="wcase"><Dot s={t.status} /></span><div>{STATUS[t.status]}</div></div>
           {from(t) && <div className="kpr"><Ic n="folder" px={16} /><div>{from(t)}</div></div>}

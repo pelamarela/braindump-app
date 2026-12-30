@@ -4,6 +4,7 @@ import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
 import { look, num, shuffled } from '../home/Brick.jsx'
 import { idOf, tickOf, useRem } from '../rem/data.js'
+import { Button, FieldBox, Tick } from '../ui/ui.jsx'
 
 // When bored: every item (tasks too) is a big coloured shape with a tick, stacked in the same kind of columns
 // as the tiles in Areas. The dice picks one: it comes to the middle, bigger, with its choices; "Put it back",
@@ -68,7 +69,7 @@ function Sticker({ i, lk, cls }) {
     <div className={`wst cv-${lk.c} in-${lk.s.n}` + cls} {...idOf(i)} data-key={i.id} style={{ aspectRatio: 1 / tall(lk.s) }}>
       <button className="wsthit" aria-label={'Open ' + i.title}><Shape s={lk.s} /></button>
       <div className="wsti">
-        {i.kind === 'todo' && <button className="tcheck" {...tickOf(i)} aria-label={'Done: ' + i.title}></button>}
+        {i.kind === 'todo' && <Tick {...tickOf(i)} label={'Done: ' + i.title} />}
         <b>{i.title}</b><Area i={i} />
       </div>
     </div>
@@ -90,9 +91,9 @@ function Picked({ i, lk, box }) {
         <div className="wsti"><b>{i.title}</b><Area i={i} /></div>
       </div>
       <div className="wacts">
-        <button className="btn b-plain" data-putback="">Put it back</button>
-        <button className="btn b-plain" data-roll="">Roll again</button>
-        <button className="btn wgo" data-open={i.id}>Open it</button>
+        <Button kind="plain" data-putback="">Put it back</Button>
+        <Button kind="plain" data-roll="">Roll again</Button>
+        <Button className="wgo" data-open={i.id}>Open it</Button>
       </div>
     </div>
   )
@@ -181,8 +182,8 @@ export default function Bored({ v }) {
   return (
     <>
       {/* on the same line as Home's switch, outside the part that scrolls */}
-      {all.length > 0 && createPortal(<button className={'wroll' + (roll ? ' rolling' : '')} disabled={!!roll} ref={dice} onClick={() => X.rollDice()}><Die n={n} />Roll the dice</button>, document.getElementById('topend'))}
-      <label className="fbox wadd"><Ic n="plus" px={16} /><input id="taskin" placeholder="Add a task" aria-label="Add a task" autoComplete="off" /></label>
+      {all.length > 0 && createPortal(<Button size="lg" className={'wroll' + (roll ? ' rolling' : '')} disabled={!!roll} ref={dice} onClick={() => X.rollDice()}><Die n={n} />Roll the dice</Button>, document.getElementById('topend'))}
+      <FieldBox icon="plus" className="wadd"><input id="taskin" placeholder="Add a task" aria-label="Add a task" autoComplete="off" /></FieldBox>
       {all.length
         ? <div className={'wboard' + (roll ? ' rolling' : '')} ref={board}>{cols.map((c, k) => <div className="wcol" key={k}>{c.map(i => <Sticker key={i.id} i={i} lk={looks.get(i.id)} cls={cls(i.id)} />)}</div>)}</div>
         : <div className="empty">Nothing here</div>}

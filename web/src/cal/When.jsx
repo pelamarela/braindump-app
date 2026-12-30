@@ -1,7 +1,7 @@
 import { useReducer, useState } from 'react'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
-import { Button } from '../ui/ui.jsx'
+import { Button, IconButton, Seg } from '../ui/ui.jsx'
 import { DAYS, MONTHS, addDays, dayOf, keyOf, weekStart } from './data.js'
 import { Float } from './Event.jsx'
 
@@ -22,13 +22,11 @@ export default function When({ id, rect, close, changed, dateOnly }) {
   for (let d = from; d <= last || days.length % 7; d = addDays(d, 1)) days.push(d)
   return (
     <Float rect={rect} label={'When: ' + i.title} close={close}>
-      {!dateOnly && <div className="vsw whz" role="group" aria-label="Horizon">
-        {X.S.horizons.map(h => { const on = i.horizon_id === h.id; return <button key={h.id} className={on ? 'on' : ''} aria-pressed={on} onClick={() => { save({ horizon_id: on ? null : h.id }); redraw() }}>{h.name}</button> })}
-      </div>}
+      {!dateOnly && <Seg loose className="whz" label="Horizon" at={i.horizon_id} set={h => { save({ horizon_id: i.horizon_id === h ? null : h }); redraw() }} list={X.S.horizons.map(h => [h.id, h.name])} />}
       <div className="whm">
         <b>{MONTHS[at.getMonth()]} {at.getFullYear()}</b>
-        <button className="kib" aria-label="Previous month" onClick={() => step(-1)}><Ic n="chevron-left" px={16} /></button>
-        <button className="kib" aria-label="Next month" onClick={() => step(1)}><Ic n="chevron-right" px={16} /></button>
+        <IconButton icon="chevron-left" label="Previous month" onClick={() => step(-1)} />
+        <IconButton icon="chevron-right" label="Next month" onClick={() => step(1)} />
       </div>
       <div className="whg">
         {DAYS.map(d => <small key={d}>{d}</small>)}

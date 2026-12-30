@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
-import { Button, Input } from '../ui/ui.jsx'
+import { Button, IconButton, Input, Select, TextArea, Tick } from '../ui/ui.jsx'
 import { Pop } from '../gifts/Pop.jsx'
 import { tok } from '../design/tokens.js'
 import { CHAPTERS, HOLDS, addComponent, addFiles, addTokens, book, busy, change, copy, dims, download, ext, families, familyOf, fontFaces, go, hsl, kb, load, pairs, pick, picked, ratio, removeThings, rgb, setText, slug, stem, sum, unpick } from './data.js'
@@ -21,7 +21,7 @@ export function BrandTabs() {
 }
 
 /* ---------- small pieces ---------- */
-const IconBtn = ({ icon, label, onClick, ...p }) => <button type="button" className="gbi" aria-label={label} title={label} onClick={onClick} {...p}><Ic n={icon} px={16} /></button>
+const IconBtn = ({ icon, label, onClick, ...p }) => <IconButton icon={icon} className="gbi" label={label} title={label} onClick={onClick} {...p} />
 const Btn = ({ icon, dark, small, children, ...p }) => <Button kind={dark ? undefined : 'plain'} size={small ? 'sm' : undefined} icon={icon} {...p}>{children}</Button>
 const Img = ({ t, ...p }) => <img src={t.file} alt={stem(t.name)} loading="lazy" draggable="false" {...p} />
 
@@ -253,7 +253,7 @@ function Images({ a, b }) {
       {!imgs.length && <Nothing text="Drop JPG or PNG files" button="Choose files" onClick={add} drop="image" />}
       {imgs.length > 0 && <div className="gbcols" ref={box}>{cols.map((c, k) => <div key={k}>{c.l.map(t => { const on = picked.has(t.id); return (
         <div key={t.id} className={'gbpic' + (on ? ' on' : '')}>
-          <button aria-pressed={on} aria-label={`Pick ${t.name}`} onClick={() => pick(t.id)}><Img t={t} style={t.meta.w ? { aspectRatio: `${t.meta.w} / ${t.meta.h}` } : undefined} /><span className="gbtick">{on && <Ic n="check" px={14} />}</span></button>
+          <button aria-pressed={on} aria-label={`Pick ${t.name}`} onClick={() => pick(t.id)}><Img t={t} style={t.meta.w ? { aspectRatio: `${t.meta.w} / ${t.meta.h}` } : undefined} /><span className={'tcheck gbtick' + (on ? ' done' : '')}></span></button>
           <div className="gbbar"><span>{dims(t)}</span><span>{kb(t.size)}</span><IconBtn icon="download" label={'Download ' + t.name} onClick={() => download(a.id, 'id=' + t.id)} /></div>
         </div>) })}</div>)}</div>}
     </>
@@ -304,7 +304,7 @@ function Files({ a, b }) {
       {!t && <Nothing text="Drop a folder and every file goes to its place" button="Choose files" onClick={() => pickFiles(a.id)} />}
       {t && <div className="gbtwo slim"><div className="gbfiles">{groups.map(([n, list]) => <section key={n}><h2>{n}</h2>{list.map(x => (
         <div key={x.id} className={'gbrow' + (x === t ? ' cur' : '')}>
-          <button className={'gbtick' + (picked.has(x.id) ? ' on' : '')} role="checkbox" aria-checked={picked.has(x.id)} aria-label={`Pick ${x.name}`} onClick={() => pick(x.id)}>{picked.has(x.id) && <Ic n="check" px={14} />}</button>
+          <Tick done={picked.has(x.id)} label={`Pick ${x.name}`} onClick={() => pick(x.id)} />
           <button className="gbpickrow" onClick={() => setCur(x.id)}><Thumb t={x} b={b} /><span className="nm">{x.name}</span><span className="m use">{x.note}</span><span className="m dim">{about(x)}</span><span className="m kb">{x.gen ? '' : kb(x.size)}</span></button>
           <IconBtn icon="download" label={'Download ' + x.name} onClick={() => download(a.id, q(x))} />
         </div>))}</section>)}</div>
@@ -315,7 +315,7 @@ function Files({ a, b }) {
             {!t.gen && <div><dt>Weight</dt><dd>{kb(t.size)}</dd></div>}
             {t.meta.w && <div><dt>Background</dt><dd>{t.meta.clear ? 'See-through' : 'Filled'}</dd></div>}
             {!t.gen && <div><dt>Used on</dt><dd><Words one value={t.note} hint="Add where" label="Used on" onSave={v => change(a.id, t.id, { note: v })} /></dd></div>}
-            {PLACES.some(p => p[0] === t.section) && <div><dt>Chapter</dt><dd><label className="gbsel"><select value={t.section} aria-label="Chapter" onChange={e => change(a.id, t.id, { section: e.target.value })}>{PLACES.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label></dd></div>}
+            {PLACES.some(p => p[0] === t.section) && <div><dt>Chapter</dt><dd><Select size="sm" value={t.section} aria-label="Chapter" onChange={e => change(a.id, t.id, { section: e.target.value })}>{PLACES.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</Select></dd></div>}
           </dl>
           <div className="gbacts"><Btn icon="download" onClick={() => download(a.id, q(t))}>Download</Btn>{!t.gen && <Delete n={1} onYes={() => removeThings(a.id, [t.id])} />}</div>
         </aside></div>}
@@ -338,9 +338,9 @@ function Ask({ a, what, thing, close }) {
     <Dialog title={col ? 'Add colours' : thing ? 'Edit component' : 'Add a component'} close={close}>
       <form onSubmit={save}>
         {!col && <Input ref={first} value={name} onChange={e => setName(e.target.value)} placeholder="Name" aria-label="Name" autoComplete="off" maxLength={120} />}
-        <textarea className="fld" ref={col ? first : undefined} value={text} onChange={e => { setText_(e.target.value); setBad(false) }} aria-invalid={bad} placeholder={col ? 'blush #e1afa1\nink #1b1210' : 'Paste HTML'} aria-label={col ? 'Colours' : 'HTML'} spellCheck={false} rows={8} />
+        <TextArea ref={col ? first : undefined} value={text} onChange={e => { setText_(e.target.value); setBad(false) }} aria-invalid={bad} placeholder={col ? 'blush #e1afa1\nink #1b1210' : 'Paste HTML'} aria-label={col ? 'Colours' : 'HTML'} spellCheck={false} rows={8} />
         {bad && <p role="alert">No new colours found. Write a name and a hex code on each line.</p>}
-        <div className="gbacts">{col && <Btn onClick={() => { close(); pickFiles(a.id, 'colour', '.json,.css') }}>Choose a file</Btn>}<Btn onClick={close}>Cancel</Btn><button type="submit" className="btn" disabled={!text.trim()}>{thing ? 'Save' : 'Add'}</button></div>
+        <div className="gbacts">{col && <Btn onClick={() => { close(); pickFiles(a.id, 'colour', '.json,.css') }}>Choose a file</Btn>}<Btn onClick={close}>Cancel</Btn><Button type="submit" disabled={!text.trim()}>{thing ? 'Save' : 'Add'}</Button></div>
       </form>
     </Dialog>
   )

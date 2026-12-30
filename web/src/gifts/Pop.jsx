@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
-import { Input } from '../ui/ui.jsx'
+import { Button, Input, Select } from '../ui/ui.jsx'
 
 // A person's letter in their colour (light shade behind, dark letter)
 export function Av({ p, size = 'sm' }) {
@@ -63,7 +63,7 @@ function NameForm({ form, close }) {
   return (
     <form className="gform" onSubmit={go}>
       <Input value={title} onChange={e => setTitle(e.target.value)} onFocus={e => e.target.select()} aria-label="Name" maxLength={300} />
-      <button type="submit" className="btn" disabled={!name}>Save</button>
+      <Button type="submit" disabled={!name}>Save</Button>
     </form>
   )
 }
@@ -83,7 +83,7 @@ function GiftForm({ item, close }) {
       <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="Name" aria-label="Name" maxLength={300} />
       <Input value={url} onChange={e => setUrl(e.target.value)} placeholder="Link" aria-label="Link" />
       <Input value={cost} onChange={e => setCost(e.target.value)} placeholder="Price in €" aria-label="Price in euros" inputMode="decimal" />
-      <button type="submit" className="btn" disabled={!title.trim()}>Save</button>
+      <Button type="submit" disabled={!title.trim()}>Save</Button>
     </form>
   )
 }
@@ -97,8 +97,8 @@ function OccForm({ form, close }) {
   return (
     <form className="gform" onSubmit={go}>
       <Input value={name} onChange={e => setName(e.target.value)} placeholder="Name day, wedding…" aria-label="Occasion" maxLength={60} />
-      <select className="fld" value={month} onChange={e => setMonth(e.target.value)} aria-label="Month">{months.map(k => <option key={k} value={k}>{X.monthShort(k)}</option>)}</select>
-      <button type="submit" className="btn" disabled={!name.trim()}>{form.button || 'Add'}</button>
+      <Select value={month} onChange={e => setMonth(e.target.value)} aria-label="Month">{months.map(k => <option key={k} value={k}>{X.monthShort(k)}</option>)}</Select>
+      <Button type="submit" disabled={!name.trim()}>{form.button || 'Add'}</Button>
     </form>
   )
 }

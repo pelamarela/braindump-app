@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
-import { FieldBox } from '../ui/ui.jsx'
+import { Button, FieldBox, IconButton, Seg } from '../ui/ui.jsx'
 import { Av, Pop } from './Pop.jsx'
 
 /* Gifts (round 8 of the redesign, 10 Dec 2026).
@@ -25,7 +25,7 @@ function meta(i) {
   return [shop, price].filter(Boolean).join(' · ')
 }
 // the visible way into a menu (a right click works too)
-const More = ({ label, menu }) => <button className="gmore" aria-label={label} title={label} onClick={e => { e.stopPropagation(); menu(e.currentTarget) }} onKeyDown={e => e.stopPropagation()}><Ic n="ellipsis" px={16} /></button>
+const More = ({ label, menu }) => <IconButton icon="ellipsis" className="gmore" label={label} title={label} onClick={e => { e.stopPropagation(); menu(e.currentTarget) }} onKeyDown={e => e.stopPropagation()} />
 const Text = ({ i }) => { const m = meta(i); return <span className="gtx"><span className="gtt">{i.title}</span>{m && <span className="gmt">{m}</span>}</span> }
 
 // a gift in a list: a click opens the shop's page, a right click (or a tap on a phone) opens its menu
@@ -115,10 +115,7 @@ export default function Gifts() {
       <span className="ggrip" role="separator" aria-orientation="vertical" aria-label="Resize Unassigned" tabIndex={0} onPointerDown={grip} onKeyDown={gripKey}></span>
       <button className="gback gph" onClick={() => { S.giftTray = false; again(n => n + 1) }}><Ic n="chevron-left" px={20} />{p ? p.name : 'Gifts'}</button>
       <div className="ghd"><h2>Unassigned</h2><span className="gcnt">{un.length}</span>
-        <span className="vsw icn" role="group" aria-label="View">
-          <button className={view === 'list' ? 'on' : ''} aria-pressed={view === 'list'} aria-label="List" onClick={() => setV('list')}><Ic n="list" px={16} /></button>
-          <button className={view === 'grid' ? 'on' : ''} aria-pressed={view === 'grid'} aria-label="Grid" onClick={() => setV('grid')}><Ic n="layout-grid" px={16} /></button>
-        </span>
+        <Seg className="icn" label="View" at={view} set={setV} list={[['list', 'List', 'list'], ['grid', 'Grid', 'layout-grid']]} />
       </div>
       <AddField placeholder="Paste a link or type an idea" onAdd={v => X.addGift(v, null)} />
       <div className={'gtl gtl-' + view}>
@@ -130,7 +127,7 @@ export default function Gifts() {
       <p className="ghint">{touch() ? 'Tap a gift to give it to someone' : 'Drag a gift onto a person'}</p>
     </aside>
   )
-  const trayBtn = <button className="btn b-plain gph" onClick={() => { S.giftTray = true; again(n => n + 1) }}>Unassigned<span className="gcnt">{un.length}</span></button>
+  const trayBtn = <Button kind="plain" className="gph" onClick={() => { S.giftTray = true; again(n => n + 1) }}>Unassigned<span className="gcnt">{un.length}</span></Button>
 
   /* ---------- a person ---------- */
   if (p) {
@@ -139,7 +136,7 @@ export default function Gifts() {
     const seg = [['all', 'All', all.length], ['ideas', 'Ideas', g.ideas.length], ['chosen', 'Chosen', g.chosen.length], ['given', 'Given', g.given.length]]
     const right = i => {
       const st = g.state(i), o = X.occasion(i.gift_for)
-      if (st === 'idea') return <button className="btn b-sm gchoose" onClick={e => chooseMenu(e.currentTarget, i, p.id)}>Choose</button>
+      if (st === 'idea') return <Button size="sm" className="gchoose" onClick={e => chooseMenu(e.currentTarget, i, p.id)}>Choose</Button>
       if (st === 'chosen') return <button className="gpill" onClick={e => chooseMenu(e.currentTarget, i, p.id)}>{X.occName(o)}</button>
       return <span className="gpill"><Ic n="check" px={14} />{X.occDone(o)}</span>
     }
@@ -153,9 +150,7 @@ export default function Gifts() {
               : <><h1><button onClick={e => personMenu(e.currentTarget)} title="Rename or delete">{p.name}</button></h1><More label="Rename or delete" menu={personMenu} /></>}
           </div>
           <div className="gbar">
-            <div className="vsw" role="group" aria-label="Show">
-              {seg.map(([k, label, n]) => <button key={k} className={filter === k ? 'on' : ''} aria-pressed={filter === k} onClick={() => setFilter(k)}>{label}<em>{n}</em></button>)}
-            </div>
+            <Seg label="Show" at={filter} set={setFilter} list={seg.map(([k, name, n]) => [k, name, null, n])} />
             <AddField placeholder="Paste a link or type a gift idea" onAdd={v => X.addGift(v, p.id)} />
           </div>
           <div className="glist">
@@ -208,9 +203,9 @@ export default function Gifts() {
         </div>
         <div className="gbar">
           <AddField placeholder={phone() ? 'Paste a link or idea' : 'Paste a link or type a gift idea'} onAdd={v => X.addGift(v, S.giftFor || null)} />
-          <button className="btn b-plain" onClick={e => setPop({ ...at(e.currentTarget), label: 'For', items: [...peopleItems(id => { S.giftFor = id; again(n => n + 1) }, S.giftFor), { label: 'Nobody yet', icon: 'inbox', on: !S.giftFor, act: () => { S.giftFor = null; again(n => n + 1) } }] })}>
-            {forP ? <><Av p={forP} />{forP.name}</> : 'For…'}<Ic n="chevron-down" px={16} />
-          </button>
+          <Button kind="plain" menu onClick={e => setPop({ ...at(e.currentTarget), label: 'For', items: [...peopleItems(id => { S.giftFor = id; again(n => n + 1) }, S.giftFor), { label: 'Nobody yet', icon: 'inbox', on: !S.giftFor, act: () => { S.giftFor = null; again(n => n + 1) } }] })}>
+            {forP ? <><Av p={forP} />{forP.name}</> : 'For…'}
+          </Button>
         </div>
         {months.map(k => (
           <section key={k} className="gsec"><h2>{X.monthTitle(k)}</h2>
@@ -219,7 +214,7 @@ export default function Gifts() {
         ))}
         {waiting.length > 0 && <section className="gsec"><h2>No occasion yet</h2><div className="gtiles">{waiting.map(q => <Tile key={q.id} q={q} />)}</div></section>}
         {over.length > 0 && <section className="gsec">
-          <button className="gover" aria-expanded={!!S.giftOver} onClick={() => { S.giftOver = !S.giftOver; again(n => n + 1) }}>{S.giftOver ? 'Hide completed' : 'Show completed'}<em>{over.length}</em></button>
+          <Button kind="text" size="sm" className="gover" aria-expanded={!!S.giftOver} onClick={() => { S.giftOver = !S.giftOver; again(n => n + 1) }}>{S.giftOver ? 'Hide completed' : 'Show completed'}<em>{over.length}</em></Button>
           {S.giftOver && <div className="gtiles">{over.sort((a, b) => (b.month || '').localeCompare(a.month || '') || byName(a, b)).map(o => <Tile key={o.id} o={o} done />)}</div>}
         </section>}
         {!X.people().length && <p className="gnone">Nothing here</p>}

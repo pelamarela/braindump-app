@@ -6,6 +6,7 @@ import { cover } from '../home/Brick.jsx'
 import { addRem, idOf, tickOf } from '../rem/data.js'
 import When, { under } from '../cal/When.jsx'
 import { allTasks, areasOfList, keyOf, listByKey } from './data.js'
+import { Button, IconButton, Tick } from '../ui/ui.jsx'
 
 // How a task list looks, everywhere outside the Tasks page: one white card with the same rows. Home's task list, the
 // groceries on Home, the lists in an opened Area and a list between other tiles are all made of these pieces.
@@ -64,12 +65,12 @@ export function TaskLine({ i, setWhen, inList, flat, edit }) {
   const tail = (!inList || i.rem) && areas.map(a => <span key={a} className="tarea" style={{ '--ac': X.areaColor(a) }}><AreaMark id={a} px={12} /><span className="tn">{X.areaName(a)}</span></span>)
   return (
     <div className="irow" {...(flat ? {} : idOf(i))} draggable={on ? false : !flat || undefined} title={edit ? undefined : i.title}>
-      <button className="tcheck" {...tickOf(i)} aria-label={'Done: ' + i.title}></button>
+      <Tick {...tickOf(i)} label={'Done: ' + i.title} />
       {edit ? <EditName key={i.title} i={i} on={on} set={setOn} /> : <span className="inm">{i.title}</span>}
       {du && <span className={'tdue ' + du.cls}>{du.txt}</span>}
       {tail}
       {/* on hover the same things with their names and the calendar, over the end of the row, so the row never changes height */}
-      {!flat && <span className="iov">{tail}<button className="iwhen" aria-label={'Set a date: ' + i.title} title="Set a date" onClick={e => setWhen({ id: i.id, rect: under(e.currentTarget.closest('.irow')) })}><Ic n="calendar" px={16} /></button></span>}
+      {!flat && <span className="iov">{tail}<IconButton icon="calendar" className="iwhen" label={'Set a date: ' + i.title} title="Set a date" onClick={e => setWhen({ id: i.id, rect: under(e.currentTarget.closest('.irow')) })} /></span>}
     </div>
   )
 }
@@ -90,7 +91,7 @@ export function ListCard({ l, tasks, fold, live, draggable, cls = '' }) {
         : !i ? <div className="lch">{name}</div>
         : <div className="lch">{name}
           {area && <span className="lca"><AreaMark id={area} px={12} />{X.areaName(area)}</span>}
-          <button className={'ib lpin' + (i.pinned ? ' on' : '')} data-pin={i.id} title={i.pinned ? 'Unpin' : 'Pin'} aria-label={i.pinned ? 'Unpin' : 'Pin'}><svg viewBox="0 0 24 24"><path d={X.STAR_PATH} /></svg></button>
+          <IconButton className={'lpin' + (i.pinned ? ' on' : '')} data-pin={i.id} title={i.pinned ? 'Unpin' : 'Pin'} label={i.pinned ? 'Unpin' : 'Pin'}><svg viewBox="0 0 24 24"><path d={X.STAR_PATH} /></svg></IconButton>
           <span className="pick">{picked ? '✓' : ''}</span>
         </div>}
       {!shut && cut.map(t => <TaskLine key={t.id} i={t} setWhen={setWhen} inList flat={!fold && !live} edit={!!fold && l.writable} />)}
@@ -104,6 +105,6 @@ export function ListCard({ l, tasks, fold, live, draggable, cls = '' }) {
 // naming a new list, as the first card of the Area
 export const NewListCard = () => (
   <div className="ilist lcard">
-    <div className="lch"><span className="tkb1"><Ic n="list-todo" px={16} /></span><input id="newlistin" placeholder="List name" aria-label="New list name" autoComplete="off" /><button className="btn b-sm" data-savelist="">Save list</button></div>
+    <div className="lch"><span className="tkb1"><Ic n="list-todo" px={16} /></span><input id="newlistin" placeholder="List name" aria-label="New list name" autoComplete="off" /><Button size="sm" data-savelist="">Save list</Button></div>
   </div>
 )

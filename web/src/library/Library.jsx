@@ -10,6 +10,7 @@ import Brick, { Card } from '../home/Brick.jsx'
 import { ListCard, NewListCard } from '../lists/ListCard.jsx'
 import Food from '../pregled/Food.jsx'
 import { usePregled } from '../pregled/data.js'
+import { Button, IconButton } from '../ui/ui.jsx'
 
 // The Library: All items, an opened Area, a Horizon or Tag, Imported, New, and search results.
 // Same as the old renderBody (the part after Home, Tasks, When bored and Shopping), areaHead,
@@ -57,8 +58,8 @@ function AreaHead({ a }) {
           </div>
         </div>
         <div className="aacts">
-          <button className="btn b-plain b-sm aset2" data-newlist={a.id} aria-label="New list"><Ic n="plus" px={16} />New list</button>
-          <button className="btn b-plain b-sm aset2" data-areaset={a.id} aria-label="Area settings"><Ic n="settings" px={16} />Area settings</button>
+          <Button kind="plain" size="sm" icon="plus" className="aset2" data-newlist={a.id} aria-label="New list">New list</Button>
+          <Button kind="plain" size="sm" icon="settings" className="aset2" data-areaset={a.id} aria-label="Area settings">Area settings</Button>
         </div>
       </div>
     </>
@@ -90,7 +91,7 @@ function AreaFlow({ items, a, canDrag, only }) {
       {cards.length > 0 && !beside && <div className={cards.length === 1 ? 'tllists one' : 'tllists'}>{cards}</div>}
       {only && food && <Food f={food} alone />}
       {!only && (all.length > 0 || food) && <Masonry items={cut} canDrag={canDrag} half={beside} lead={beside ? <div className="mhalf">{cards}</div> : food && <Food f={food} />} />}
-      {all.length > cut.length && <button className="btn b-plain b-sm showall" data-restall="">{`Show all ${all.length}`}</button>}
+      {all.length > cut.length && <Button kind="plain" size="sm" className="showall" data-restall="">{`Show all ${all.length}`}</Button>}
     </>
   )
 }
@@ -107,7 +108,7 @@ function Mosaic({ items, canDrag, lead }) {
         <>
           {pins.length > 0 && <div className="divline"></div>}
           <Masonry items={cut} canDrag={canDrag} lead={pins.length ? undefined : lead} wide />
-          {rest.length > cut.length && <button className="btn b-plain b-sm showall" data-restall="">{`Show all ${rest.length}`}</button>}
+          {rest.length > cut.length && <Button kind="plain" size="sm" className="showall" data-restall="">{`Show all ${rest.length}`}</Button>}
         </>
       )}
     </>
@@ -139,7 +140,7 @@ function List({ items, canDrag }) {
             <div className="m">{X.areaNames(i) && <><span style={{ marginRight: 7, display: 'inline-flex', verticalAlign: 'middle' }}><AreaMark id={i.area_id} px={14} /></span>{X.areaNames(i)}</>}</div>
             <div className="m">{X.hName(i.horizon_id)}</div>
             <div className="m" title={X.ago(i.created_at)}>{X.fmtDate(i.created_at)}{i.kind !== 'todo' && !!i.done && <span className="rok" title="Done"><Ic n="check" px={14} /></span>}</div>
-            <button className="dots rowdots" data-details={i.id} aria-label="Details">…</button>
+            <IconButton icon="ellipsis" data-details={i.id} label="Details" />
           </div>
         )
       })}

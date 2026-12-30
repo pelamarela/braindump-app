@@ -36,7 +36,6 @@ body.home .content{padding-bottom:0;overflow:hidden}
 .irow .tdue.late{color:var(--danger)}
 .irow .tarea{display:inline-flex;align-items:center;gap:var(--space-4);flex:none;box-sizing:border-box;width:10px;height:10px;border-radius:var(--radius-round);background:var(--ac);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent);overflow:hidden;font:var(--text-small);font-weight:500}
 .irow .tarea>*{display:none}
-.iwhen{display:grid;place-items:center;flex:none;width:var(--size-pill);height:var(--size-pill);min-height:0;border-radius:var(--radius-round);background:var(--soft)}
 .iov{position:absolute;top:0;bottom:0;right:0;display:flex;align-items:center;gap:var(--space-8);padding-left:var(--space-12);background:var(--card);opacity:0;pointer-events:none}
 .irow:is(:hover,:has(.iwhen:focus-visible)) .iov{opacity:1;pointer-events:auto}
 .iov .tarea{width:auto;height:var(--size-pill);padding:0 var(--space-8);background:color-mix(in srgb,var(--ac) 30%,var(--card));box-shadow:none}
@@ -105,7 +104,6 @@ body.home .content{padding-bottom:0;overflow:hidden}
 .wkp{display:flex;flex-direction:column;min-width:0;min-height:0;box-sizing:border-box;margin:0 0 var(--space-24);border:1px solid var(--hair);border-radius:var(--radius-ui);background:var(--card);overflow:hidden}
 .wkh{flex:none;display:flex;align-items:center;box-sizing:border-box;height:64px;padding:0 var(--space-16);border-bottom:1px solid var(--hair)}
 .wkh h2{flex:1;min-width:0;margin:0;font:var(--text-section-title);white-space:nowrap}
-.wkh button{display:grid;place-items:center;flex:none;width:var(--size-row);height:var(--size-row);min-height:0}
 /* the tip of the last arrow ends on the same line as the hours */
 .wkh button:last-child{margin-right:-11.75px}
 /* the days share whatever room is left, so a quiet week still fills the box; a busy one scrolls */
@@ -209,7 +207,6 @@ body.home .content{padding-bottom:0;overflow:hidden}
 .whm{display:flex;align-items:center;margin:var(--space-12) 0 var(--space-4)}
 .whm:first-child{margin-top:0}
 .whm b{flex:1;font:var(--text-button);font-weight:600}
-.whm .kib{width:var(--size-row);height:var(--size-row);min-height:0}
 .whg{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;row-gap:2px}
 .whg small{font:var(--text-small);line-height:24px;color:var(--muted)}
 .whg button{width:36px;height:36px;min-height:0;border-radius:var(--radius-round);font:var(--text-body)}
@@ -222,8 +219,8 @@ body.home .content{padding-bottom:0;overflow:hidden}
 
 /* ---------- the side column, collapsed to icons ---------- */
 .side .ltop{position:relative}
-.sbt{position:absolute;top:-3px;right:-5px;display:grid;place-items:center;width:var(--size-row);height:var(--size-row);min-height:0}
-@media (max-width:860px){.sbt{display:none}}
+.sbt{position:absolute;top:-3px;right:-5px}
+@media (max-width:860px){.sbt.ib{display:none!important}}
 @media (min-width:861px){
   body.rail .app,body.rail.inboard .app{grid-template-columns:72px minmax(0,1fr)}
   .rail .side{scrollbar-width:none}

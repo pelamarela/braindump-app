@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
-import { Button, Seg } from '../ui/ui.jsx'
+import { Button, IconButton, Seg, Tick } from '../ui/ui.jsx'
 import { idOf, tickOf } from '../rem/data.js'
 import { DAYS, MONTHS, addDays, cal, connect, ask, awayOn, dayOf, eventsOn, flip, jobsOn, hm, hourOn, itemsOn, keyFor, keyOf, mon3, shown, useCal, weekStart, firstDay, fullOn, lastDay, shortName } from './data.js'
 import { DayCard, EventCard, EventForm, Float, draftOf, newDraft } from './Event.jsx'
@@ -31,7 +31,7 @@ function title(view, d) {
 // one item with a date (usually a task) in the clean views
 export const DayItem = ({ i, className }) => (
   <div className={className + (i.done && i.kind === 'todo' ? ' dn' : '')} {...idOf(i)} draggable title={i.title}>
-    {i.kind === 'todo' ? <button className={'tcheck ' + (i.done ? 'done' : '')} {...tickOf(i)} aria-label={'Done: ' + i.title}></button> : <Ic n="file-text" px={14} />}
+    {i.kind === 'todo' ? <Tick done={i.done} {...tickOf(i)} label={'Done: ' + i.title} /> : <Ic n="file-text" px={14} />}
     <span>{i.title}</span>
   </div>
 )
@@ -39,8 +39,8 @@ export const DayItem = ({ i, className }) => (
 function Access() {
   if (cal.access === 'full' || cal.access === 'wait') return cal.error ? <div className="kco"><div><h2>Your calendar didn’t load</h2><p>{cal.error}</p></div></div> : null
   if (cal.access === 'none') return <div className="kco"><div><h2>Your events show in the braindump app</h2><p>A browser can’t open Apple Calendar. Tasks and pictures work here as usual.</p></div></div>
-  if (cal.access === 'ask') return <div className="kco"><div><h2>Show your Apple Calendar here</h2><p>Your Mac asks for permission once. After that, every calendar in the Calendar app shows up next to your tasks.</p></div><button onClick={connect}>Connect calendar</button></div>
-  return <div className="kco"><div><h2>braindump can’t see your calendar</h2><p>Turn braindump on under Privacy & Security, Calendars, then come back here.</p></div><button onClick={() => ask({ op: 'settings' }).catch(() => {})}>Open settings</button></div>
+  if (cal.access === 'ask') return <div className="kco"><div><h2>Show your Apple Calendar here</h2><p>Your Mac asks for permission once. After that, every calendar in the Calendar app shows up next to your tasks.</p></div><Button onClick={connect}>Connect calendar</Button></div>
+  return <div className="kco"><div><h2>braindump can’t see your calendar</h2><p>Turn braindump on under Privacy & Security, Calendars, then come back here.</p></div><Button onClick={() => ask({ op: 'settings' }).catch(() => {})}>Open settings</Button></div>
 }
 
 // The calendars, always on one line: what doesn't fit is behind "+2 more"
@@ -174,10 +174,10 @@ export default function Calendar() {
   const key = <Keys list={keys} planner={planner} />
   const top = (
     <div className="kh" ref={head}>
-      <button className="kib kprev" aria-label="Previous" onClick={() => step(-1)}><Ic n="chevron-left" px={16} /></button>
-      <button className="kib" aria-label="Next" onClick={() => step(1)}><Ic n="chevron-right" px={16} /></button>
+      <IconButton icon="chevron-left" className="kprev" label="Previous" onClick={() => step(-1)} />
+      <IconButton icon="chevron-right" label="Next" onClick={() => step(1)} />
       <h1>{title(view, d)}</h1>
-      <button className="ktoday" aria-label="Today" title="Today" onClick={() => go(today)}><Ic n="calendar-check" px={16} /></button>
+      <IconButton icon="calendar-check" label="Today" title="Today" onClick={() => go(today)} />
       {planner && <Button kind="plain" icon="pencil" className="kedit" onClick={() => { close(); setEditing(true) }}>Edit month</Button>}
       <Seg className="ksg" label="View" at={view} set={setView} list={views.map(v => [v, v])} />
     </div>

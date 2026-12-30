@@ -3,6 +3,7 @@ import { Ic } from '../common/bits.jsx'
 import { listByKey } from '../lists/data.js'
 import { idOf, tickOf } from '../rem/data.js'
 import { ListCard } from '../lists/ListCard.jsx'
+import { Tick } from '../ui/ui.jsx'
 
 // The item tile (23 Dec 2026): one coloured, shaped card for every kind of item, used on Home and in the
 // whole Library. Title, then a preview of what is inside, then the Area as a pill and the date.
@@ -134,7 +135,7 @@ function Inner({ i, eager, onImg }) {
     <>
       <Bg s={look(i).s} />
       <div className={'tltitle' + (i.kind === 'todo' && i.done ? ' isdone' : '')}>
-        {i.kind === 'todo' && <button className={'tcheck' + (i.done ? ' done' : '')} {...tickOf(i)} aria-label={'Done: ' + i.title}></button>}
+        {i.kind === 'todo' && <Tick done={i.done} {...tickOf(i)} label={'Done: ' + i.title} />}
         <h3>{i.title}</h3>
       </div>
       {src && <img className="tlpic" src={src} alt="" loading={eager ? 'eager' : 'lazy'} onLoad={onImg} />}

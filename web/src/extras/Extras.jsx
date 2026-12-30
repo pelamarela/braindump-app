@@ -2,7 +2,7 @@ import TagInput from '../common/TagInput.jsx'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { L } from '../core/start.js'
 import { Ic, AreaMark } from '../common/bits.jsx'
-import { Button, Chip, Input, Labelled, Switch } from '../ui/ui.jsx'
+import { Button, Chip, Count, FieldBox, IconButton, Input, Labelled, Seg, Select, Switch } from '../ui/ui.jsx'
 import { BrandTabs } from '../brand/Brand.jsx'
 import FolderDesigner from './FolderDesigner.jsx'
 
@@ -10,17 +10,15 @@ import FolderDesigner from './FolderDesigner.jsx'
 // and the lists inside Add. Same as the old renderChips, showPop, renderBulk, renderManage, renderAreaSet
 // and fillAddMeta.
 
-const Pin = () => <span className="ico" style={{ '--i': 'url(/icons/pin.svg)' }}></span>
-const FChip = ({ k, label, val, txt }) => <Chip on={!!val} data-chip={k}>{val ? txt : label}<Ic n="chevron-down" px={16} /></Chip>
+const FChip = ({ k, label, val, txt }) => <Chip menu on={!!val} data-chip={k}>{val ? txt : label}</Chip>
 
 export function Chips() {
   const X = L(), S = X.S, f = S.f
   if (X.isBrand()) return <BrandTabs />
   const nAct = [f.area, f.kind, f.horizon, f.tag, f.date].filter(Boolean).length
-  const vi = { grid: 'layout-grid', list: 'list' }
   return (
     <>
-      <Button kind="plain" icon="sliders-horizontal" className="ftog" data-ftoggle="" aria-label={nAct ? `Filters, ${nAct} on` : 'Filters'} aria-expanded={!!S.fOpen}><span className="fl">Filters</span>{nAct > 0 && <b>{nAct}</b>}</Button>
+      <Button kind="plain" icon="sliders-horizontal" className="ftog" data-ftoggle="" aria-label={nAct ? `Filters, ${nAct} on` : 'Filters'} aria-expanded={!!S.fOpen}><span className="fl">Filters</span><Count n={nAct} /></Button>
       <span className={'fchips' + (S.fOpen ? ' open' : '')}>
         <span className="flab"><Ic n="sliders-horizontal" />Filters</span>
         <FChip k="area" label="Area" val={f.area} txt={X.areaName(f.area)} />
@@ -29,10 +27,10 @@ export function Chips() {
         <FChip k="tag" label="Tag" val={f.tag} txt={f.tag || ''} />
         <FChip k="date" label="Date" val={f.date} txt={X.dateLabel(f.date)} />
         <span className="spacer"></span>
-        <button className="chip" data-chip="sort">{S.sort === 'oldest' ? 'Oldest' : 'Newest'}</button>
+        <FChip k="sort" label={S.sort === 'oldest' ? 'Oldest' : 'Newest'} />
         <Chip on={!!S.selMode} data-chip="select">{S.selMode ? 'Done' : 'Select'}</Chip>
       </span>
-      <span className="seg vsw">{['grid', 'list'].map(v => <button key={v} className={S.view === v ? 'on' : ''} data-v={v} aria-label={v}><Ic n={vi[v]} px={16} /></button>)}</span>
+      <Seg className="seg" label="View" attr="data-v" at={S.view} list={[['grid', 'Grid', 'layout-grid'], ['list', 'List', 'list']]} />
     </>
   )
 }
@@ -43,7 +41,7 @@ export const Pop = ({ opts, cur }) => opts.map(([v, t]) => <button key={v} data-
 function Name({ v, ...rest }) {
   const el = useRef(null)
   useLayoutEffect(() => { if (el.current !== document.activeElement) el.current.value = v }, [v])
-  return <input ref={el} defaultValue={v} {...rest} />
+  return <Input size="sm" bare ref={el} defaultValue={v} {...rest} />
 }
 
 // The Manage page (opens like Notifications). Its clicks and dragging are in content/pageHandlers.js.
@@ -58,9 +56,9 @@ export function Manage() {
           <span className="grip" data-grip={a.id} title="Drag to move">⋮⋮</span>
           <button className="cmark" data-mfold={a.id} title="Folder" aria-label={'Folder for ' + a.name}><AreaMark id={a.id} px={24} /></button>
           <Name v={a.name} data-an={a.id} aria-label="Area name" />
-          <button className={'pinb ' + (a.pinned ? 'on' : '')} data-pin={'area:' + a.id} title="Pin to top of sidebar" aria-label={'Pin ' + a.name} aria-pressed={a.pinned ? 'true' : 'false'}><Pin /></button>
-          {!a.kind && <button className="x" data-sub={a.id} title="Add sub-area" aria-label={'Add sub-area to ' + a.name}><Ic n="plus" px={15} /></button>}
-          <button className="x" data-rma={a.id} aria-label={'Remove area ' + a.name}><Ic n="x" px={14} /></button>
+          <IconButton icon="pin" className="pinb" data-pin={'area:' + a.id} title="Pin to top of sidebar" label={'Pin ' + a.name} aria-pressed={!!a.pinned} />
+          {!a.kind && <IconButton icon="plus" data-sub={a.id} title="Add sub-area" label={'Add sub-area to ' + a.name} />}
+          <IconButton icon="x" data-rma={a.id} label={'Remove area ' + a.name} />
         </div>
       ))}
       <Button kind="text" className="madd" data-addarea="">Add area</Button><Button kind="text" className="madd" data-sortareas="">Sort A–Z</Button>
@@ -69,8 +67,8 @@ export function Manage() {
         <div key={x.id} className="ed" data-hrow={x.id}>
           <span className="grip" data-hgrip={x.id} title="Drag to move">⋮⋮</span>
           <Name v={x.name} data-hn={x.id} aria-label="Horizon name" />
-          <button className={'pinb ' + (x.pinned ? 'on' : '')} data-pin={'hor:' + x.id} title="Pin to top of sidebar"><Pin /></button>
-          <button className="x" data-rmh={x.id} aria-label={'Remove horizon ' + x.name}><Ic n="x" px={14} /></button>
+          <IconButton icon="pin" className="pinb" data-pin={'hor:' + x.id} title="Pin to top of sidebar" label={'Pin ' + x.name} aria-pressed={!!x.pinned} />
+          <IconButton icon="x" data-rmh={x.id} label={'Remove horizon ' + x.name} />
         </div>
       ))}
       <Button kind="text" className="madd" data-addhor="">Add horizon</Button>
@@ -80,8 +78,8 @@ export function Manage() {
           <span className="grip" data-tgrip={t.id} title="Drag to move">⋮⋮</span>
           <span className={'tdot pill ' + X.tagClass(t.name)}></span>
           <Name v={t.name} data-tn={t.id} aria-label="Tag name" />
-          <button className={'pinb ' + (t.pinned ? 'on' : '')} data-pin={'tag:' + t.id} title="Pin to top of sidebar"><Pin /></button>
-          <button className="x" data-rmt={t.id} aria-label={'Remove tag ' + t.name}><Ic n="x" px={14} /></button>
+          <IconButton icon="pin" className="pinb" data-pin={'tag:' + t.id} title="Pin to top of sidebar" label={'Pin ' + t.name} aria-pressed={!!t.pinned} />
+          <IconButton icon="x" data-rmt={t.id} label={'Remove tag ' + t.name} />
         </div>
       ))}
       <Button kind="text" className="madd" data-addtag="">Add tag</Button>
@@ -120,10 +118,10 @@ export function AreaSet({ id }) {
       <div className="ahead"><strong>{a.kind === 'brand' ? 'Guidebook settings' : 'Area settings'}</strong><Button kind="plain" id="asDone" onClick={() => X.closeAreaSet()}>Done</Button></div>
       <div className="arow">
         <Labelled label="Name"><Input id="asName" ref={name} defaultValue={a.name} /></Labelled>
-        <Labelled label="Inside"><select className="fld" data-find="Area" id="asParent" defaultValue={a.parent_id != null ? String(a.parent_id) : ''} onChange={async e => { X.setTaxonomy(await X.api('PATCH', '/api/areas/' + id, { parent_id: e.target.value ? +e.target.value : null })); X.render(); again() }}>
+        <Labelled label="Inside"><Select data-find="Area" id="asParent" defaultValue={a.parent_id != null ? String(a.parent_id) : ''} onChange={async e => { X.setTaxonomy(await X.api('PATCH', '/api/areas/' + id, { parent_id: e.target.value ? +e.target.value : null })); X.render(); again() }}>
           <option value="">Top level</option>
           {opts.map(({ a: x, d }) => <option key={x.id} value={x.id}>{'— '.repeat(d) + x.name}</option>)}
-        </select></Labelled>
+        </Select></Labelled>
       </div>
       <div id="asFolder"><FolderDesigner design={X.areaDesign(a)} name={a.name} count={a.kind ? null : X.areaCounts()[id] || 0} onChange={design => {
         a.design = JSON.stringify(design); a.color = window.FOLDER.repColor(design)
@@ -163,7 +161,7 @@ export function BulkPop({ k, list }) {
     return (
       <>
         <h6>{`Add a tag to ${n}`}</h6>
-        <div className="fbox"><TagInput id="btag" has={Object.keys(cnt).filter(t => cnt[t] === n)} add={t => document.getElementById('bpop').dispatchEvent(new CustomEvent('addtag', { detail: t }))} /></div>
+        <FieldBox><TagInput id="btag" has={Object.keys(cnt).filter(t => cnt[t] === n)} add={t => document.getElementById('bpop').dispatchEvent(new CustomEvent('addtag', { detail: t }))} /></FieldBox>
         {Object.keys(cnt).length > 0 && <><h6>Remove</h6><div className="bt">{Object.keys(cnt).sort().map(t => <span key={t} className={'tag pill ' + X.tagClass(t)}>{t + ' '}<small>{cnt[t]}</small><button data-rmtag={t}><Ic n="x" px={14} /></button></span>)}</div></>}
       </>
     )

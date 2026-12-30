@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { Button } from '../ui/ui.jsx'
 
 // Car chats: a link like /#car=<encoded lines> opens a check, then adds the items.
 // One item per line. "t: " = to-do, "n: " = note (no prefix = to-do).
@@ -60,10 +61,10 @@ function Check({ data, onClose }) {
           ))}
         </ul>
         <div className="carfoot">
-          <button className="btn b-plain" type="button" id="carNo" onClick={onClose}>Cancel</button>
-          <button className="btn" type="button" id="carYes" ref={yes} disabled={state === 'adding' || !n} onClick={add}>
+          <Button kind="plain" id="carNo" onClick={onClose}>Cancel</Button>
+          <Button id="carYes" ref={yes} disabled={state === 'adding' || !n} onClick={add}>
             {state === 'adding' ? 'Adding…' : typeof state === 'number' ? `${state} not added. Try again` : `Add ${n}`}
-          </button>
+          </Button>
         </div>
       </div>
     </div>,

@@ -15,8 +15,6 @@ body.brandpage .content{padding-bottom:var(--space-32)}
 .gbh2{display:flex;align-items:center;justify-content:space-between;min-height:var(--size-row);margin:0 0 var(--space-16)}
 .gbpart{margin:0 0 calc(var(--space-24) * 2)}
 
-.gbi{width:var(--size-row);height:var(--size-row);border-radius:var(--radius-round);display:grid;place-items:center;flex:none;color:var(--ink)}
-.gbi:hover{background:var(--soft)}
 .gb button:focus-visible,.gbtabs button:focus-visible{outline:var(--stroke-select) solid var(--ink);outline-offset:var(--stroke-select)}
 .gbbusy{font:var(--text-meta);color:var(--muted);padding:0 var(--space-8)}
 /* sheets */
@@ -132,16 +130,13 @@ body.brandpage .content{padding-bottom:var(--space-32)}
 .gbpic>button{display:block;width:100%}
 .gbpic img{width:100%;height:auto;background:var(--soft)}
 .gbpic.on{box-shadow:0 0 0 var(--stroke-select) var(--card),0 0 0 var(--space-4) var(--ink)}
-.gbtick{padding:0;min-height:0;box-sizing:border-box;min-width:0;width:var(--size-tick);height:var(--size-tick);border-radius:var(--radius-round);border:var(--stroke-control) solid var(--focus);display:grid;place-items:center;flex:none}
-.gbtick.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
-.gbpic .gbtick{position:absolute;left:var(--space-12);top:var(--space-12);background:var(--card);opacity:0}
+.gbpic .gbtick{position:absolute;left:var(--space-12);top:var(--space-12);opacity:0}
+.gbpic .gbtick:not(.done){background:var(--card)}
 .gbpic.on .gbtick{border-color:var(--card)}
 .gbpic.on .gbtick,.gbpic:hover .gbtick,.gbpic>button:focus-visible .gbtick{opacity:1}
 .gbbar{position:absolute;left:0;right:0;bottom:0;height:var(--size-control);padding:0 var(--space-4) 0 var(--space-12);background:var(--ink);color:var(--card);display:flex;align-items:center;gap:var(--space-8);font:var(--text-meta);opacity:0;pointer-events:none}
 .gbpic:hover .gbbar,.gbpic:focus-within .gbbar{opacity:1;pointer-events:auto}
 .gbbar span:nth-child(2){margin-left:auto}
-.gbbar .gbi{color:var(--card)}
-.gbbar .gbi:hover{background:var(--muted)}
 /* files */
 .gbfiles section+section{margin-top:var(--space-24)}
 .gbfiles h2{margin:0 0 var(--space-8)}
@@ -161,8 +156,6 @@ body.brandpage .content{padding-bottom:var(--space-32)}
 .gbabout dl>div{display:flex;align-items:center;min-height:var(--size-row)}
 .gbabout dt{width:92px;color:var(--muted);flex:none}
 .gbabout dd{margin:0;flex:1;min-width:0;display:flex}
-.gbsel{position:relative;display:inline-flex;align-items:center;gap:var(--space-4)}
-.gbsel select{border:0;background:none;font:inherit;color:inherit;outline-offset:var(--space-4)}
 /* pasting colours and components */
 .gbdlg h2{font:var(--text-section-title);margin:var(--space-8) var(--space-8) var(--space-16)}
 .gbdlg form{display:flex;flex-direction:column;gap:var(--space-8)}

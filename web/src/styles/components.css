@@ -21,15 +21,22 @@
 :is(.btn,#ui).b-del:is(:hover,:active){background:var(--danger-soft);border-color:var(--danger-soft);color:var(--red-dark)}
 :is(.btn,#ui).b-sure,:is(.btn,#ui).b-sure:is(:hover,:active){background:var(--danger);border-color:var(--danger);color:var(--card)}
 :is(.btn,#ui).b-sm{height:var(--size-row);padding:0 var(--space-12)}
-:is(.btn,#ui).b-lg{height:var(--size-float);box-shadow:var(--shadow-float)}
+:is(.btn,#ui).b-lg{height:var(--size-float);min-width:var(--size-float);padding:0 var(--lg-end,var(--space-24)) 0 var(--lg-start,var(--space-16));box-shadow:var(--shadow-float)}
+:is(.btn,#ui).b-lg>.ic{width:18px!important;height:18px!important}
 :is(.btn,#ui):disabled{background:var(--hair);border-color:var(--hair);color:var(--faint);box-shadow:none;transform:none;cursor:default}
 :is(.btn,#ui):is(.b-plain,.b-del):disabled{background:var(--card)}
 :is(.btn,#ui).b-text:disabled{background:none;border-color:transparent}
-/* the Filters button: grey while its row is open, and how many filters are on */
-:is(.btn,#ui).b-plain[aria-expanded=true]{background:var(--soft)}
-.btn>b{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:var(--size-tick);height:var(--size-tick);padding:0 var(--space-4);border-radius:var(--radius-round);background:var(--ink);color:var(--card);font-size:var(--fs-caps-label);line-height:1;font-weight:500;font-variant-numeric:tabular-nums}
+/* grey while what it opened is open, or while it is chosen */
+:is(.btn,#ui):is(.b-plain[aria-expanded=true],.b-text[aria-pressed=true]:not(.tksd)){background:var(--soft)}
+.btn em{font-style:normal;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+/* count: how many, white on black */
+.cnt{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:var(--size-tick);height:var(--size-tick);padding:0 var(--space-4);border-radius:var(--radius-round);background:var(--ink);color:var(--card);font-size:var(--fs-caps-label);line-height:1;font-weight:500;font-variant-numeric:tabular-nums}
 .ib:active{background:var(--hair)!important;transform:scale(.94)}
 .ib:disabled{color:var(--faint)!important;background:none!important;transform:none;cursor:default}
+
+/* ---------- underlined word in a text ---------- */
+.tlink{font:inherit;color:var(--ink);text-align:inherit;text-decoration:underline;text-underline-offset:3px}
+.tlink:hover{color:var(--muted)}
 
 /* ---------- field ---------- */
 :where(.fbox){display:flex;align-items:center;gap:var(--space-8);min-width:0}
@@ -41,6 +48,9 @@ select:is(.fld,#ui):focus-visible:not([data-open]),button:is(.fld,#ui):focus-vis
 :is(.fld,#ui)[aria-invalid=true]{border-color:var(--danger)!important}
 :is(.fld,#ui):disabled{background-color:var(--soft);border-color:var(--hair)!important;color:var(--faint);opacity:1;cursor:default}
 :is(.fld,#ui).f-sm{height:var(--size-row)}
+/* a name you change in its own row: the edge shows on hover and while typing */
+:is(.fld,#ui).f-bare{padding:0 var(--space-8);background:none}
+:is(.fld,#ui).f-bare:not(:hover,:focus){border-color:transparent!important}
 :is(.fld,.fbox input,#ui)::placeholder{color:var(--muted);opacity:1;font-weight:400}
 textarea:is(.fld,#ui){height:auto;min-height:88px;padding:9px var(--space-16);resize:none}
 button:is(.fld,#ui){display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);text-align:left;cursor:pointer}
@@ -64,17 +74,21 @@ button:is(.fld,#ui){display:flex;align-items:center;justify-content:space-betwee
 :is(.fld,#ui)[type=time].noic::-webkit-calendar-picker-indicator{display:none}
 
 /* ---------- dropdown: a plain <select>; never draw an arrow for it ----------
-   --dd-end is the space after the arrow; a dropdown inside a box ends where the box's own padding ends. */
-select{--dd-end:var(--space-16);
+   The arrow's picture has 4 px of empty space on both sides. So every dropdown ends 4 px earlier than it starts:
+   what you see is the same space before the word and after the arrow. --dd-end is that end. */
+:is(.btn,#ui).has-menu{padding-right:var(--space-12)}
+:is(.btn,#ui).b-sm.has-menu,.chip:is(.chip,#ui).has-menu{padding-right:var(--space-8)}
+.has-menu>.ic:last-child{margin-left:calc(var(--space-4) * -1)}
+select{--dd-end:var(--space-12);
   -webkit-appearance:none!important;appearance:none!important;cursor:pointer;text-overflow:ellipsis;
   background-image:url(/icons/chevron-down.svg)!important;background-repeat:no-repeat!important;background-size:var(--size-icon)!important;
   background-position:right var(--dd-end) center!important;padding-right:calc(var(--dd-end) + var(--size-icon) + var(--space-4))!important}
 select[data-open]{background-image:url(/icons/chevron-up.svg)!important}
 .fbox select{--dd-end:0px}
-.f-tags select{--dd-end:var(--space-8)}
-.bft select{--dd-end:var(--space-8)}
+:is(.fbox,#ui):not(.f-tags) select{margin-right:calc(var(--space-4) * -1)}
+.f-tags select{--dd-end:var(--space-4)}
+.bft select{--dd-end:var(--space-4)}
 .rtb select,.pbody .rtebar select{--dd-end:var(--space-4);width:96px}
-.gbsel select{--dd-end:0px}
 
 /* ---------- menus and open lists: one row ---------- */
 :is(.gpop>button,.ddl [data-o],.pop button,#bpop .bl button,#ui){box-sizing:border-box;display:flex;align-items:center;gap:var(--space-8);width:100%;height:var(--size-row);min-height:0;padding:0 var(--space-12);border:0;border-radius:var(--radius-row);background:none;color:var(--ink);font:var(--text-body);text-align:left;white-space:nowrap;cursor:pointer}
@@ -110,20 +124,20 @@ select[data-open]{background-image:url(/icons/chevron-up.svg)!important}
 /* ---------- tick: 20 alone and on a tile, 16 in a list (she chose, 28 Dec 2026) ---------- */
 .tcheck{border-width:var(--stroke-control)}
 .tcheck.done::after{content:"";width:calc(100% - 4px);height:calc(100% - 4px);background:currentColor;-webkit-mask:url(/icons/check.svg) center/contain no-repeat;mask:url(/icons/check.svg) center/contain no-repeat}
-:is(.srow,.addsub,.addt,.tline,.btask,.shr,.lexp .lprev,.trow,#ui) .tcheck{box-sizing:border-box;width:var(--size-icon);height:var(--size-icon);min-height:0}
-:is(.gbfiles,#ui) .gbtick{width:var(--size-icon);height:var(--size-icon)}
+:is(.srow,.sprow,.addsub,.addt,.tline,.btask,.shr,.lexp .lprev,.trow,#ui) .tcheck{box-sizing:border-box;width:var(--size-icon);height:var(--size-icon);min-height:0}
+:is(.gbrow,#ui) .tcheck{box-sizing:border-box;width:var(--size-icon);height:var(--size-icon);min-height:0}
 input[type=checkbox]{-webkit-appearance:none;appearance:none;box-sizing:border-box;flex:none;display:grid;place-items:center;width:var(--size-icon);height:var(--size-icon);margin:0;border:var(--stroke-control) solid var(--focus);border-radius:50%;background:none;cursor:pointer}
 input[type=checkbox]:hover{border-color:var(--ink)}
 input[type=checkbox]:checked{border-color:var(--ink);background:var(--ink) url(/icons/check-white.svg) center/10px no-repeat}
 
 /* ---------- chip: chosen is grey with a tick ---------- */
 :where(.chip){display:inline-flex;align-items:center;gap:var(--space-8);flex:none}
-.chip:not(.boardbar .chip):is(.chip,#ui){box-sizing:border-box;height:var(--size-row);min-height:0;padding:0 var(--space-12);border:var(--stroke-line) solid var(--line);border-radius:var(--radius-round);background:var(--card);color:var(--ink);font:var(--text-body);white-space:nowrap;cursor:pointer}
-.chip:not(.boardbar .chip):is(.chip,#ui):hover{background:var(--soft)}
-.chip:not(.boardbar .chip):is(.chip,#ui):active{background:var(--hair)}
-.chip:not(.boardbar .chip):is(.on,[aria-pressed=true],#ui):is(.chip,#ui){border-color:var(--soft);background:var(--soft)}
-.chip:not(.boardbar .chip):is(.on,[aria-pressed=true],#ui):is(.chip,#ui):hover{background:var(--hair)}
-.chip:not(.boardbar .chip):is(.chip,#ui):disabled{border-color:var(--hair);background:var(--card);color:var(--faint);cursor:default}
+.chip:is(.chip,#ui){box-sizing:border-box;height:var(--size-row);min-height:0;padding:0 var(--space-12);border:var(--stroke-line) solid var(--line);border-radius:var(--radius-round);background:var(--card);color:var(--ink);font:var(--text-body);white-space:nowrap;cursor:pointer}
+.chip:is(.chip,#ui):hover{background:var(--soft)}
+.chip:is(.chip,#ui):active{background:var(--hair)}
+.chip:is(.on,[aria-pressed=true],#ui){border-color:var(--soft);background:var(--soft)}
+.chip:is(.on,[aria-pressed=true],#ui):hover{background:var(--hair)}
+.chip:is(.chip,#ui):disabled{border-color:var(--hair);background:var(--card);color:var(--faint);cursor:default}
 .chip em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
 
 /* ---------- view switch ---------- */

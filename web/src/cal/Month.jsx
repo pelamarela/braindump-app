@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
-import { Button, FieldBox, Input } from '../ui/ui.jsx'
+import { Button, FieldBox, IconButton, Input } from '../ui/ui.jsx'
 import { idOf, tickOf } from '../rem/data.js'
 import { DAYS, MONTHS, addDays, ask, dayOf, eventsOn, hourOn, itemsOn, jobsOn, keyOf } from './data.js'
 import { sticker } from './sticker.js'
@@ -224,9 +224,9 @@ export default function Month({ first, to, month, today, editing, done, keyRow, 
         </div>
         {ch > 0 && list.map(a => { const p = at(a); return p && (a.file || a.kind !== 'pic') && <Art key={a.id} a={a} cw={cw} ch={ch} {...p} editing={editing} sel={editing && sel === a.id} down={down} write={(id, text) => change(id, { text })} box={editing && sel === a.id ? selBox : undefined} /> })}
         {cur && <Handles el={selBox} deps={[cur, cw, ch]} resize={resize}>
-          {cur.kind === 'pic' && !cur.wait && LOOKS.filter(([l]) => l !== 'cut' || cur.cut).map(([l, name, icon]) => <button key={l} className={lookOf(cur) === l ? 'on' : undefined} aria-pressed={lookOf(cur) === l} onClick={() => setLook(l)}><Ic n={icon} px={16} />{name}</button>)}
-          {cur.kind === 'pic' && !cur.wait && art.some(a => a.kind === 'pic' && lookOf(a) !== lookOf(cur) && !(lookOf(cur) === 'cut' && !a.cut)) && <button onClick={() => setLook(lookOf(cur), true)}><Ic n="copy-check" px={16} />Same for all</button>}
-          <button onClick={() => remove(cur.id)}><Ic n="trash-2" px={16} />Remove</button>
+          {cur.kind === 'pic' && !cur.wait && LOOKS.filter(([l]) => l !== 'cut' || cur.cut).map(([l, name, icon]) => <Button key={l} kind="text" size="sm" icon={icon} aria-pressed={lookOf(cur) === l} onClick={() => setLook(l)}>{name}</Button>)}
+          {cur.kind === 'pic' && !cur.wait && art.some(a => a.kind === 'pic' && lookOf(a) !== lookOf(cur) && !(lookOf(cur) === 'cut' && !a.cut)) && <Button kind="text" size="sm" icon="copy-check" onClick={() => setLook(lookOf(cur), true)}>Same for all</Button>}
+          <Button kind="text" size="sm" icon="trash-2" onClick={() => remove(cur.id)}>Remove</Button>
         </Handles>}
       </div>
       {editing && createPortal(<Tray swap={cur && cur.kind === 'pic'} note={note} fromFile={fromFile} fromUrl={fromUrl} pull={pull} fromItem={fromItem} lib={lib} fromLib={fromLib} dropLib={dropLib} draw={(n, p) => add({ kind: 'draw', name: n }, p)} write={() => add({ kind: 'text', w: .15 })} />, document.body)}
@@ -274,16 +274,16 @@ function Tray({ swap, note, fromFile, fromUrl, fromItem, lib, fromLib, dropLib, 
         <div className="kths k3">{(allLib ? lib : lib.slice(0, 6)).map(l => (
           <div key={l.id} className="klib">
             <button aria-label="Your picture" onPointerDown={e => pull(e, { img: l.cut || l.file }, p => fromLib(l, p))} onKeyDown={press(() => fromLib(l))}><img alt="" loading="lazy" src={l.cut || l.file} draggable={false} /></button>
-            <button className="klx" aria-label="Remove from your pictures" title="Remove from your pictures" onClick={() => dropLib(l)}><Ic n="x" px={12} /></button>
+            <IconButton icon="x" over className="klx" label="Remove from your pictures" title="Remove from your pictures" onClick={() => dropLib(l)} />
           </div>))}</div>
-        {lib.length > 6 && <button className="kall" onClick={() => setAllLib(!allLib)}>{allLib ? 'Show less' : `Show all ${lib.length}`}</button>}
+        {lib.length > 6 && <Button kind="text" size="sm" className="kall" onClick={() => setAllLib(!allLib)}>{allLib ? 'Show less' : `Show all ${lib.length}`}</Button>}
       </>}
       <h3>From braindump</h3>
       <FieldBox icon="search"><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search" aria-label="Search pictures in braindump" autoComplete="off" /></FieldBox>
       <div className="kths k3">{all.slice(0, words ? 60 : 6).map(i => <button key={i.id} title={i.title} aria-label={i.title} onPointerDown={e => pull(e, { img: i.image }, p => fromItem(i, p))} onKeyDown={press(() => fromItem(i))}><img alt="" loading="lazy" src={i.image} draggable={false} /></button>)}{!all.length && <p className="kfaint">Nothing found</p>}</div>
       <h3>Drawings</h3>
       <div className="kths k4">{Object.keys(DRAW).map(n => <button key={n} aria-label={'Drawing: ' + n} onPointerDown={e => pull(e, { draw: n }, p => draw(n, p))} onKeyDown={press(() => draw(n))}><Pen n={n} /></button>)}</div>
-      <button className="kwr" onClick={write}><Ic n="pencil" px={16} />Write something</button>
+      <Button kind="plain" icon="pencil" className="kwr" onClick={write}>Write something</Button>
     </aside>
   )
 }

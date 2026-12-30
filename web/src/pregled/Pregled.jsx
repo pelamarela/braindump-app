@@ -5,6 +5,7 @@ import { useRem } from '../rem/data.js'
 import { bankMonths, bills, car, cats as catsOf, eur, flat, income, monthData, MONTHS, plan, POR_GROUPS, SHORT } from './sums.js'
 import { day, importFiles, monthName, saveBill, saveSub, set, setCat, toggleSub, undoCat, usePregled } from './data.js'
 import Chart from './Chart.jsx'
+import { Button, IconButton, Input, Seg, TextLink } from '../ui/ui.jsx'
 
 // Pregled: her money in three pages (28 Dec 2026, from the canvas). Pregled = income, flat and car; Poraba = the month as
 // tiles and its payments; Načrt = an ordinary month, where to save, bills and subscriptions. In Slovenian, as she asked.
@@ -104,7 +105,7 @@ function Spending({ P }) {
             <Table cls={['', '', 'mu', 'n']} head={['Datum', 'Plačilo', 'Banka', 'Znesek']} rows={D.byCat[open].tx.slice().sort((a, b) => a.d < b.d ? -1 : 1).map(t => ({ key: t.id, v: [day(t.d), <button type="button" className="zpay" title={`${t.name}\nSpremeni kategorijo`} onClick={e => pick(e, t)}>{payee(t.name)}</button>, t.bank.toUpperCase(), e2(-t.amt)] }))} />
           </div>
         </Part>}
-        {P.undo && <p className="znote" role="status">{P.undo.text} <button type="button" className="zlink" onClick={undoCat}>Razveljavi</button></p>}
+        {P.undo && <p className="znote" role="status">{P.undo.text} <TextLink onClick={undoCat}>Razveljavi</TextLink></p>}
         <Part title="Mesec" className="zmon"><Table cls={['', 'n', 'n mu']} head={['', MONTHS[+m.slice(5) - 1], O ? MONTHS[+ms[at - 1].slice(5) - 1] : '']} rows={[
           line('Prišlo', 'inc', 1), line('Vsakdanja poraba', 'spend'), line('Dom in zavarovanja', 'fixed'), line('s.p.', 'sp'), line('Večji nakupi', 'big'),
           { sum: true, v: ['Ostalo', (D.left > 0 ? '+' : '') + e2(D.left), O ? (O.left > 0 ? '+' : '') + e2(O.left) : ''] }]} /></Part>
@@ -119,10 +120,10 @@ function MonthBar({ P }) {
   return (
     <>
       {missing.length > 0 && <span className="mu zmiss">{`Manjka ${missing.map(b => b.toUpperCase()).join(', ')}`}</span>}
-      {m && <><button type="button" className="ib" aria-label="Prejšnji mesec" disabled={at < 1} onClick={() => go(at - 1)}><Ic n="chevron-left" px={16} /></button>
+      {m && <><IconButton icon="chevron-left" label="Prejšnji mesec" disabled={at < 1} onClick={() => go(at - 1)} />
         <b className="zmonth" aria-live="polite">{cap(monthName(m))}</b>
-        <button type="button" className="ib" aria-label="Naslednji mesec" disabled={at >= ms.length - 1} onClick={() => go(at + 1)}><Ic n="chevron-right" px={16} /></button></>}
-      <button type="button" className="btn zup" onClick={() => file.current.click()}><Ic n="upload" px={16} />Uvozi CSV</button>
+        <IconButton icon="chevron-right" label="Naslednji mesec" disabled={at >= ms.length - 1} onClick={() => go(at + 1)} /></>}
+      <Button icon="upload" className="zup" onClick={() => file.current.click()}>Uvozi CSV</Button>
       <input ref={file} type="file" accept=".csv,text/csv" multiple hidden onChange={e => { const l = [...e.target.files]; e.target.value = ''; if (l.length) importFiles(l) }} />
     </>
   )
@@ -135,7 +136,7 @@ function Edit({ value, label, show, num, save }) {
   const [on, setOn] = useState(false), left = useRef(false)
   if (!on) return <button type="button" className="zedit" title={label} aria-label={`${label}: ${show || value}`} onClick={() => { left.current = false; setOn(true) }}>{show || value}</button>
   const done = e => { if (left.current) return; left.current = true; setOn(false); const t = e.target.value.trim(), v = num ? parseFloat(t.replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')) : t; if (num ? v >= 0 : v) if (v !== value) save(v) }
-  return <input className={'fld zin' + (num ? ' n' : '')} autoFocus defaultValue={num ? String(value ?? '').replace('.', ',') : value} inputMode={num ? 'decimal' : undefined} aria-label={label} onFocus={e => e.target.select()} onBlur={done} onKeyDown={e => { if (e.key === 'Enter') done(e); else if (e.key === 'Escape') { e.stopPropagation(); left.current = true; setOn(false) } }} />
+  return <Input className={'zin' + (num ? ' n' : '')} autoFocus defaultValue={num ? String(value ?? '').replace('.', ',') : value} inputMode={num ? 'decimal' : undefined} aria-label={label} onFocus={e => e.target.select()} onBlur={done} onKeyDown={e => { if (e.key === 'Enter') done(e); else if (e.key === 'Escape') { e.stopPropagation(); left.current = true; setOn(false) } }} />
 }
 function Plan({ docs }) {
   const rem = useRem(), N = plan(docs), [pop, setPop] = useState(null), close = useCallback(() => setPop(null), [])
@@ -158,7 +159,7 @@ function Plan({ docs }) {
         <Part title="Naročnine"><Table cls={['s', 'n', 'n', 'n']} head={['', 'na mesec', 'na leto', '']} rows={[
           ...N.subs.map(s => ({ key: s.k, cut: s.cut, v: [<Edit value={s.name} label="Ime" save={name => saveSub(s, { name })} />, e2(s.month),
             <button type="button" className="zedit" title={`Plačuješ ${s.freq}`} onClick={e => setPop({ rect: e.currentTarget.getBoundingClientRect(), label: 'Kako pogosto', items: ['mesečno', 'letno'].map(q => ({ label: cap(q), on: s.freq === q, act: () => q !== s.freq && saveSub(s, { freq: q }) })) })}>{eur(s.year)}</button>,
-            <button type="button" className="zlink" onClick={() => toggleSub(s.k)} aria-label={`${s.name}: ${s.cut ? 'obdržim' : 'odpovem'}`}>{s.cut ? 'Obdržim' : 'Odpovem'}</button>] })),
+            <TextLink onClick={() => toggleSub(s.k)} aria-label={`${s.name}: ${s.cut ? 'obdržim' : 'odpovem'}`}>{s.cut ? 'Obdržim' : 'Odpovem'}</TextLink>] })),
           { sum: true, v: ['Skupaj', e2(sum(N.subs, s => s.month)), eur(sum(N.subs, s => s.year)), ''] }]} /></Part>
       </div>
       <Pop pop={pop} close={close} />
@@ -171,9 +172,7 @@ export function PregledBar() {
   const P = usePregled(), go = k => { set({ tab: k, note: '' }); document.getElementById('content').scrollTop = 0 }
   return (
     <>
-      <div className="ksg vsw hviews" role="group" aria-label="Zavihki" lang="sl">
-        {TABS.map(([k, n]) => <button key={k} type="button" className={P.tab === k ? 'on' : ''} aria-pressed={P.tab === k} onClick={() => go(k)}>{n}</button>)}
-      </div>
+      <Seg className="ksg hviews" label="Zavihki" lang="sl" at={P.tab} set={go} list={TABS} />
       <div className="zbar" lang="sl">{P.state === 'ready' && P.tab === 'poraba' && <MonthBar P={P} />}</div>
     </>
   )
@@ -184,7 +183,7 @@ export default function Pregled() {
   return (
     <div className={'pg' + (P.tab === 'poraba' ? ' full' : '')} lang="sl">
       <h1 className="sr">{TABS.find(t => t[0] === P.tab)[1]}</h1>
-      {P.note && <p className="znote zmsg" role="status"><span>{P.note}</span><button type="button" className="ib" aria-label="Zapri" onClick={() => set({ note: '' })}><Ic n="x" px={16} /></button></p>}
+      {P.note && <p className="znote zmsg" role="status"><span>{P.note}</span><IconButton icon="x" label="Zapri" onClick={() => set({ note: '' })} /></p>}
       {ready ? P.tab === 'poraba' ? <Spending P={P} /> : P.tab === 'nacrt' ? <Plan docs={P.docs} /> : <Money docs={P.docs} />
         : P.state === 'old' ? <div className="empty">Quit and reopen braindump first</div> : null}
     </div>

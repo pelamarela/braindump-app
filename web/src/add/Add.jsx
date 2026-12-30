@@ -4,7 +4,7 @@ import { L } from '../core/start.js'
 import { RteBar } from '../panel/Panel.jsx'
 import TagInput, { clean } from '../common/TagInput.jsx'
 import { Ic } from '../common/bits.jsx'
-import { Button, Chip } from '../ui/ui.jsx'
+import { Button, Chip, FieldBox, IconButton } from '../ui/ui.jsx'
 import { isArtifact } from '../art/Art.jsx'
 import { AddPills, AddAreaOptions, HorizonOptions } from '../extras/Extras.jsx'
 
@@ -116,7 +116,7 @@ export default function Add({ api }) {
         <div className="qhead">
           <div className="kindrow" id="addKind">{[['note', 'Note'], ['todo', 'To-do'], ['board', 'Board'], ['artifact', 'Artifact']].map(([k, t]) => <Chip key={k} on={kind === k} data-k={k} flip={() => pickKind(k)}>{t}</Chip>)}</div>
           <Button kind="plain" size="sm" icon="maximize-2" id="addFull" onClick={() => { full.current = true; save() }}>Open full</Button>
-          <button className="qx" id="addCancel" type="button" aria-label="Close" onClick={close}><X_ /></button>
+          <IconButton id="addCancel" label="Close" onClick={close}><X_ /></IconButton>
         </div>
         <input id="addTitle" ref={title} className="addtitle" placeholder="Title" aria-label="Title" autoComplete="off" hidden={kind !== 'note'} onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); if (e.metaKey || e.ctrlKey) save(); else ed.current.focus() } }} />
         <div id="addRteWrap" ref={wrap} hidden={kind !== 'note'}>
@@ -127,20 +127,20 @@ export default function Add({ api }) {
         {bad && <p className="addbad" role="alert">This is not a Claude artifact link</p>}
         <div className="qfoot">
           <div className="addmeta" id="addMeta">
-            <div className="fbox f-sm f-tags addareas" role="group" aria-label="Areas">
+            <FieldBox tags size="sm" className="addareas" role="group" aria-label="Areas">
               <span className="alab">Area</span>
               <span id="addAreaPills" onClick={e => { const b = e.target.closest('[data-arm]'); if (b) { setA(areasNow.current.filter(a => a !== +b.dataset.arm)); area.current.focus() } }}>{ready && <AddPills areas={areas} />}</span>
               <select id="addArea" data-find="Area" ref={area} aria-label="Add an Area" value="" onChange={e => { if (e.target.value) setA([...areasNow.current, +e.target.value]); area.current.focus() }}>{ready && <AddAreaOptions areas={areas} />}</select>
-            </div>
-            <label className="fbox f-sm">Horizon<select id="addHor" ref={hor}>{ready && <HorizonOptions />}</select></label>
-            <label className="fbox f-sm" id="addDueWrap" hidden={kind !== 'todo'}>Due<input type="date" id="addDue" ref={due} /></label>
-            <div className="fbox f-sm f-tags addareas addtags" role="group" aria-label="Tags">
+            </FieldBox>
+            <FieldBox size="sm">Horizon<select id="addHor" ref={hor}>{ready && <HorizonOptions />}</select></FieldBox>
+            <FieldBox size="sm" id="addDueWrap" hidden={kind !== 'todo'}>Due<input type="date" id="addDue" ref={due} /></FieldBox>
+            <FieldBox tags size="sm" className="addareas addtags" role="group" aria-label="Tags">
               <span className="alab">Tags</span>
               {ready && tags.map(t => <span key={t} className={'tag pill ' + L().tagClass(t)}>{t}<button type="button" aria-label={'Remove tag ' + t} onClick={() => setTags(tags.filter(x => x !== t))}><Ic n="x" px={14} /></button></span>)}
               {ready && <TagInput key={round} id="addTags" has={tags} add={t => setTags(l => l.includes(t) ? l : [...l, t])} />}
-            </div>
+            </FieldBox>
           </div>
-          <button className="ib" id="mic" ref={mic} aria-label="Dictate" type="button" style={SR ? undefined : { display: 'none' }} onClick={dictate}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg></button>
+          <IconButton id="mic" ref={mic} label="Dictate" style={SR ? undefined : { display: 'none' }} onClick={dictate}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg></IconButton>
           <Button id="addSave" onClick={save}>Save</Button>
         </div>
       </div>

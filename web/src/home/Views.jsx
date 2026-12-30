@@ -2,6 +2,7 @@ import { useEffect, useReducer } from 'react'
 import { flushSync } from 'react-dom'
 import { L } from '../core/start.js'
 import { PregledBar } from '../pregled/Pregled.jsx'
+import { Seg } from '../ui/ui.jsx'
 
 // Home's switch: Focused (Inbox and week), All (every item, with the filters) and When bored.
 // It lives in the bar above the page, so it never scrolls away.
@@ -13,8 +14,6 @@ export default function Views() {
   if (!at) return null
   const views = [['focused', 'Focused', X.goHome], ['all', 'All', X.goAll], X.boredH() && ['bored', 'When bored', X.goBored]].filter(Boolean)
   return (
-    <div className="ksg vsw hviews" role="group" aria-label="View">
-      {views.map(([k, name, go]) => <button key={k} className={k === at ? 'on' : ''} aria-pressed={k === at} onClick={() => k !== at && go()}>{name}</button>)}
-    </div>
+    <Seg className="ksg hviews" label="View" at={at} set={k => views.find(v => v[0] === k)[2]()} list={views.map(([k, name]) => [k, name])} />
   )
 }

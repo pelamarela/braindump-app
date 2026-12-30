@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Ic } from '../common/bits.jsx'
-import { Button, Input, Switch } from '../ui/ui.jsx'
+import { Button, IconButton, Input, Select, Switch, TextLink } from '../ui/ui.jsx'
 import { ALERTS, addDays, alertName, ask, at, awayOn, cal, dayOf, eventsOn, hm, hourOn, itemsOn, jobsOn, keyOf, reload, whenText } from './data.js'
 import { parse } from './parse.js'
 import { WorkRow } from '../work/Work.jsx'
@@ -42,14 +42,14 @@ export function EventCard({ e, rect, close, edit, other }) {
   const link = /^https?:\/\//i.test(e.url) ? e.url : ''
   return (
     <Float rect={rect} label={e.title} close={close}>
-      <div className="kpt"><h2>{e.title || 'No title'}</h2><button className="kib" aria-label="Close" onClick={close}><Ic n="x" px={16} /></button></div>
+      <div className="kpt"><h2>{e.title || 'No title'}</h2><IconButton icon="x" label="Close" onClick={close} /></div>
       <Row icon="clock">{whenText(e)}</Row>
       <div className="kpr" style={{ '--cal': c.color }}><span className="kci"><Ic n={c.icon} px={16} /></span><div>{c.name}</div></div>
-      {(e.also || []).map(o => <div key={o.id + o.occ} className="kpr" style={{ '--cal': o.c.color }}><span className="kci"><Ic n={o.c.icon} px={16} /></span><div><button className="klink" onClick={() => other(o)}>Also in {o.c.name}</button></div></div>)}
+      {(e.also || []).map(o => <div key={o.id + o.occ} className="kpr" style={{ '--cal': o.c.color }}><span className="kci"><Ic n={o.c.icon} px={16} /></span><div><TextLink onClick={() => other(o)}>Also in {o.c.name}</TextLink></div></div>)}
       {e.place && <Row icon="map-pin"><span className="kwrap">{e.place}</span></Row>}
       {e.alert != null && <Row icon="bell">{alertName(e.alert)}</Row>}
       {e.repeats && <Row icon="repeat">Repeats</Row>}
-      {link && <Row icon="link"><button className="klink" onClick={() => window.openOut(link)}>{new URL(link).hostname.replace(/^www\./, '')}</button></Row>}
+      {link && <Row icon="link"><TextLink onClick={() => window.openOut(link)}>{new URL(link).hostname.replace(/^www\./, '')}</TextLink></Row>}
       {e.notes && <p className="knotes">{e.notes}</p>}
       {err && <p className="kerr" role="alert">{err}</p>}
       {e.locked
@@ -122,7 +122,7 @@ export function EventForm({ draft, rect, close, onDraft }) {
   const enter = e => { if (e.key === 'Enter' && !d.repeats) { e.preventDefault(); save(false) } }
   return (
     <Float wide rect={rect} label={isNew ? 'New event' : 'Edit event'} close={close}>
-      <div className="kpt"><h2>{isNew ? 'New event' : 'Edit event'}</h2><button className="kib" aria-label="Close" onClick={close}><Ic n="x" px={16} /></button></div>
+      <div className="kpt"><h2>{isNew ? 'New event' : 'Edit event'}</h2><IconButton icon="x" label="Close" onClick={close} /></div>
       {isNew
         ? <Input data-first="" value={text} onChange={e => type(e.target.value)} onKeyDown={enter} placeholder="Lunch with Ana tuesday 13:00" aria-label="Describe the event" />
         : <Input data-first="" value={d.title} onChange={e => set('title', e.target.value)} onKeyDown={enter} aria-label="Name" />}
@@ -133,9 +133,9 @@ export function EventForm({ draft, rect, close, onDraft }) {
       </div></div>
       <label className="kpr"><Ic n="sun" px={16} /><div>All day</div><Switch label="All day" on={d.allDay} flip={() => set('allDay', !d.allDay)} /></label>
       <label className="kpr" style={{ '--cal': c.color }}><span className="kci"><Ic n={c.icon || 'calendar'} px={16} /></span>
-        <select className="fld" value={d.cal || ''} onChange={e => set('cal', e.target.value)} aria-label="Calendar">{writable().map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+        <Select value={d.cal || ''} onChange={e => set('cal', e.target.value)} aria-label="Calendar">{writable().map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</Select></label>
       <label className="kpr"><Ic n="bell" px={16} />
-        <select className="fld" value={String(d.alert)} onChange={e => set('alert', e.target.value === 'null' ? null : +e.target.value)} aria-label="Reminder">{alerts.map(([v, n]) => <option key={String(v)} value={String(v)}>{n}</option>)}</select></label>
+        <Select value={String(d.alert)} onChange={e => set('alert', e.target.value === 'null' ? null : +e.target.value)} aria-label="Reminder">{alerts.map(([v, n]) => <option key={String(v)} value={String(v)}>{n}</option>)}</Select></label>
       <label className="kpr"><Ic n="map-pin" px={16} /><Input value={d.place} onChange={e => set('place', e.target.value)} placeholder="Place" aria-label="Place" /></label>
       {err && <p className="kerr" role="alert">{err}</p>}
       <div className="kbt">
@@ -153,7 +153,7 @@ export function DayCard({ k, rect, close, openEvent, add }) {
   const d = dayOf(k), X = L()
   return (
     <Float rect={rect} label="Day" close={close}>
-      <div className="kpt"><h2>{d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</h2><button className="kib" aria-label="Close" onClick={close}><Ic n="x" px={16} /></button></div>
+      <div className="kpt"><h2>{d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</h2><IconButton icon="x" label="Close" onClick={close} /></div>
       <div className="kday">
         {[...eventsOn(k), ...awayOn(k)].map(e => <button key={e.id + e.occ} className="kdr" style={{ '--cal': e.c.color }} onClick={ev => openEvent(e, ev.currentTarget.getBoundingClientRect())}><span className="kci"><Ic n={e.c.icon} px={16} /></span><span>{e.title}</span><time>{hourOn(e, k) || 'All day'}</time></button>)}
         {jobsOn(k).map(t => <WorkRow key={t.id} t={t} />)}

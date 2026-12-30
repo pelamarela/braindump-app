@@ -7,7 +7,7 @@ import { subCall } from './subs.js'
 import { rem, useRem } from '../rem/data.js'
 import Artifact from '../art/Art.jsx'
 import { Ic, AreaMark } from '../common/bits.jsx'
-import { Button } from '../ui/ui.jsx'
+import { Button, FieldBox, IconButton, Input, Select, Tick } from '../ui/ui.jsx'
 import { Thumb } from '../library/Library.jsx'
 import TagInput from '../common/TagInput.jsx'
 import When, { euDate } from '../cal/When.jsx'
@@ -86,10 +86,10 @@ function Subs({ id }) {
       {subs.map(x => (
         <div key={x.id} className={'srow' + (x.done ? ' isdone' : '') + (S.subOpen === x.id ? ' open' : '')}>
           <div className="shead">
-            <button className={'tcheck ' + (x.done ? 'done' : '')} data-stick={x.id} aria-label={'Done: ' + x.title} aria-pressed={x.done ? 'true' : 'false'}></button>
-            <input key={v + ':' + x.title} className="stitle" data-stitle={x.id} aria-label="Subtask title" defaultValue={x.title} />
-            <button className={'sexp' + (X.bodyPlain(x.body).trim() ? ' hasn' : '')} data-sexp={x.id} aria-label={'Note for ' + x.title} aria-expanded={S.subOpen === x.id ? 'true' : 'false'} title="Note"><Ico n="chevron-down" /></button>
-            <button className="x" data-srm={x.id} aria-label={'Remove subtask ' + x.title}><Ic n="x" px={14} /></button>
+            <Tick done={x.done} data-stick={x.id} label={'Done: ' + x.title} />
+            <Input key={v + ':' + x.title} size="sm" bare className="stitle" data-stitle={x.id} aria-label="Subtask title" defaultValue={x.title} />
+            <IconButton icon="chevron-down" className={'sexp' + (X.bodyPlain(x.body).trim() ? ' hasn' : '')} data-sexp={x.id} label={'Note for ' + x.title} aria-expanded={S.subOpen === x.id ? 'true' : 'false'} title="Note" />
+            <IconButton icon="x" data-srm={x.id} label={'Remove subtask ' + x.title} />
           </div>
           {S.subOpen === x.id && <div className="sbody" key={v}><RteBar /><div className="ptext rte" contentEditable suppressContentEditableWarning id="sed" dangerouslySetInnerHTML={{ __html: X.bodyHTML(x.body) }}></div></div>}
         </div>
@@ -111,11 +111,11 @@ function Plist({ id }) {
       <div className="h2">Tasks{ts.length > 0 && <>{' '}<em>{`${done.length}/${ts.length}`}</em></>}</div>
       {[...open, ...done].map(t => t.rem ? (
         <div key={t.id} data-rem={t.id} className={'srow' + (t.done ? ' isdone' : '')}>
-          <div className="shead"><button className={'tcheck ' + (t.done ? 'done' : '')} data-remtick={t.id} aria-label={'Done: ' + t.title} aria-pressed={!!t.done}></button><button className="lopen">{t.title}</button></div>
+          <div className="shead"><Tick done={t.done} data-remtick={t.id} label={'Done: ' + t.title} /><button className="lopen">{t.title}</button></div>
         </div>
       ) : (
         <div key={t.id} data-task={t.id} className={'srow' + (t.done ? ' isdone' : '')}>
-          <div className="shead"><button className={'tcheck ' + (t.done ? 'done' : '')} data-ltick={t.id} aria-label={'Done: ' + t.title} aria-pressed={t.done ? 'true' : 'false'}></button><button className="lopen" data-lopen={t.id}>{t.title}</button></div>
+          <div className="shead"><Tick done={t.done} data-ltick={t.id} label={'Done: ' + t.title} /><button className="lopen" data-lopen={t.id}>{t.title}</button></div>
         </div>
       ))}
       <div className="addsub"><span className="tcheck ghost"></span><input id="plistin" placeholder="Add a task" aria-label="Add a task" autoComplete="off" /></div>
@@ -191,25 +191,21 @@ function PanelBody({ id }) {
           : <span className="kicker" style={{ justifyContent: 'flex-start' }}>{kicker}</span>}
         <span className="acts">
           {i.kind !== 'todo' && i.kind !== 'list' && <Button kind={i.done ? undefined : 'plain'} icon="check" id="pdone" aria-pressed={i.done ? 'true' : 'false'} title={i.done ? 'Mark as not done' : undefined} onClick={async () => { await X.patch(id, { done: !i.done }); X.renderSide(); X.refreshLists(); open() }}>{i.done ? 'Done' : 'Mark as done'}</Button>}
-          {(i.kind === 'note' || i.kind === 'todo') && <button className="ib" id="psend" aria-label="Send to Claude" title="Send to Claude" onClick={send}><Ico n="sparkles" px={16} /></button>}
-          {i.kind === 'note' && <button className="ib" id="ptolist" aria-label="Turn into task list" title="Turn into task list" onClick={toList}><Ic n="list-todo" px={16} /></button>}
-          {art && <button className="ib" id="pout" aria-label="Open in browser" title="Open in browser" onClick={() => window.openOut(i.url)}><Ic n="external-link" px={16} /></button>}
-          {art && <button className="ib" id="pinfo" aria-label="Details" title={S.artInfo ? 'Hide details' : 'Show details'} aria-pressed={S.artInfo ? 'true' : 'false'} onClick={() => { S.artInfo = !S.artInfo; open() }}><Ic n="panel-right" px={16} /></button>}
-          <button className={'ib' + (i.pinned ? ' pinned' : '')} id="ppin" aria-label="Pin" title={i.pinned ? 'Unpin' : 'Pin'} onClick={async () => { await X.patch(id, { pinned: !i.pinned }); X.renderSide(); X.renderBody(); open() }}><Ic n="pin" px={16} /></button>
-          {!art && <button className="ib" id="pfull" aria-expanded={S.pfull ? 'true' : 'false'} aria-label={S.pfull ? 'Shrink to side panel' : 'Open full size'} title={S.pfull ? 'Shrink to side panel' : 'Open full size'} onClick={() => { S.pfull = !S.pfull; open() }}><Ic n={S.pfull ? 'minimize-2' : 'maximize-2'} px={16} /></button>}
-          <button className={'ib' + (sure ? ' sure' : '')} id="pdel" aria-label="Delete" onClick={del}>
-            {sure
-              ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg>
-              : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>}
-          </button>
-          <button id="pclose" aria-label="Close" onClick={() => X.closePanel()}><Ic n="x" px={16} /></button>
+          {(i.kind === 'note' || i.kind === 'todo') && <IconButton id="psend" label="Send to Claude" title="Send to Claude" onClick={send}><Ico n="sparkles" px={16} /></IconButton>}
+          {i.kind === 'note' && <IconButton icon="list-todo" id="ptolist" label="Turn into task list" title="Turn into task list" onClick={toList} />}
+          {art && <IconButton icon="external-link" id="pout" label="Open in browser" title="Open in browser" onClick={() => window.openOut(i.url)} />}
+          {art && <IconButton icon="panel-right" id="pinfo" label="Details" title={S.artInfo ? 'Hide details' : 'Show details'} aria-pressed={S.artInfo ? 'true' : 'false'} onClick={() => { S.artInfo = !S.artInfo; open() }} />}
+          <IconButton icon="pin" className={i.pinned ? 'pinned' : undefined} id="ppin" label="Pin" title={i.pinned ? 'Unpin' : 'Pin'} onClick={async () => { await X.patch(id, { pinned: !i.pinned }); X.renderSide(); X.renderBody(); open() }} />
+          {!art && <IconButton icon={S.pfull ? 'minimize-2' : 'maximize-2'} id="pfull" aria-expanded={S.pfull ? 'true' : 'false'} label={S.pfull ? 'Shrink to side panel' : 'Open full size'} title={S.pfull ? 'Shrink to side panel' : 'Open full size'} onClick={() => { S.pfull = !S.pfull; open() }} />}
+          <IconButton icon={sure ? 'check' : 'trash-2'} className={sure ? 'sure' : undefined} id="pdel" label={sure ? 'Click again to delete' : 'Delete'} onClick={del} />
+          <IconButton icon="x" id="pclose" label="Close" onClick={() => X.closePanel()} />
         </span>
       </div>
       <div className={'pbody' + (art ? ' artbody' : '')}>
         {art && <Artifact i={i} />}
         {!art && i.image && <img className="ph" src={i.image} alt="" />}
         {i.kind === 'todo'
-          ? <div className="ptask"><button className={'tcheck ' + (i.done ? 'done' : '')} id="ptick" aria-label="Mark done" aria-pressed={i.done ? 'true' : 'false'} onClick={() => { X.patch(id, { done: !i.done }); X.refreshLists(); open() }}></button>{titleEl}</div>
+          ? <div className="ptask"><Tick done={i.done} id="ptick" label="Mark done" onClick={() => { X.patch(id, { done: !i.done }); X.refreshLists(); open() }} />{titleEl}</div>
           : !art && titleEl}
         {(i.kind === 'bookmark' || i.kind === 'image') && i.url && !X.ownFile(i.url) && <a className="olink" href={i.url} target="_blank" rel="noopener">Open link</a>}
         {showBody && <Body id={id} i={i} />}
@@ -221,47 +217,47 @@ function PanelBody({ id }) {
             {/* a dropdown with the Horizons; "Pick a date" opens the calendar, and once there is a date the field is that calendar */}
             {i.due
               ? <button className="fld" id="pwhen" aria-haspopup="dialog" aria-expanded={!!when} onClick={e => setWhen(calAt(e.currentTarget))}><span>{euDate(i.due)}</span><Ic n="calendar" px={16} /></button>
-              : <select id="pwhen" aria-label="When" className={'fld' + (i.horizon_id != null ? '' : ' none')} value={i.horizon_id ?? ''} onChange={e => {
+              : <Select id="pwhen" aria-label="When" className={i.horizon_id != null ? '' : 'none'} value={i.horizon_id ?? ''} onChange={e => {
                   const v = e.target.value; if (v === 'date') { setWhen(calAt(e.currentTarget)); redraw(); return }
                   X.patch(id, { horizon_id: v ? +v : null }); X.refreshLists(); redraw()
                 }}>
                   <option value="">No date</option>
                   {S.horizons.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
                   <option value="date">Pick a date</option>
-                </select>}
+                </Select>}
             {when && <When dateOnly id={id} rect={when} close={() => setWhen(null)} changed={redraw} />}
           </div>
-          {i.rem && i.due && <div className="field"><label>Hour</label><input type="time" id="phour" aria-label="Hour" defaultValue={i.time || ''} className={'fld' + (i.time ? '' : ' empty')} onBlur={e => { const t = e.target.value || null; if (t !== (X.item(id).time || null)) X.patch(id, { due: X.item(id).due, time: t }) }} /></div>}
+          {i.rem && i.due && <div className="field"><label>Hour</label><Input type="time" id="phour" aria-label="Hour" defaultValue={i.time || ''} className={i.time ? '' : 'empty'} onBlur={e => { const t = e.target.value || null; if (t !== (X.item(id).time || null)) X.patch(id, { due: X.item(id).due, time: t }) }} /></div>}
           {i.rem && i.repeats && <div className="field"><label>Repeats</label><span>Set in Reminders</span></div>}
           {i.kind === 'todo' && <div className="field"><label>List</label>
-            <select className="fld" id="plist-of" aria-label="List" value={keyOf(i)} onChange={async e => { const l = listByKey(e.target.value); if (l) { await moveToList(i, l, e.target.getBoundingClientRect()); if (S.sel === id && X.item(id)) open() } }}>
+            <Select id="plist-of" aria-label="List" value={keyOf(i)} onChange={async e => { const l = listByKey(e.target.value); if (l) { await moveToList(i, l, e.target.getBoundingClientRect()); if (S.sel === id && X.item(id)) open() } }}>
               {allLists().filter(l => l.writable || l.key === keyOf(i)).map(l => <option key={l.key} value={l.key}>{l.name}</option>)}
-            </select>
+            </Select>
           </div>}
-          <div className="field"><label>Date</label><input type="date" id="pdate" aria-label="Date" defaultValue={X.dateInput(i.created_at)} className="fld" onChange={e => { const t = e.target.value && new Date(e.target.value + 'T12:00:00').getTime(); if (t) { X.patch(id, { created_at: t }); X.refreshLists() } }} /></div>
+          <div className="field"><label>Date</label><Input type="date" id="pdate" aria-label="Date" defaultValue={X.dateInput(i.created_at)} onChange={e => { const t = e.target.value && new Date(e.target.value + 'T12:00:00').getTime(); if (t) { X.patch(id, { created_at: t }); X.refreshLists() } }} /></div>
           <div className="field" style={{ alignItems: 'start' }}><label style={{ paddingTop: 5 }}>Area</label>
-            <div className="fbox f-tags tagedit areaedit" id="pareas" onClick={async e => { const b = e.target.closest('[data-arm]'); if (!b) return; await X.patch(id, { areas: X.areasOf(i).filter(a => a !== +b.dataset.arm) }); open(); X.refreshLists() }}>
+            <FieldBox tags className="tagedit areaedit" id="pareas" onClick={async e => { const b = e.target.closest('[data-arm]'); if (!b) return; await X.patch(id, { areas: X.areasOf(i).filter(a => a !== +b.dataset.arm) }); open(); X.refreshLists() }}>
               {X.areasOf(i).map(a => <span key={a} className="tag pill"><AreaMark id={a} px={12} />{X.areaName(a)}<button data-arm={a} aria-label={'Remove from ' + X.areaName(a)}><Ic n="x" px={14} /></button></span>)}
               <select data-find="Area" id="parea" aria-label="Add to an Area" defaultValue="" onChange={async e => { if (!e.target.value) return; await X.patch(id, { areas: [...X.areasOf(i), +e.target.value], in_import: false }); open(); X.refreshLists() }}>
                 <option value="">Add area</option>
                 {areaOpts.map(({ a, d }) => <option key={a.id} value={a.id}>{'— '.repeat(d) + a.name}</option>)}
               </select>
-            </div>
+            </FieldBox>
           </div>
           {i.kind === 'list' && (
             [['Home', 'off_home', 'Show on Home', 'Hide from Home'], ['Tasks', 'hide_tasks', 'Show in Tasks', 'Hide from Tasks']].map(([n, k, yes, no]) => (
               <div key={k} className="field"><label>{n}</label>
-                <select className="fld" id={'p' + k} aria-label={yes} value={i[k] ? '1' : ''} onChange={async e => { await setList({ kind: 'item', id }, { [k]: !!e.target.value }); redraw() }}>
+                <Select id={'p' + k} aria-label={yes} value={i[k] ? '1' : ''} onChange={async e => { await setList({ kind: 'item', id }, { [k]: !!e.target.value }); redraw() }}>
                   <option value="">{yes}</option><option value="1">{no}</option>
-                </select>
+                </Select>
               </div>
             ))
           )}
           <div className="field" style={{ alignItems: 'start' }}><label style={{ paddingTop: 5 }}>Tags</label>
-            <div className="fbox f-tags tagedit" id="ptags" onClick={e => { const b = e.target.closest('[data-rm]'); if (b) { X.patch(id, { tags: i.tags.filter(t => t !== b.dataset.rm) }); open(); X.refreshLists() } }}>
+            <FieldBox tags className="tagedit" id="ptags" onClick={e => { const b = e.target.closest('[data-rm]'); if (b) { X.patch(id, { tags: i.tags.filter(t => t !== b.dataset.rm) }); open(); X.refreshLists() } }}>
               {i.tags.map(t => <span key={t} className={'tag pill ' + X.tagClass(t)}>{t}<button data-rm={t} aria-label={'Remove tag ' + t}><Ic n="x" px={14} /></button></span>)}
               <TagInput id="ptagin" has={i.tags} add={addTag} />
-            </div>
+            </FieldBox>
           </div>
         </details>}
         {!art && rel.length > 0 && <><div className="h2">Related</div>{rel.map(r => <div key={r.id} className="rel" data-id={r.id} onClick={() => X.openPanel(r.id)}><Thumb i={r} cls="th" /><div>{r.title}</div></div>)}</>}

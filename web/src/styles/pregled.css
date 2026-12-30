@@ -28,8 +28,6 @@ body.pregledpage .content{padding-top:var(--space-12);padding-bottom:var(--space
 .ztab .zcut .s{text-decoration:line-through}
 .zkey{display:inline-block;width:var(--space-12);height:var(--space-12);border-radius:var(--space-4);margin-right:var(--space-8);vertical-align:-1px}
 .zkey.dot{width:10px;height:10px;border-radius:var(--radius-round);background:var(--ink)}
-.zlink{font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-.zlink:hover{color:var(--muted)}
 .zedit{font:inherit;color:inherit;text-align:inherit;text-decoration:inherit}
 .zedit:hover{text-decoration:underline;text-underline-offset:3px}
 

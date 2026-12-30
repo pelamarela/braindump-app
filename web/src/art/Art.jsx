@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { L } from '../core/start.js'
 import { ask } from '../cal/data.js'
+import { Button } from '../ui/ui.jsx'
 
 // The live artifact in an opened item. The Mac app lays the real page over this box (scripts/app/artifact.swift);
 // here is only its place, and the last picture of it while it loads or while something of braindump's lies on top.
@@ -57,7 +58,7 @@ export default function Artifact({ i }) {
       {i.image && <img src={i.image} alt="" />}
       {!mac && <p>The live page shows in the Mac app</p>}
       {mac && state === 'wait' && !i.image && <p role="status">Loading</p>}
-      {mac && state === 'failed' && <p role="alert">The artifact did not load. Check the internet connection. <button className="btn" onClick={load}>Try again</button></p>}
+      {mac && state === 'failed' && <p role="alert">The artifact did not load. Check the internet connection. <Button onClick={load}>Try again</Button></p>}
     </div>
   )
 }

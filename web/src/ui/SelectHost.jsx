@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Ic } from '../common/bits.jsx'
+import { FieldBox } from './ui.jsx'
 
 // braindump's own open list for every <select> in the app, wherever it is written. The <select> stays the real field (its
 // value, its change event); only the Mac's grey list is replaced. data-find="Area" on a <select> adds a search on top.
@@ -94,7 +95,7 @@ export default function SelectHost() {
     <div ref={box}>
       <div className="ddback"></div>
       <div className="gpop ddl" style={pos || { left: -9999, top: 0 }}>
-        {search && <label className="fbox"><Ic n="search" px={16} /><input value={q} onChange={e => { setQ(e.target.value); setAt(0) }} placeholder="Search" aria-label={'Search ' + find} autoComplete="off" /></label>}
+        {search && <FieldBox icon="search"><input value={q} onChange={e => { setQ(e.target.value); setAt(0) }} placeholder="Search" aria-label={'Search ' + find} autoComplete="off" /></FieldBox>}
         <div role="listbox" aria-label={open.el.getAttribute('aria-label') || undefined}>
           {list.map((o, k) => <div key={o.k} data-o={o.k} role="option" aria-selected={o.k === open.el.selectedIndex} aria-disabled={o.off || undefined} className={k === at ? 'at' : ''} style={!w && o.d ? { paddingLeft: 12 + o.d * 20 } : undefined} onPointerMove={() => k !== at && setAt(k)}><span>{o.text}</span>{o.k === open.el.selectedIndex && <Ic n="check" px={16} />}</div>)}
           {!list.length && <p>{`No ${find} with this name`}</p>}

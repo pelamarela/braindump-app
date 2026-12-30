@@ -1,7 +1,7 @@
 import { useLayoutEffect } from 'react'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
-import { Chip } from '../ui/ui.jsx'
+import { Chip, FieldBox, IconButton, Input, Seg, Tick } from '../ui/ui.jsx'
 
 // Shopping (round 4, 10 Dec 2026): the wishlist fills the page as an even grid, the months sit in a panel
 // at the bottom as tick lists, and the panel folds into one line. Clicks, prices, money, tags, renaming,
@@ -22,15 +22,15 @@ function Price({ i, empty = 'Price' }) {
 // delete: the first click arms it for 3 seconds, the second deletes (behaviour.js)
 function Del({ i }) {
   const sure = L().S.shopSure === i.id
-  return <button className={'shsz shdel' + (sure ? ' sure' : '')} data-shdel={i.id} aria-label={sure ? 'Click again to delete' : 'Delete ' + i.title} title={sure ? 'Click again to delete' : 'Delete'}><Ic n={sure ? 'check' : 'trash-2'} px={14} /></button>
+  return <IconButton icon={sure ? 'check' : 'trash-2'} over className={'shsz' + (sure ? ' sure' : '')} data-shdel={i.id} label={sure ? 'Click again to delete' : 'Delete ' + i.title} title={sure ? 'Click again to delete' : 'Delete'} />
 }
 
-const ShopLink = ({ i }) => <a className="shsz" href={i.url} target="_blank" rel="noopener" aria-label="Open the shop's page" title="Open the shop's page"><Ic n="external-link" px={14} /></a>
+const ShopLink = ({ i }) => <IconButton icon="external-link" over className="shsz" href={i.url} target="_blank" rel="noopener" label="Open the shop's page" title="Open the shop's page" />
 
 // a thing's name; a click on it turns it into a field (behaviour.js does that)
 function Name({ i, cls }) {
   const S = L().S
-  if (S.shopRename === i.id) return <input className="shren" data-rename={i.id} defaultValue={i.title} aria-label="Name" autoComplete="off" />
+  if (S.shopRename === i.id) return <Input size="sm" bare className="shren" data-rename={i.id} defaultValue={i.title} aria-label="Name" />
   return <b className={cls}>{i.title}</b>
 }
 
@@ -121,7 +121,7 @@ function Money({ k, m }) {
 function Row({ i }) {
   return (
     <div className={'sprow' + (i.bought ? ' got' : '')} data-shr={i.id}>
-      <button className={'sptick' + (i.bought ? ' on' : '')} data-buy={i.id} aria-label={'Bought: ' + i.title} aria-pressed={String(!!i.bought)}>{i.bought && <Ic n="check" px={12} />}</button>
+      <Tick done={i.bought} data-buy={i.id} label={'Bought: ' + i.title} />
       <span className="spnm" title={i.title}>{i.title}</span>
       <Price i={i} empty={i.bought ? 'Paid' : 'Price'} />
     </div>
@@ -160,9 +160,9 @@ function Months() {
         <h2>Months</h2>
         {fold && <div className="spminis">{keys.map(k => <Mini key={k} k={k} />)}</div>}
         <span className="spctl">
-          <button className="spib spmove" data-shmove="-1" aria-label="Earlier months"><Ic n="chevron-left" px={16} /></button>
-          <button className="spib spmove" data-shmove="1" aria-label="Later months"><Ic n="chevron-right" px={16} /></button>
-          <button className="spib" data-shfold="" aria-expanded={String(!fold)} aria-label={fold ? 'Show months' : 'Hide months'} title={fold ? 'Show months' : 'Hide months'}><Ic n={fold ? 'chevron-up' : 'chevron-down'} px={16} /></button>
+          <IconButton icon="chevron-left" className="spmove" data-shmove="-1" label="Earlier months" />
+          <IconButton icon="chevron-right" className="spmove" data-shmove="1" label="Later months" />
+          <IconButton icon={fold ? 'chevron-up' : 'chevron-down'} data-shfold="" aria-expanded={String(!fold)} label={fold ? 'Show months' : 'Hide months'} title={fold ? 'Show months' : 'Hide months'} />
         </span>
       </div>
       {!fold && <div className="spms">{keys.map(k => <Month key={k} k={k} />)}</div>}
@@ -191,11 +191,8 @@ export default function Shop() {
       <section className="sppg" data-drop="board">
         <div className="sphd">
           <h1>Shopping</h1>
-          <label className="fbox spfld"><Ic n="link" px={16} /><input id="shopin" placeholder="Paste a link or type a thing to buy" aria-label="Add a thing to buy" autoComplete="off" /></label>
-          <span className="vsw" role="group" aria-label="View">
-            <button data-shview="list" aria-pressed={String(list)} aria-label="List"><Ic n="list" px={16} /></button>
-            <button data-shview="board" aria-pressed={String(!list)} aria-label="Grid"><Ic n="layout-grid" px={16} /></button>
-          </span>
+          <FieldBox icon="link" className="spfld"><input id="shopin" placeholder="Paste a link or type a thing to buy" aria-label="Add a thing to buy" autoComplete="off" /></FieldBox>
+          <Seg label="View" attr="data-shview" at={list ? 'list' : 'board'} list={[['list', 'List', 'list'], ['board', 'Grid', 'layout-grid']]} />
         </div>
         {tags.length > 0 && (
           <div className="spchips" role="group" aria-label="Filter by tag">

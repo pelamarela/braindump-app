@@ -13,6 +13,7 @@ import { hourOf, idOf, rem, tickOf, useRem } from '../rem/data.js'
 import When from '../cal/When.jsx'
 import { WorkRow } from '../work/Work.jsx'
 import { useWork, workOn } from '../work/data.js'
+import { IconButton, Tick } from '../ui/ui.jsx'
 
 // Home, Focused: what has no day yet on the left (the task list, then the newest items), the week on the right.
 // Drag anything onto a day to give it that date (its `due`); drop it back on the left to clear the date.
@@ -62,7 +63,7 @@ const FLOWER = 'M71.3 30.7A29 29 0 0 1 128.7 30.7A29 29 0 0 1 169.3 71.3A29 29 0
 const WeekItem = ({ i }) => (
   <div className={'wki' + (i.kind === 'todo' && i.done ? ' isdone' : '')} {...idOf(i)} draggable>
     {i.kind === 'todo'
-      ? <button className={'tcheck ' + (i.done ? 'done' : '')} {...tickOf(i)} aria-label={'Done: ' + i.title}></button>
+      ? <Tick done={i.done} {...tickOf(i)} label={'Done: ' + i.title} />
       : <svg className={'wkf ' + cover(i)} viewBox="6 6 188 188" aria-hidden="true"><path d={FLOWER} /></svg>}
     <span className="wkt">{i.title}</span>{hourOf(i) && <time>{hourOf(i)}</time>}
   </div>
@@ -99,9 +100,9 @@ function Week({ off, setOff }) {
     <section className="wkp" aria-label="Week">
       <div className="wkh">
         <h2>{from.getMonth() === to.getMonth() ? from.getDate() : `${from.getDate()} ${mon3(from)}`} – {to.getDate()} {mon3(to)}</h2>
-        <button aria-label="Previous week" title="Previous week" onClick={() => setOff(off - 1)}><Ic n="chevron-left" px={16} /></button>
-        <button aria-label="This week" title="This week" aria-pressed={off === 0} onClick={() => setOff(0)}><Ic n="calendar-check" px={16} /></button>
-        <button aria-label="Next week" title="Next week" onClick={() => setOff(off + 1)}><Ic n="chevron-right" px={16} /></button>
+        <IconButton icon="chevron-left" label="Previous week" title="Previous week" onClick={() => setOff(off - 1)} />
+        <IconButton icon="calendar-check" label="This week" title="This week" aria-pressed={off === 0} onClick={() => setOff(0)} />
+        <IconButton icon="chevron-right" label="Next week" title="Next week" onClick={() => setOff(off + 1)} />
       </div>
       <div className="wkb" ref={box}>
         {days.map(({ name, n, d, k }) => {

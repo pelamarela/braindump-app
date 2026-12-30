@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { L } from '../core/start.js'
+import { Button, IconButton } from '../ui/ui.jsx'
 
 // The floating bar: Search (small until used), Add, and Save while an item is open.
-const X_ = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
 
 export default function Float({ onAdd }) {
   const bar = useRef(null), q = useRef(null), timer = useRef(null), seq = useRef(0)
@@ -60,10 +60,10 @@ export default function Float({ onAdd }) {
       <div className="fsrch" id="fsrch">
         <button className="fsb" id="fsb" type="button" aria-label="Search" onClick={open}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg><span>Search</span></button>
         <input id="q" ref={q} placeholder="Search or ask Claude" aria-label="Search or ask Claude" autoComplete="off" onInput={changed} onKeyDown={enter} onBlur={() => setTimeout(close, 120)} />
-        <button className="fx" id="qclear" type="button" aria-label="Clear search" onClick={() => { q.current.value = ''; changed(); bar.current.classList.remove('open') }}><X_ /></button>
+        <IconButton icon="x" className="fx" id="qclear" label="Clear search" onClick={() => { q.current.value = ''; changed(); bar.current.classList.remove('open') }} />
       </div>
-      <button className="fbtn" id="fadd" type="button" aria-label="Add" onClick={onAdd}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg><span>Add</span></button>
-      <button className="fbtn" id="fsave" type="button" aria-label="Save" onClick={() => L().closePanel()}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg><span>Save</span></button>
+      <Button size="lg" icon="plus" id="fadd" aria-label="Add" onClick={onAdd}><span>Add</span></Button>
+      <Button size="lg" icon="check" id="fsave" aria-label="Save" onClick={() => L().closePanel()}><span>Save</span></Button>
     </div>
   )
 }

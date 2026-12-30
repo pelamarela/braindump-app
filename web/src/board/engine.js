@@ -1425,7 +1425,7 @@ import { tok, fam, font } from '../design/tokens.js'
     };
     const bar = q('.boardbar', host);
     if (bar && !q('[data-b="lib"]', bar)) {
-      bar.insertAdjacentHTML('beforeend', `<button class="chip" data-b="lib" aria-label="braindump">${ICONS.lib}</button><button class="chip" data-b="exp" aria-label="Export">${ICONS.exp}</button>`);
+      bar.insertAdjacentHTML('beforeend', `<button type="button" class="ib" data-b="lib" aria-label="braindump">${ICONS.lib}</button><button type="button" class="ib" data-b="exp" aria-label="Export">${ICONS.exp}</button>`);
       bar.addEventListener('click', ev => {
         const b = ev.target.closest('[data-b]'); if (!b || !cx()) return;
         if (b.dataset.b === 'lib') toggleDrawer();

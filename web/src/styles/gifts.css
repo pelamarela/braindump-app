@@ -24,8 +24,6 @@ body.giftpage #float{display:none}
 .gtt{font:var(--text-task-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gmt{font:var(--text-meta);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .grt{flex:none;display:flex;align-items:center;gap:var(--space-8);position:relative}
-.gmore{flex:none;display:grid;place-items:center;width:var(--size-pill);height:var(--size-pill);border:0;padding:0;border-radius:var(--radius-round);background:none;color:var(--muted);cursor:pointer}
-.gmore:hover,.gmore:focus-visible{background:var(--hair);color:var(--ink)}
 .gcell{position:relative}
 .gcell .gmore{position:absolute;top:var(--space-4);right:var(--space-4);background:var(--card)}
 @media (hover:hover){.grow .gchoose{opacity:0}.grow:hover .gchoose,.grow .gchoose:focus-visible{opacity:1}}
@@ -50,9 +48,7 @@ button.gpill:hover{background:var(--hair)!important}
 .gempty{display:flex;align-items:center;gap:var(--space-12);font:var(--text-meta);color:var(--muted);min-width:0}
 .gslot{flex:none;width:var(--size-control);height:var(--size-control);border-radius:var(--radius-row);border:var(--stroke-control) dashed var(--focus);display:grid;place-items:center;color:var(--faint)}
 
-.gover{display:flex;align-items:center;gap:var(--space-8);height:var(--size-row);font:var(--text-button)!important;color:var(--muted)!important}
-.gover:hover{color:var(--ink)!important}
-.gover em{font-style:normal;font-weight:400;font-variant-numeric:tabular-nums}
+.gover{margin-left:calc(var(--space-12) * -1)}
 .gover+.gtiles{margin-top:var(--space-12)}
 
 /* a person's letter */
@@ -89,8 +85,7 @@ button.gpill:hover{background:var(--hair)!important}
 
 /* the people under Gifts in the side column */
 .gside{position:relative}
-.gside .labadd{position:absolute;right:var(--space-4);top:50%;transform:translateY(-50%);width:var(--size-pill);height:var(--size-pill);border-radius:var(--radius-round);display:grid;place-items:center;color:var(--muted)}
-.gside .labadd:hover{background:var(--hair);color:var(--ink)}
+.gside .labadd{position:absolute;top:50%;transform:translateY(-50%)}
 .ppills.gpeople{padding:var(--space-8)}
 .gpeople .ppill.on{background:var(--card);box-shadow:0 0 0 var(--stroke-control) var(--ink)}
 .gpeople .ppill.gdropon{background:var(--card)}

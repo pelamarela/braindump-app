@@ -6,6 +6,7 @@ import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
 import { Av, Pop } from '../gifts/Pop.jsx'
 import { openInTasks } from '../lists/data.js'
+import { IconButton } from '../ui/ui.jsx'
 
 // The left column: pages, pinned items, Areas, Horizons, Tags, Imported, Manage.
 // Same look and behaviour as the old one (layout.js sideRoot); the data still lives in the old scripts' state.
@@ -142,15 +143,15 @@ export default function Side() {
   ] })
 
   // collapsed: the same things as icons, so nothing is missing; what needs room to type opens the column first
-  const plus = <button className="labadd" data-addarea="" title="New" aria-label="New Area or brand guidebook" aria-haspopup="menu" onClick={newMenu}><Ic n="plus" px={16} /></button>
-  const plusPerson = <button className="labadd" title="Add a person" aria-label="Add a person" onClick={e => { if (rail) setRail(false); S.giftNewPerson = 'side'; foldGifts(e, false) }}><Ic n="plus" px={16} /></button>
+  const plus = <IconButton icon="plus" className="labadd" data-addarea="" title="New" label="New Area or brand guidebook" aria-haspopup="menu" onClick={newMenu} />
+  const plusPerson = <IconButton icon="plus" className="labadd" title="Add a person" label="Add a person" onClick={e => { if (rail) setRail(false); S.giftNewPerson = 'side'; foldGifts(e, false) }} />
   const showTags = () => { setRail(false); redraw(); requestAnimationFrame(() => document.getElementById('sidetags')?.scrollIntoView({ block: 'center' })) }
 
   return (
     <>
       <div className="ltop">
         <button className="brand" data-act="home" onClick={() => go({ act: 'home' })}>braindump</button>
-        <button className="sbt" title={rail ? 'Show sidebar' : 'Collapse sidebar'} aria-label={rail ? 'Show sidebar' : 'Collapse sidebar'} aria-expanded={!rail} onClick={() => { setRail(!rail); redraw() }}><Ic n={rail ? 'chevron-right' : 'chevron-left'} px={16} /></button>
+        <IconButton icon={rail ? 'chevron-right' : 'chevron-left'} className="sbt" title={rail ? 'Show sidebar' : 'Collapse sidebar'} label={rail ? 'Show sidebar' : 'Collapse sidebar'} aria-expanded={!rail} onClick={() => { setRail(!rail); redraw() }} />
         <Nv on={!!X.homeView()} act="home" icon="house" label="Home" onGo={go} />
         <Nv on={X.isTasks()} act="tasks" icon="list-checks" label="Tasks" n={openInTasks().length} onGo={go} />
         <Nv on={X.isCal()} act="calendar" icon="calendar" label="Calendar" onGo={go} />
