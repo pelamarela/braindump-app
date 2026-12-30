@@ -1,8 +1,13 @@
 // Images inside a note: they sit together in a .pics block, one per row or 2 to 4 in a row.
 // Each image can have its own width (--w, in % of the note); a row takes as many as fit.
 // Click an image for its controls, drag its corner to resize, drag an image to move it.
+// Crop opens the picture large (common/Crop.jsx). The cropped copy takes its place; data-full and data-crop remember
+// the original and the frame, so it can be cropped again, wider too.
 // The controls live next to the note, never in it, so they are never saved.
+import { cropFrame, cutOut } from '../common/Crop.jsx'
+
 const COLS = [['1', 'square', 'One per row'], ['2', 'columns-2', '2 columns'], ['3', 'columns-3', '3 columns'], ['4', 'columns-4', '4 columns']]
+const between = (v, a, b) => Math.max(a, Math.min(v, b))
 const blank = n => n.nodeType === 3 ? !n.textContent.trim() : n.nodeType === 1 && !n.textContent.trim() && !n.matches('img,hr,.pics,.acc,ul,ol') && !n.querySelector('img,hr,li')
 const inline = n => n && (n.nodeType === 3 || /^(A|B|STRONG|I|EM|U|S|STRIKE|SPAN)$/.test(n.nodeName))
 const newBlock = () => { const p = document.createElement('div'); p.className = 'pics'; p.dataset.cols = '1'; p.contentEditable = 'false'; return p }
@@ -72,15 +77,35 @@ export function setupPics(ed, save) {
   }
   const now = () => (img.getBoundingClientRect().width + 8) / (ed.clientWidth + 8) * 100
 
+  const keep = async (file, name) => {
+    const r = file && await fetch('/api/attach', { method: 'POST', headers: { 'x-filename': name }, body: file }).then(x => x.json()).catch(() => null)
+    return r && r.file
+  }
+  const crop = async () => {
+    const el = img, src = el.getAttribute('src'), full = el.dataset.full || src, was = el.dataset.crop ? el.dataset.crop.split(' ').map(Number) : [0, 0, 1, 1]
+    hide()
+    const f = await cropFrame(full, was)
+    if (f && f.some((v, k) => Math.abs(v - was[k]) > .001) && el.isConnected) {
+      const all = f[2] > .999 && f[3] > .999, file = all ? full : await keep(await cutOut(full, f).catch(() => null), /\.jpe?g$/i.test(full) ? 'cropped.jpg' : 'cropped.png')
+      if (file && el.isConnected) change(() => {
+        el.setAttribute('src', file)
+        if (all) { el.removeAttribute('data-full'); el.removeAttribute('data-crop') } else { el.dataset.full = full; el.dataset.crop = f.map(v => +v.toFixed(4)).join(' ') }
+        // a width of its own follows the frame, so what is left keeps its size
+        const w = parseFloat(el.style.getPropertyValue('--w')); if (w) el.style.setProperty('--w', Math.round(between(w * f[2] / was[2], 5, 100)))
+      })
+      await el.decode().catch(() => {})
+    }
+    if (el.isConnected && ed.isConnected) show(el)
+  }
+
   // a trimmed copy takes the image's place; the original file stays, and undo brings it back
   const trim = async () => {
     const el = img, k = await findInk(el.getAttribute('src')); if (!k) return
     const c = document.createElement('canvas'); c.width = Math.round(k.w); c.height = Math.round(k.h)
     c.getContext('2d').drawImage(k.im, k.x, k.y, k.w, k.h, 0, 0, c.width, c.height)
-    const file = await new Promise(ok => c.toBlob(ok, 'image/png'))
-    const r = file && await fetch('/api/attach', { method: 'POST', headers: { 'x-filename': 'trimmed.png' }, body: file }).then(x => x.json()).catch(() => null)
-    if (!r || !r.file || !el.isConnected) return
-    change(() => el.setAttribute('src', r.file)); await el.decode().catch(() => {}); if (img === el) draw()
+    const r = await keep(await new Promise(ok => c.toBlob(ok, 'image/png')), 'trimmed.png')
+    if (!r || !el.isConnected) return
+    change(() => { el.setAttribute('src', r); el.removeAttribute('data-full'); el.removeAttribute('data-crop') }); await el.decode().catch(() => {}); if (img === el) draw()
   }
 
   function place() {
@@ -101,7 +126,7 @@ export function setupPics(ed, save) {
   function draw() {
     const { count } = near(), one = img, cols = img.closest('.pics').dataset.cols, bar = ui.querySelector('.picbar')
     const btn = (attr, icon, tip, on) => `<button type="button" ${attr} title="${tip}" aria-label="${tip}"${on == null ? '' : ` aria-pressed="${on}"`}><span class="ic" style="--i:url(/icons/${icon}.svg);width:16px;height:16px"></span></button>`
-    bar.innerHTML = (count > 1 ? COLS.filter(c => +c[0] <= count || c[0] === cols).map(([c, i, t]) => btn(`data-cols="${c}"`, i, t, c === cols)).join('') : '') + btn('data-trim hidden', 'crop', 'Trim empty edges') + btn('data-del', 'trash-2', 'Remove image')
+    bar.innerHTML = (count > 1 ? COLS.filter(c => +c[0] <= count || c[0] === cols).map(([c, i, t]) => btn(`data-cols="${c}"`, i, t, c === cols)).join('') : '') + btn('data-crop', 'crop', 'Crop') + btn('data-trim hidden', 'scissors', 'Trim empty edges') + btn('data-del', 'trash-2', 'Remove image')
     place()
     findInk(img.getAttribute('src')).then(k => { const b = k && img === one && ui.querySelector('[data-trim]'); if (b) { b.hidden = false; place() } })
   }
@@ -121,6 +146,7 @@ export function setupPics(ed, save) {
     ui.querySelector('.picbar').onclick = e => {
       const b = e.target.closest('button'); if (!b) return
       if ('del' in b.dataset) { remove(); return }
+      if ('crop' in b.dataset) { crop(); return }
       if ('trim' in b.dataset) { b.disabled = true; trim(); return }
       const c = b.dataset.cols; setCols(c); draw(); const again = ui.querySelector(`[data-cols="${c}"]`); if (again) again.focus({ preventScroll: true })
     }

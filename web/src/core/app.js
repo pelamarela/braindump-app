@@ -202,6 +202,7 @@ function cleanHTML(html) {
         const href = c.getAttribute('href') || '', src = c.getAttribute('src') || '', att = c.classList.contains('att'), dl = c.getAttribute('download');
         const stc = c.style.color, stb = c.style.backgroundColor, sta = c.style.textAlign, wid = c.style.getPropertyValue('--w').trim() || (/^[\d.]+%$/.test(c.style.width) && c.parentNode.dataset && c.parentNode.dataset.cols === '1' ? c.style.width.slice(0, -1) : '');
         const pics = t === 'DIV' && c.classList.contains('pics') && (/^[1-4]$/.test(c.dataset.cols) ? c.dataset.cols : '1');
+        const full = c.dataset.full || '', crop = c.dataset.crop || '';
         const alt = c.getAttribute('alt'), acc = t === 'DIV' && ['acc', 'acc-h', 'acc-b'].find(k => c.classList.contains(k)), accOpen = acc === 'acc' && c.hasAttribute('data-open');
         [...c.attributes].forEach(x => c.removeAttribute(x.name));
         if (keepCl) c.className = 'cl';
@@ -219,7 +220,7 @@ function cleanHTML(html) {
           c.setAttribute('href', href); c.setAttribute('target', '_blank'); c.setAttribute('rel', 'noopener');
           if (att) { c.className = 'att'; if (dl) c.setAttribute('download', dl); }
         }
-        if (t === 'IMG') { if (!/^\/files\/[\w.-]+$/.test(src)) { c.remove(); return; } c.setAttribute('src', src); if (alt) c.setAttribute('alt', alt); }
+        if (t === 'IMG') { if (!/^\/files\/[\w.-]+$/.test(src)) { c.remove(); return; } c.setAttribute('src', src); if (alt) c.setAttribute('alt', alt); if (/^\/files\/[\w.-]+$/.test(full) && /^[\d.]+( [\d.]+){3}$/.test(crop)) { c.setAttribute('data-full', full); c.setAttribute('data-crop', crop); } }
         walk(c);
       }
     });

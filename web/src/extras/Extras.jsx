@@ -28,8 +28,9 @@ export function Chips() {
         {list.map(([k, label, v]) => <FChip key={k} k={k} label={label} val={v} txt={v} off={!v && !!S.fOpen && !X.filterOpts(k).length} />)}
         {nAct > 0 && <Button kind="text" size="sm" data-chip="clear">Clear</Button>}
       </span>
-      <Seg className="seg" label="View" attr="data-v" at={S.view} list={[['grid', 'Grid', 'layout-grid'], ['list', 'List', 'list']]} />
+      {/* everything after Filters sits at the right end, so a number in Filters moves nothing */}
       <span className="fview">
+        <Seg className="seg" label="View" attr="data-v" at={S.view} list={[['grid', 'Grid', 'layout-grid'], ['list', 'List', 'list']]} />
         {!find && <Button kind="plain" menu hold="Newest" data-chip="sort" aria-label={S.sort === 'oldest' ? 'Sorted by oldest first' : 'Sorted by newest first'}>{S.sort === 'oldest' ? 'Oldest' : 'Newest'}</Button>}
         <Button kind={S.selMode ? undefined : 'plain'} aria-pressed={!!S.selMode} hold="Select" data-chip="select">{S.selMode ? 'Done' : 'Select'}</Button>
       </span>

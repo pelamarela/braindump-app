@@ -6,11 +6,11 @@ import { Ic } from '../common/bits.jsx'
 const cx = (...a) => a.filter(Boolean).join(' ')
 
 // kind: none = main (black), 'plain', 'del', 'sure' (the second click before deleting), 'text'. size: 'sm' 32, none 40, 'lg' 48
-// n: a number that takes the icon's place. hold: the longest text the button can show, whenever its text changes:
+// n: a number after the text, with the same gaps and sides as without it; the icon always stays. hold: the longest text the button can show, whenever its text changes:
 // the button is always that wide, with what it shows now in the middle. So a button never changes its size.
 const Held = ({ hold, inside }) => hold ? <span className="hold"><span>{inside[0]}</span><span aria-hidden="true">{inside[1]}</span></span> : inside[0]
 export const Button = ({ kind, size, icon, menu, n, hold, className, children, type = 'button', ...p }) => {
-  const all = text => <>{n > 0 ? <Count n={n} /> : icon && <Ic n={icon} px={16} />}{text}{menu && <Ic n="chevron-down" px={16} />}</>
+  const all = text => <>{icon && <Ic n={icon} px={16} />}{text}<Count n={n} />{menu && <Ic n="chevron-down" px={16} />}</>
   return <button type={type} className={cx('btn', kind && 'b-' + kind, size && 'b-' + size, menu && 'has-menu', className)} {...p}><Held hold={hold} inside={[all(children), all(hold)]} /></button>
 }
 // a delete that asks for a second click; sure: that click is next, ask: its question
@@ -23,7 +23,7 @@ export const IconButton = ({ icon, label, over, className, children, href, ...p 
 }
 // an underlined word inside text
 export const TextLink = ({ hold, children, ...p }) => <button type="button" className="tlink" {...p}><Held hold={hold} inside={[children, hold]} /></button>
-// how many, white on black, in the place of a button's icon
+// how many, white on black, at the end of a button
 export const Count = ({ n }) => n > 0 ? <b className="cnt">{n}</b> : null
 // the circle of a task: 16 in a list, 20 alone and on a tile (the place decides)
 export const Tick = ({ done, label, ...p }) => <button type="button" className={cx('tcheck', done && 'done')} aria-label={label} aria-pressed={!!done} {...p} />
