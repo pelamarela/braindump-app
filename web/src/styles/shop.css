@@ -40,7 +40,7 @@ body.shoppage .content{padding:0;overflow:hidden}
 /* the same space on both sides of a tag's name; the x that shows on hover takes the right side's place */
 .sp .shct .shtg{padding:0 var(--space-12)!important}
 .spc:hover .shct .shtg:not(:only-child){padding-right:var(--space-4)!important}
-.spc:hover .shtx{width:var(--space-16);opacity:.7;padding-right:var(--space-4)}
+.spc:hover .shtx{width:var(--space-16);opacity:.7;padding-right:7px}
 .spc:hover .shtadd{opacity:1}
 
 /* the List: the last column holds the shop link and delete */

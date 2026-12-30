@@ -3,7 +3,10 @@ import { L } from '../core/start.js'
 // Small pieces used on several screens.
 
 // a line icon from /icons, drawn in the text colour
-export const Ic = ({ n, px = 15 }) => <span className="ic" style={{ '--i': `url(/icons/${n}.svg)`, width: px, height: px }}></span>
+// Narrow icons have more empty space on their sides than the others. --in is that extra; a button, chip or field that starts
+// with one takes it off (components.css), so the space you see is the same with every icon.
+const NARROW = { plus: '2px', check: '1px', user: '2px', x: '2px', pin: '2px' }
+export const Ic = ({ n, px = 15 }) => <span className="ic" style={{ '--i': `url(/icons/${n}.svg)`, '--in': NARROW[n], width: px, height: px }}></span>
 
 // An Area's mark: its folder if the Area exists, otherwise a dot in its colour (old areaMark)
 export function AreaMark({ id, px = 14 }) {

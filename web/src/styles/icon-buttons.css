@@ -15,8 +15,8 @@
 .gbbar .gbi:hover{background:var(--muted)!important;color:var(--card)!important}
 
 /* bigger buttons, same place: the icons stay where they were */
-.lab .labadd{margin:-3px 0 -3px auto}
-.gside .labadd{right:0}
+.lab .labadd{margin:-3px 2px -3px auto}
+.gside .labadd{right:2px}
 .nv .afold{color:var(--ink);width:var(--size-row);height:var(--size-row);margin:calc(var(--space-8) * -1) 0 calc(var(--space-8) * -1) calc(var(--space-8) * -1)}
 .ib :is(.ic,svg),.afold .ic,.zc button .ic{width:var(--size-icon);height:var(--size-icon)}
 .grt .gmore{margin-right:calc(var(--space-4) * -1)}

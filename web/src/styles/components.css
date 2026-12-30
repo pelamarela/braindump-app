@@ -21,8 +21,12 @@
 :is(.btn,#ui).b-del:is(:hover,:active){background:var(--danger-soft);border-color:var(--danger-soft);color:var(--red-dark)}
 :is(.btn,#ui).b-sure,:is(.btn,#ui).b-sure:is(:hover,:active){background:var(--danger);border-color:var(--danger);color:var(--card)}
 :is(.btn,#ui).b-sm{height:var(--size-row);padding:0 var(--space-12)}
-:is(.btn,#ui).b-lg{height:var(--size-float);min-width:var(--size-float);padding:0 var(--lg-end,var(--space-24)) 0 var(--lg-start,var(--space-16));box-shadow:var(--shadow-float)}
+:is(.btn,#ui).b-lg{height:var(--size-float);min-width:var(--size-float);padding:0 var(--lg-end,21px) 0 var(--lg-start,19px);box-shadow:var(--shadow-float)}
 :is(.btn,#ui).b-lg>.ic{width:18px!important;height:18px!important}
+/* even space: what starts or ends a pill sits as far from its side as from its top and bottom */
+:is(.btn,.chip,.fbox)>.ic:first-child,.kch .kci>.ic{margin-left:calc(var(--in,0px) * -1)}
+:is(.btn,#ui).b-lg>.ic:first-child{margin-left:0}
+:is(.btn,#ui):has(>.cnt){padding:0 9px 0 8px}
 :is(.btn,#ui):disabled{background:var(--hair);border-color:var(--hair);color:var(--faint);box-shadow:none;transform:none;cursor:default}
 :is(.btn,#ui):is(.b-plain,.b-del):disabled{background:var(--card)}
 :is(.btn,#ui).b-text:disabled{background:none;border-color:transparent}
@@ -59,14 +63,15 @@ button:is(.fld,#ui){display:flex;align-items:center;justify-content:space-betwee
 :is(.fbox,#ui).f-sm{height:var(--size-row);padding:0 var(--space-12);color:var(--muted);font:var(--text-meta)}
 :is(.fbox,#ui).f-sm :is(input,select){font:var(--text-meta)}
 /* a field that holds tags grows with them */
-:is(.fbox,#ui).f-tags{flex-wrap:wrap;height:auto;min-height:var(--size-control);padding:7px var(--space-8)}
+:is(.fbox,#ui).f-tags{flex-wrap:wrap;height:auto;min-height:var(--size-control);padding:7px}
 :is(.fbox,#ui).f-tags.f-sm{min-height:var(--size-row);padding:3px var(--space-4) 3px var(--space-12)}
 :is(.fbox,#ui).f-tags :is(input,select){flex:1 1 72px;padding-left:var(--space-8)}
+:is(.fbox,#ui).f-tags :is(input,select):first-child{padding-left:9px}
 :is(.fbox,#ui).f-tags.f-sm :is(input,select){padding-left:0}
 .flab2{display:flex;flex-direction:column;gap:var(--space-4);min-width:0;font:var(--text-meta);color:var(--muted)}
 .flab2>span{padding-left:var(--space-16)}
 /* date and time: the browser's own field, one icon at the end, the whole end opens the calendar */
-:is(.fld,#ui):is([type=date],[type=time]){position:relative;padding-right:var(--space-32);font-variant-numeric:tabular-nums;letter-spacing:0;text-align:left;background-repeat:no-repeat;background-size:var(--size-icon);background-position:right var(--space-16) center;-webkit-appearance:none;appearance:none}
+:is(.fld,#ui):is([type=date],[type=time]){position:relative;padding-right:var(--space-32);font-variant-numeric:tabular-nums;letter-spacing:0;text-align:left;background-repeat:no-repeat;background-size:var(--size-icon);background-position:right 17px center;-webkit-appearance:none;appearance:none}
 :is(.fld,#ui)[type=date]{background-image:url(/icons/calendar.svg)}
 :is(.fld,#ui)[type=time]{background-image:url(/icons/clock.svg)}
 :is(.fld,#ui):is([type=date],[type=time])::-webkit-calendar-picker-indicator{position:absolute;right:0;top:0;width:var(--size-control);height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
@@ -74,19 +79,20 @@ button:is(.fld,#ui){display:flex;align-items:center;justify-content:space-betwee
 :is(.fld,#ui)[type=time].noic::-webkit-calendar-picker-indicator{display:none}
 
 /* ---------- dropdown: a plain <select>; never draw an arrow for it ----------
-   The arrow's picture has 4 px of empty space on both sides. So every dropdown ends 4 px earlier than it starts:
+   The arrow's picture looks 2 px wider than it is. So every dropdown ends 2 px earlier than it starts:
    what you see is the same space before the word and after the arrow. --dd-end is that end. */
-:is(.btn,#ui).has-menu{padding-right:var(--space-12)}
-:is(.btn,#ui).b-sm.has-menu,.chip:is(.chip,#ui).has-menu{padding-right:var(--space-8)}
+:is(.btn,#ui).has-menu{padding-right:calc(var(--space-16) - 2px)}
+:is(.btn,#ui).b-sm.has-menu,.chip:is(.chip,#ui).has-menu{padding-right:calc(var(--space-12) - 2px)}
 .has-menu>.ic:last-child{margin-left:calc(var(--space-4) * -1)}
-select{--dd-end:var(--space-12);
+select{--dd-end:calc(var(--space-16) - 2px);
   -webkit-appearance:none!important;appearance:none!important;cursor:pointer;text-overflow:ellipsis;
   background-image:url(/icons/chevron-down.svg)!important;background-repeat:no-repeat!important;background-size:var(--size-icon)!important;
   background-position:right var(--dd-end) center!important;padding-right:calc(var(--dd-end) + var(--size-icon) + var(--space-4))!important}
 select[data-open]{background-image:url(/icons/chevron-up.svg)!important}
 .fbox select{--dd-end:0px}
-:is(.fbox,#ui):not(.f-tags) select{margin-right:calc(var(--space-4) * -1)}
-.f-tags select{--dd-end:var(--space-4)}
+:is(.fbox,#ui):not(.f-tags) select{margin-right:-2px}
+.f-tags select{--dd-end:6px}
+.f-tags.f-sm select{--dd-end:6px}
 .bft select{--dd-end:var(--space-4)}
 .rtb select,.pbody .rtebar select{--dd-end:var(--space-4);width:96px}
 
@@ -149,11 +155,11 @@ input[type=checkbox]:checked{border-color:var(--ink);background:var(--ink) url(/
 :is(.vsw,#ui)>button:is(.on,[aria-pressed=true]){background:var(--card);color:var(--ink);box-shadow:var(--shadow-card)}
 :is(.vsw,#ui)>button .ic{width:var(--size-icon)!important;height:var(--size-icon)!important}
 :is(.vsw,#ui)>button em{font-style:normal;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
-:is(.vsw,#ui).whz>button{flex:1;padding:0 var(--space-8)}
+:is(.vsw,#ui).whz>button{flex:1 1 auto;padding:0 var(--space-8)}
 
 /* ---------- tag with a cross ---------- */
 :is(.tag.pill,#ui){box-sizing:border-box;height:var(--size-pill);min-height:0;padding:0 2px 0 var(--space-12);gap:var(--space-4);border-radius:var(--radius-round);font:var(--text-meta)}
-:is(.tag.pill,#ui):has(.amark){padding-left:var(--space-8)}
+:is(.tag.pill,#ui):has(.amark,button){padding-left:var(--space-8)}
 :is(.tag.pill,#ui) button{width:20px;height:20px;min-width:0;min-height:0;margin:0;opacity:1;color:inherit;border-radius:50%}
 :is(.tag.pill,#ui) button:hover{background:var(--card)}
 
