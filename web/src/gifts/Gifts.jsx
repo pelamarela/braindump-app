@@ -1,6 +1,7 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
+import { Button, FieldBox, IconButton, Seg } from '../ui/ui.jsx'
 import { Av, Pop } from './Pop.jsx'
 
 /* Gifts (round 8 of the redesign, 10 Dec 2026).
@@ -23,6 +24,8 @@ function meta(i) {
   if (shop && i.url && shop.toLowerCase() === (i.title || '').toLowerCase()) { try { shop = new URL(i.url).hostname.replace(/^www\./, '') } catch (e) { /* keep it */ } }
   return [shop, price].filter(Boolean).join(' · ')
 }
+// the visible way into a menu (a right click works too)
+const More = ({ label, menu }) => <IconButton icon="ellipsis" className="gmore" label={label} title={label} onClick={e => { e.stopPropagation(); menu(e.currentTarget) }} onKeyDown={e => e.stopPropagation()} />
 const Text = ({ i }) => { const m = meta(i); return <span className="gtx"><span className="gtt">{i.title}</span>{m && <span className="gmt">{m}</span>}</span> }
 
 // a gift in a list: a click opens the shop's page, a right click (or a tap on a phone) opens its menu
@@ -34,19 +37,19 @@ function Row({ i, right, menu }) {
   return (
     <div className="grow" data-gift={i.id} onClick={open} onContextMenu={e => { e.preventDefault(); menu(e.currentTarget, e) }}>
       <Thumb i={i} /><Text i={i} />
-      {right && <span className="grt" onClick={e => e.stopPropagation()}>{right}</span>}
+      <span className="grt" onClick={e => e.stopPropagation()}>{right}<More label="Edit or delete" menu={menu} /></span>
     </div>
   )
 }
 
 function AddField({ placeholder, onAdd }) {
   return (
-    <label className="gfld"><Ic n="link" px={16} />
+    <FieldBox icon="link" className="grow1">
       <input placeholder={placeholder} aria-label={placeholder} autoComplete="off" onKeyDown={e => {
         if (e.key !== 'Enter' || !e.currentTarget.value.trim()) return
         const v = e.currentTarget.value.trim(); e.currentTarget.value = ''; onAdd(v)
       }} />
-    </label>
+    </FieldBox>
   )
 }
 
@@ -60,7 +63,9 @@ export default function Gifts() {
   const p = S.giftPerson && X.person(S.giftPerson)
   if (S.giftPerson && !p) S.giftPerson = null
   if (S.giftTrayW == null) S.giftTrayW = X.LS.get('giftTrayW', null)
-  const at = (el, e) => ({ rect: e && e.clientX != null ? { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY } : el.getBoundingClientRect(), align: e && e.clientX != null ? 'left' : 'right' })
+  const spot = (el, e) => ({ rect: e && e.clientX != null ? { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY } : el.getBoundingClientRect(), align: e && e.clientX != null ? 'left' : 'right' })
+  // the button is gone once its page is drawn again; then a second pop-up opens where the first one was
+  const lastAt = useRef(null), at = (el, e) => e || el.isConnected ? (lastAt.current = spot(el, e)) : lastAt.current || spot(el, e)
 
   /* ---------- menus ---------- */
   const peopleItems = (act, cur) => X.people().map(q => ({ label: q.name, person: q, on: cur === q.id, act: () => act(q.id) }))
@@ -80,10 +85,13 @@ export default function Gifts() {
       if (i.gift_for) items.push({ label: 'Back to ideas', icon: 'undo-2', act: () => X.backToIdeas(i.id) })
       items.push({ label: 'Move to Unassigned', icon: 'inbox', act: () => X.forPerson(i.id, null) })
     } else items.push(...peopleItems(q => X.forPerson(i.id, q)).map(o => ({ ...o, label: 'For ' + o.label })))
+    items.push({ label: 'Edit', icon: 'pencil', keep: true, act: () => setPop({ ...at(el, e), label: 'Edit gift', edit: i }) })
     items.push({ label: 'Delete', icon: 'trash-2', danger: true, keep: false, act: () => X.deleteGift(i.id) })
     setPop({ ...at(el, e), label: 'Gift', items })
   }
   const tileMenu = (el, e, o) => setPop({ ...at(el, e), label: 'Occasion', items: [
+    // one whose month has passed is over by itself, so there is nothing to reopen
+    ...(!X.isPast(o) ? [{ label: 'Complete', icon: 'circle-check', act: () => X.completeOccasion(o.id, true) }] : o.done && !X.monthOver(o) ? [{ label: 'Reopen', icon: 'undo-2', act: () => X.completeOccasion(o.id, false) }] : []),
     { label: 'Change', icon: 'pencil', keep: true, act: () => setPop({ ...at(el, e), form: { name: o.name, month: o.month, button: 'Save', submit: (name, month) => X.changeOccasion(o.id, name, month) } }) },
     { label: 'Delete occasion', icon: 'trash-2', danger: true, act: () => X.deleteOccasion(o.id) },
   ] })
@@ -107,22 +115,19 @@ export default function Gifts() {
       <span className="ggrip" role="separator" aria-orientation="vertical" aria-label="Resize Unassigned" tabIndex={0} onPointerDown={grip} onKeyDown={gripKey}></span>
       <button className="gback gph" onClick={() => { S.giftTray = false; again(n => n + 1) }}><Ic n="chevron-left" px={20} />{p ? p.name : 'Gifts'}</button>
       <div className="ghd"><h2>Unassigned</h2><span className="gcnt">{un.length}</span>
-        <span className="gseg icn" role="group" aria-label="View">
-          <button className={view === 'list' ? 'on' : ''} aria-pressed={view === 'list'} aria-label="List" onClick={() => setV('list')}><Ic n="list" px={16} /></button>
-          <button className={view === 'grid' ? 'on' : ''} aria-pressed={view === 'grid'} aria-label="Grid" onClick={() => setV('grid')}><Ic n="layout-grid" px={16} /></button>
-        </span>
+        <Seg className="icn" label="View" at={view} set={setV} list={[['list', 'List', 'list'], ['grid', 'Grid', 'layout-grid']]} />
       </div>
       <AddField placeholder="Paste a link or type an idea" onAdd={v => X.addGift(v, null)} />
       <div className={'gtl gtl-' + view}>
         {un.map(i => view === 'grid'
-          ? <div key={i.id} className="gcell" data-gift={i.id} onClick={e => touch() ? rowMenu(e.currentTarget, null, i, null) : i.url && window.openOut(i.url)} onContextMenu={e => { e.preventDefault(); rowMenu(e.currentTarget, e, i, null) }}><Thumb i={i} /><span className="gtt">{i.title}</span></div>
+          ? <div key={i.id} className="gcell" data-gift={i.id} onClick={e => touch() ? rowMenu(e.currentTarget, null, i, null) : i.url && window.openOut(i.url)} onContextMenu={e => { e.preventDefault(); rowMenu(e.currentTarget, e, i, null) }}><Thumb i={i} /><span className="gtt">{i.title}</span><More label="Edit or delete" menu={el => rowMenu(el, null, i, null)} /></div>
           : <Row key={i.id} i={i} menu={(el, e) => rowMenu(el, e, i, null)} />)}
         {!un.length && <p className="gnone">Nothing here</p>}
       </div>
       <p className="ghint">{touch() ? 'Tap a gift to give it to someone' : 'Drag a gift onto a person'}</p>
     </aside>
   )
-  const trayBtn = <button className="gobtn gph" onClick={() => { S.giftTray = true; again(n => n + 1) }}>Unassigned<span className="gcnt">{un.length}</span></button>
+  const trayBtn = <Button kind="plain" className="gph" onClick={() => { S.giftTray = true; again(n => n + 1) }}>Unassigned<span className="gcnt">{un.length}</span></Button>
 
   /* ---------- a person ---------- */
   if (p) {
@@ -131,7 +136,7 @@ export default function Gifts() {
     const seg = [['all', 'All', all.length], ['ideas', 'Ideas', g.ideas.length], ['chosen', 'Chosen', g.chosen.length], ['given', 'Given', g.given.length]]
     const right = i => {
       const st = g.state(i), o = X.occasion(i.gift_for)
-      if (st === 'idea') return <button className="gbtn gchoose" onClick={e => chooseMenu(e.currentTarget, i, p.id)}>Choose</button>
+      if (st === 'idea') return <Button size="sm" className="gchoose" onClick={e => chooseMenu(e.currentTarget, i, p.id)}>Choose</Button>
       if (st === 'chosen') return <button className="gpill" onClick={e => chooseMenu(e.currentTarget, i, p.id)}>{X.occName(o)}</button>
       return <span className="gpill"><Ic n="check" px={14} />{X.occDone(o)}</span>
     }
@@ -142,12 +147,10 @@ export default function Gifts() {
           <div className="ghd"><Av p={p} size="lg" />
             {S.giftRename === p.id
               ? <input className="gren" defaultValue={p.name} aria-label="Name" autoFocus onBlur={e => { S.giftRename = null; if (e.target.value.trim() && e.target.value.trim() !== p.name) X.renamePerson(p.id, e.target.value.trim()); else X.renderSide(); again(n => n + 1) }} onKeyDown={e => { if (e.key === 'Enter') e.target.blur(); if (e.key === 'Escape') { e.target.value = p.name; e.target.blur() } }} />
-              : <h1><button onClick={e => personMenu(e.currentTarget)} title="Rename or delete">{p.name}</button></h1>}
+              : <><h1><button onClick={e => personMenu(e.currentTarget)} title="Rename or delete">{p.name}</button></h1><More label="Rename or delete" menu={personMenu} /></>}
           </div>
           <div className="gbar">
-            <div className="gseg" role="group" aria-label="Show">
-              {seg.map(([k, label, n]) => <button key={k} className={filter === k ? 'on' : ''} aria-pressed={filter === k} onClick={() => setFilter(k)}>{label}<em>{n}</em></button>)}
-            </div>
+            <Seg label="Show" at={filter} set={setFilter} list={seg.map(([k, name, n]) => [k, name, null, n])} />
             <AddField placeholder="Paste a link or type a gift idea" onAdd={v => X.addGift(v, p.id)} />
           </div>
           <div className="glist">
@@ -164,10 +167,10 @@ export default function Gifts() {
   /* ---------- everyone ---------- */
   const forP = S.giftFor && X.person(S.giftFor)
   const ideasText = n => n === 1 ? '1 idea' : n + ' ideas'
-  const sections = {}, waiting = []
+  const sections = {}, waiting = [], over = []
   X.occasions().forEach(o => {
     const who = X.person(o.person_id); if (!who) return
-    if (X.isPast(o)) return
+    if (X.isPast(o)) { over.push(o); return }
     (sections[o.month || ''] = sections[o.month || ''] || []).push(o)
   })
   X.people().forEach(q => { if (!X.upcomingOf(q.id).length) waiting.push(q) })
@@ -179,7 +182,7 @@ export default function Gifts() {
       <div className="gtile" data-gdrop={'person:' + who.id} role="button" tabIndex={0} aria-label={who.name + (o ? ', ' + X.occName(o) : '')}
         onClick={() => X.goGift(who.id)} onKeyDown={e => { if (e.key === 'Enter') X.goGift(who.id) }}
         onContextMenu={o ? e => { e.preventDefault(); tileMenu(e.currentTarget, e, o) } : undefined}>
-        <div className="gtth"><Av p={who} /><b>{who.name}</b>{o && o.name && <span className="gpill">{done && <Ic n="check" px={14} />}{done ? X.occDone(o) : o.name}</span>}{o && !o.name && done && <span className="gpill"><Ic n="check" px={14} />{X.occDone(o)}</span>}</div>
+        <div className="gtth"><Av p={who} /><b>{who.name}</b>{o && o.name && <span className="gpill">{done && <Ic n="check" px={14} />}{done ? X.occDone(o) : o.name}</span>}{o && !o.name && done && <span className="gpill"><Ic n="check" px={14} />{X.occDone(o)}</span>}{o && <More label="Complete, change or delete" menu={el => tileMenu(el, null, o)} />}</div>
         {its.length
           ? <div className="gtil">{its.map(i => <div key={i.id} className="gti"><Thumb i={i} /><Text i={i} /></div>)}</div>
           : <div className="gempty"><span className="gslot"><Ic n="gift" px={16} /></span><span>{empty}</span></div>}
@@ -200,9 +203,9 @@ export default function Gifts() {
         </div>
         <div className="gbar">
           <AddField placeholder={phone() ? 'Paste a link or idea' : 'Paste a link or type a gift idea'} onAdd={v => X.addGift(v, S.giftFor || null)} />
-          <button className="gobtn" onClick={e => setPop({ ...at(e.currentTarget), label: 'For', items: [...peopleItems(id => { S.giftFor = id; again(n => n + 1) }, S.giftFor), { label: 'Nobody yet', icon: 'inbox', on: !S.giftFor, act: () => { S.giftFor = null; again(n => n + 1) } }] })}>
-            {forP ? <><Av p={forP} />{forP.name}</> : 'For…'}<Ic n="chevron-down" px={16} />
-          </button>
+          <Button kind="plain" menu onClick={e => setPop({ ...at(e.currentTarget), label: 'For', items: [...peopleItems(id => { S.giftFor = id; again(n => n + 1) }, S.giftFor), { label: 'Nobody yet', icon: 'inbox', on: !S.giftFor, act: () => { S.giftFor = null; again(n => n + 1) } }] })}>
+            {forP ? <><Av p={forP} />{forP.name}</> : 'For…'}
+          </Button>
         </div>
         {months.map(k => (
           <section key={k} className="gsec"><h2>{X.monthTitle(k)}</h2>
@@ -210,6 +213,10 @@ export default function Gifts() {
           </section>
         ))}
         {waiting.length > 0 && <section className="gsec"><h2>No occasion yet</h2><div className="gtiles">{waiting.map(q => <Tile key={q.id} q={q} />)}</div></section>}
+        {over.length > 0 && <section className="gsec">
+          <Button kind="text" className="gover" hold={<>Show completed<em>{over.length}</em></>} aria-expanded={!!S.giftOver} onClick={() => { S.giftOver = !S.giftOver; again(n => n + 1) }}>{S.giftOver ? 'Hide completed' : 'Show completed'}<em>{over.length}</em></Button>
+          {S.giftOver && <div className="gtiles">{over.sort((a, b) => (b.month || '').localeCompare(a.month || '') || byName(a, b)).map(o => <Tile key={o.id} o={o} done />)}</div>}
+        </section>}
         {!X.people().length && <p className="gnone">Nothing here</p>}
       </section>
       {Tray}

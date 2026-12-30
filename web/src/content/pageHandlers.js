@@ -1,4 +1,7 @@
+import { subCall } from '../panel/subs.js'
 import { L } from '../core/start.js'
+import { dropped } from '../brand/data.js'
+import { importFiles } from '../pregled/data.js'
 
 // Everything that listens across the page: the item panel's lists, pick-several, Manage, little menus,
 // the phone tab bar, dialogs, date fields, and files pasted or dropped anywhere.
@@ -41,23 +44,23 @@ function panelLists() {
     const X = L(), S = X.S
     const root = e.target.closest && e.target.closest('#subs'); if (!root || S.sel == null) return
     const id = S.sel, b = e.target.closest('button'); if (!b) return; const d = b.dataset
-    if (d.stick) { const x = (X.item(id).subs || []).find(z => z.id === +d.stick); if (x) { x.done = !x.done; X.renderSubs(id); X.syncSubs(id, await X.api('PATCH', '/api/subtasks/' + d.stick, { done: x.done })) } }
+    if (d.stick) { const x = (X.item(id).subs || []).find(z => z.id === +d.stick); if (x) { x.done = !x.done; X.renderSubs(id); X.syncSubs(id, await subCall(id, 'PATCH', +d.stick, { done: x.done })) } }
     else if (d.sexp) { S.subOpen = S.subOpen === +d.sexp ? null : +d.sexp; X.renderSubs(id) }
-    else if (d.srm) { if (S.subOpen === +d.srm) S.subOpen = null; X.syncSubs(id, await X.api('DELETE', '/api/subtasks/' + d.srm)) }
+    else if (d.srm) { if (S.subOpen === +d.srm) S.subOpen = null; X.syncSubs(id, await subCall(id, 'DELETE', +d.srm)) }
   })
   document.addEventListener('change', async e => {
     const X = L(), S = X.S
     if (!e.target.dataset || !e.target.dataset.stitle || S.sel == null) return
     const v = e.target.value.trim(), id = S.sel, x = (X.item(id).subs || []).find(z => z.id === +e.target.dataset.stitle)
     if (!x) return; if (!v) { e.target.value = x.title; return }
-    x.title = v; X.api('PATCH', '/api/subtasks/' + x.id, { title: v })
+    x.title = v; subCall(id, 'PATCH', x.id, { title: v })
   })
   document.addEventListener('keydown', async e => {
     const X = L(), S = X.S, t = e.target; if (!t || S.sel == null) return
     if (t.dataset && t.dataset.stitle && e.key === 'Enter') { e.preventDefault(); t.blur(); return }
     if (t.id !== 'subin' || e.key !== 'Enter' || !t.value.trim()) return
     e.preventDefault(); const id = S.sel, title = t.value.trim(); t.value = ''
-    X.syncSubs(id, await X.api('POST', '/api/subtasks', { parent_id: id, title }))
+    X.syncSubs(id, await subCall(id, 'POST', null, { title }))
     const n = $('#subin'); if (n) n.focus()
   })
 }
@@ -66,7 +69,7 @@ function pickSeveral() {
   document.addEventListener('click', async e => {
     const X = L(), S = X.S
     const b = e.target.closest('#bulk [data-b]')
-    if (!b) { if (!e.target.closest('#bpop')) X.closeBulkPop(); return }
+    if (!b) { if (!e.target.closest('#bpop,.tagsug')) X.closeBulkPop(); return }
     e.stopPropagation(); const k = b.dataset.b, list = X.pickedItems()
     if (k === 'done') { X.exitSelect(); return }
     if (k === 'all') { X.filtered().forEach(i => S.multi.add(i.id)); X.syncPicks(); return }
@@ -92,18 +95,18 @@ function pickSeveral() {
         S.multi.clear(); X.afterBulk()
       }
     }
-    pop.onkeydown = async ev => {
-      if (ev.key === 'Enter' && ev.target.id === 'btag' && ev.target.value.trim()) {
-        const name = ev.target.value.trim().toLowerCase(); X.closeBulkPop()
-        await X.runBulk(list, i => i.tags.includes(name) ? null : X.patch(i.id, { tags: [...i.tags, name] })); await X.loadState(); X.afterBulk()
-      }
-    }
+    pop.addEventListener('addtag', async ev => {
+      const name = ev.detail; X.closeBulkPop()
+      await X.runBulk(list, i => i.tags.includes(name) ? null : X.patch(i.id, { tags: [...i.tags, name] })); await X.loadState(); X.afterBulk()
+    })
   }, true)
 }
 
 function manage() {
-  const box = $('#mgr'), scrim = $('#mgrScrim'), timers = {}
+  // the page comes and goes inside #content, so these listen there and only act on Manage
+  const box = $('#content'), timers = {}, here = e => !!e.target.closest('.mpage')
   box.addEventListener('input', e => {
+    if (!here(e)) return
     const X = L(), S = X.S, d = e.target.dataset, v = e.target.value.trim(); if (!v) return
     const key = e.target.getAttribute('data-an') || e.target.getAttribute('data-hn'); if (!key || (!d.an && !d.hn)) return
     clearTimeout(timers[key])
@@ -114,6 +117,7 @@ function manage() {
     }, 350)
   })
   box.addEventListener('change', async e => {
+    if (!here(e)) return
     const X = L(), d = e.target.dataset, v = e.target.value.trim(); if (!v || d.tn === undefined) return
     X.setTaxonomy(await X.api('PATCH', '/api/tags/' + d.tn, { name: v }))
     await X.loadState(); X.renderManage(); X.afterTaxonomy()
@@ -128,9 +132,9 @@ function manage() {
     await X.loadState(); X.afterTaxonomy(); X.startPoll()
   })
   box.addEventListener('click', async e => {
+    if (!here(e)) return
     const X = L(), S = X.S
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset
-    if (b.id === 'mdone') { scrim.classList.remove('open'); X.render(); return }
     if (d.impfile !== undefined) { $('#impfile').click(); return }
     if (d.imp) {
       const out = $('#impres'); b.disabled = true; out.textContent = '…'
@@ -170,7 +174,7 @@ function manage() {
   })
   // drag Horizons and Tags: reorder only
   box.addEventListener('pointerdown', e => {
-    const g = e.target.closest('[data-hgrip],[data-tgrip]'); if (!g) return; e.preventDefault()
+    const g = e.target.closest('.mpage :is([data-hgrip],[data-tgrip])'); if (!g) return; e.preventDefault()
     const X = L(), S = X.S, isH = g.dataset.hgrip !== undefined, id = +(isH ? g.dataset.hgrip : g.dataset.tgrip), attr = isH ? 'data-hrow' : 'data-trow'
     const src = box.querySelector(`[${attr}="${id}"]`); src.classList.add('dragging'); let tgt = null, after = false
     const clear = () => box.querySelectorAll('.drop-before,.drop-after').forEach(n => n.classList.remove('drop-before', 'drop-after'))
@@ -192,7 +196,7 @@ function manage() {
   })
   // drag an Area: onto the middle of a row = inside it, top or bottom edge = before or after it
   box.addEventListener('pointerdown', e => {
-    const g = e.target.closest('[data-grip]'); if (!g) return; e.preventDefault()
+    const g = e.target.closest('.mpage [data-grip]'); if (!g) return; e.preventDefault()
     const X = L(), id = +g.dataset.grip, bad = X.descendants(id)
     const src = box.querySelector(`[data-row="${id}"]`); src.classList.add('dragging')
     let tgt = null, zone = null
@@ -202,7 +206,8 @@ function manage() {
       const el = document.elementFromPoint(ev.clientX, ev.clientY), row = el && el.closest && el.closest('[data-row]')
       if (!row || bad.has(+row.dataset.row)) return
       const r = row.getBoundingClientRect(), y = (ev.clientY - r.top) / r.height
-      zone = y < 0.28 ? 'before' : y > 0.72 ? 'after' : 'into'; tgt = +row.dataset.row
+      tgt = +row.dataset.row
+      zone = y < 0.28 ? 'before' : y > 0.72 ? 'after' : 'into'; if (zone === 'into' && (X.areaById(tgt) || {}).kind) zone = 'after' // a guidebook or Pregled holds no Areas
       row.classList.add('drop-' + zone)
     }
     const up = async () => {
@@ -222,7 +227,6 @@ function manage() {
     }
     document.addEventListener('pointermove', move); document.addEventListener('pointerup', up)
   })
-  scrim.addEventListener('mousedown', e => { if (e.target === scrim) { scrim.classList.remove('open'); L().render() } })
 }
 
 function frame() {
@@ -248,7 +252,7 @@ function frame() {
     const X = L(), S = X.S
     side.classList.remove('open'); X.syncTabs()
     if (S.selMode) { if ($('#bpop')) X.closeBulkPop(); else X.exitSelect(); return }
-    X.closePanel(); closePop(); window.__addClose(); $('#mgrScrim').classList.remove('open'); X.closeAreaSet()
+    X.closePanel(); closePop(); window.__addClose(); X.closeAreaSet()
   })
   // date fields: grey while empty, and the calendar opens from anywhere in the field
   const markDates = () => document.querySelectorAll('input[type=date]').forEach(el => el.classList.toggle('empty', !el.value))
@@ -263,8 +267,19 @@ function frame() {
 
 function files() {
   const imgFiles = list => [...list].filter(f => /^image\//.test(f.type))
+  // the note an event belongs to: the open item's, a subtask's, or the one being written in the Add window
+  const noteAt = el => {
+    const box = el && el.closest && (el.closest('.sbody') || el.closest('#panel.open') || el.closest('#addScrim.open'))
+    const ed = box && [...box.querySelectorAll('.rte')].find(x => x.takeDrop && x.offsetParent)
+    return ed || null
+  }
   document.addEventListener('paste', e => {
-    const X = L(); if (X.onBoard()) return // Shopping takes its own pastes, onto its board
+    if (e.defaultPrevented) return // the note's own editor took it
+    const inNote = e.clipboardData && e.clipboardData.files.length && noteAt(document.activeElement)
+    if (inNote) { e.preventDefault(); inNote.takeFiles([...e.clipboardData.files]); return }
+    const X = L(); if (X.isBrand()) { if (!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) window.__brandPaste(e); return } // a guidebook takes files and colours
+    if (X.isPregled()) return // nothing to paste there
+    if (X.onBoard()) return // Shopping takes its own pastes, onto its board
     if (X.isGift()) { if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; const t = (e.clipboardData.getData('text/plain') || '').trim(), fl = imgFiles(e.clipboardData.files || []); if (!t && !fl.length) return; e.preventDefault(); X.giftTake(fl, t); return } // Gifts too
     const list = imgFiles(e.clipboardData ? e.clipboardData.files : [])
     if (!list.length) return
@@ -275,7 +290,11 @@ function files() {
   document.addEventListener('drop', e => {
     e.preventDefault()
     const dt = e.dataTransfer; if (!dt) return
+    const note = dt.files.length && noteAt(e.target)
+    if (note) { note.takeDrop(e, dropped(dt).then(l => l.filter(f => !/(^|\/)\./.test(f.path)).sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true })).map(f => f.file))); return }
     const X = L(), list = imgFiles(dt.files), text = (dt.getData('text/uri-list') || dt.getData('text/plain') || '').trim(), canvas = X.S.view === 'canvas' && X.hasBoard()
+    if (X.isBrand()) { if (dt.files.length) window.__brandDrop(e); return }
+    if (X.isPregled()) { importFiles(dt.files); return } // a bank statement
     if (X.onBoard()) { X.boardTake(list, text, e); return }
     if (X.isGift()) { X.giftTake(list, text); return }
     window.__addClose()
@@ -293,7 +312,7 @@ function dialogs() {
   const opener = new Map(), app = $('.app')
   let lastOutside = null
   document.addEventListener('focusin', e => { if (!e.target.closest('[role=dialog]')) lastOutside = e.target })
-  const scrims = ['addScrim', 'areaScrim', 'mgrScrim'].map(id => document.getElementById(id)).filter(Boolean)
+  const scrims = ['addScrim', 'areaScrim'].map(id => document.getElementById(id)).filter(Boolean)
   const sync = () => { if (scrims.some(x => x.classList.contains('open'))) app.setAttribute('inert', ''); else app.removeAttribute('inert') }
   scrims.forEach(sc => new MutationObserver(() => {
     const open = sc.classList.contains('open'), dlg = sc.querySelector('[role=dialog]')

@@ -1,20 +1,23 @@
+import { setupPics } from './pics.js'
 import { __late, share } from './late.js'
 import { areaDesign, brickHTML, brickPin, closeAreaSet, folderSVG, ic, initLayout, renderBody, renderChips, renderSide, tagPill } from './layout.js'
 import { tok, fam } from '../design/tokens.js'
-share({ S: () => S, areaById: () => areaById, areaColor: () => areaColor, areaMark: () => areaMark, areaName: () => areaName, areasOf: () => areasOf, bodyPlain: () => bodyPlain, closePanel: () => closePanel, descendants: () => descendants, dueInfo: () => dueInfo, esc: () => esc, filtered: () => filtered, fmtDate: () => fmtDate, inAreas: () => inAreas, item: () => item, kids: () => kids, leaveBoard: () => leaveBoard, listName: () => listName, listTasks: () => listTasks, render: () => render, taskRow: () => taskRow, thumbSrc: () => thumbSrc, todayStr: () => todayStr })
+import { addDays, keyOf as dayKey, weekStart } from '../cal/data.js'
+import { deleteRem, isRem, patchRem, remById, remsIn } from '../rem/data.js'
+share({ S: () => S, areaById: () => areaById, areaColor: () => areaColor, areaMark: () => areaMark, areaName: () => areaName, areasOf: () => areasOf, bodyPlain: () => bodyPlain, closePanel: () => closePanel, descendants: () => descendants, shownIn: () => shownIn, dueInfo: () => dueInfo, esc: () => esc, filtered: () => filtered, fmtDate: () => fmtDate, inAreas: () => inAreas, item: () => item, kids: () => kids, leaveBoard: () => leaveBoard, listName: () => listName, listTasks: () => listTasks, render: () => render, taskRow: () => taskRow, thumbSrc: () => thumbSrc, todayStr: () => todayStr })
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const AREA_COLORS = ['orange', 'blue', 'green', 'yellow', 'purple', 'teal', 'grey'].map(f => fam(f, 'base'));
-const KINDS = ['bookmark', 'note', 'image', 'board', 'todo', 'list'];
-const KIND_NAME = { bookmark: 'Bookmark', note: 'Note', image: 'Image', board: 'Board', todo: 'To-do', list: 'Task list' };
+const KINDS = ['bookmark', 'note', 'image', 'board', 'todo', 'list', 'artifact'];
+const KIND_NAME = { bookmark: 'Bookmark', note: 'Note', image: 'Image', board: 'Board', todo: 'To-do', list: 'Task list', artifact: 'Artifact' };
 const NO_KEY = 'Add your Anthropic key in .env to use this';
 
 const S = {
   areas: [], horizons: [], tags: [], items: [], has_key: false,
   view: 'grid', selMode: false, multi: new Set(), lastPick: null, sel: null, mapMode: 'all', board: null,
-  f: { q: '', area: null, horizon: null, tag: null, kind: null, date: null, isNew: false, imported: false, label: 'All' },
+  f: { q: '', area: null, horizon: null, tag: null, kind: null, added: null, isNew: false, imported: false, label: 'All' },
   sort: 'newest',
   searchIds: null, ask: null, notice: null, keepNew: new Set()
 };
@@ -47,13 +50,13 @@ async function loadState() {
   if (!st || !st.items) return false;
   // Shopping things come separately and never mix into the library; tags used only there stay out of it too
   S.shop = st.shop || []; S.giftBlocks = st.giftBlocks || []; S.giftPeople = st.giftPeople || [];
-  const libTags = new Set(st.items.flatMap(i => i.tags)); S.shopOnlyTags = new Set(S.shop.flatMap(i => i.tags).filter(t => !libTags.has(t)));
-  setTaxonomy(st); S.items = st.items; S.budgets = st.budgets || []; S.spending = st.spending || []; S.has_key = !!st.has_key;
+  const libTags = new Set([...st.items.flatMap(i => i.tags), ...Object.values(st.remPrefs || {}).flatMap(p => (p.extra && p.extra.tags) || [])]); S.shopOnlyTags = new Set(S.shop.flatMap(i => i.tags).filter(t => !libTags.has(t)));
+  setTaxonomy(st); S.items = st.items; S.budgets = st.budgets || []; S.spending = st.spending || []; S.listPrefs = st.listPrefs || {}; S.remPrefs = st.remPrefs || {}; S.has_key = !!st.has_key;
   return true;
 }
 
 /* ---------- helpers ---------- */
-const item = id => S.items.find(i => i.id === id);
+const item = id => isRem(id) ? remById(id) : S.items.find(i => i.id === id); // an Apple reminder works like any task
 const areaById = id => S.areas.find(a => a.id === id);
 const areaName = id => (areaById(id) || {}).name || '';
 // an item can sit in several Areas; the first one is its main Area (colour, mark)
@@ -66,7 +69,8 @@ const listName = i => i.list_id ? (item(i.list_id) || {}).title || '' : '';
 const hName = id => (S.horizons.find(h => h.id === id) || {}).name || '';
 const roots = () => S.areas.filter(a => a.parent_id == null || !areaById(a.parent_id));
 const kids = id => S.areas.filter(a => a.parent_id === id);
-function areaRows() { const out = []; const walk = (a, d) => { out.push({ a, d }); kids(a.id).forEach(c => walk(c, d + 1)); }; roots().forEach(a => walk(a, 0)); return out; }
+// brand guidebooks and Pregled hold no items, so they are left out unless asked for
+function areaRows(brands) { const out = []; const walk = (a, d) => { if (a.kind && !brands) return; out.push({ a, d }); kids(a.id).forEach(c => walk(c, d + 1)); }; roots().forEach(a => walk(a, 0)); return out; }
 function topAreaOf(id) { let a = areaById(id); let n = 0; while (a && a.parent_id != null && areaById(a.parent_id) && n++ < 20) a = areaById(a.parent_id); return a; }
 // An Area's mark: its icon if it has one, otherwise a dot. Both take the Area's colour.
 function areaMark(id, px) {
@@ -79,6 +83,8 @@ function areaColor(id) {
   const dz = areaById(id); if (dz && dz.design && window.FOLDER) { const d = areaDesign(dz); if (d) return FOLDER.repColor(d); }
   const t = topAreaOf(id); const i = t ? roots().indexOf(t) : -1; return i < 0 ? fam('grey', 'base') : AREA_COLORS[i % AREA_COLORS.length]; }
 function descendants(id) { const s = new Set([id]); const walk = x => kids(x).forEach(c => { if (!s.has(c.id)) { s.add(c.id); walk(c.id); } }); walk(id); return s; }
+// the Areas whose items show in an opened Area: itself and its sub-areas, without those hidden from it (off_parent)
+function shownIn(id) { const s = new Set([id]); const walk = x => kids(x).forEach(c => { if (!c.off_parent && !s.has(c.id)) { s.add(c.id); walk(c.id); } }); walk(id); return s; }
 function hueOf(id) { const h = (Number(id) * 137) % 360; return [h, (h + 40) % 360]; }
 const grad = h => `linear-gradient(135deg,hsl(${h[0]} 38% 80%),hsl(${h[1]} 34% 68%))`;
 function ago(ms) {
@@ -89,8 +95,34 @@ function ago(ms) {
 const days = i => Math.floor((Date.now() - i.created_at) / 864e5);
 const fmtDate = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const dateInput = ms => { const d = new Date(ms), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
-const yearsInUse = () => [...new Set(S.items.map(i => new Date(i.created_at).getFullYear()))].sort((a, b) => b - a);
-const dateLabel = v => v === 'week' ? 'This week' : v === 'month' ? 'This month' : v === 'year' ? 'This year' : String(v).replace('y:', '');
+// The filters. When = the item's Horizon; Added = the day it was put in braindump.
+const TYPE_NAME = { ...KIND_NAME, todo: 'Task' };
+const ADDED = { week: 'Last 7 days', month: 'Last 31 days' };
+const addedName = v => ADDED[v] || String(v).replace('y:', '');
+const addedIn = (i, v) => v === 'week' ? days(i) <= 7 : v === 'month' ? days(i) <= 31 : new Date(i.created_at).getFullYear() === +v.slice(2);
+// what the opened page already is (an Area, a Horizon or a tag from the side column): not a filter there
+const pageIs = () => {
+  const f = S.f;
+  if (__late.inArea()) return 'area';
+  if (f.q.trim() || S.ask) return null;
+  if (f.horizon && f.label === hName(f.horizon)) return 'horizon';
+  if (f.tag && (f.label === f.tag || f.imported)) return 'tag';
+  return null;
+};
+// the choices of one filter that would find something here, with the other filters as they are
+function filterOpts(k) {
+  const f = S.f, was = { ...f };
+  let list;
+  f[k] = null;
+  try { list = filtered(false, true); } finally { Object.assign(f, was); }
+  const some = (v, test) => list.some(test);
+  if (k === 'area') return areaRows().filter(({ a }) => { const s = shownIn(a.id); return f.area === a.id || some(a, i => inAreas(i, s)); }).map(({ a, d }) => [String(a.id), '\u2003'.repeat(d) + a.name]);
+  if (k === 'kind') return KINDS.filter(x => f.kind === x || some(x, i => i.kind === x)).map(x => [x, TYPE_NAME[x]]);
+  if (k === 'tag') return S.tags.filter(t => f.tag === t.name || some(t, i => i.tags.includes(t.name))).map(t => [t.name, t.name]);
+  if (k === 'horizon') return S.horizons.filter(h => f.horizon === h.id || some(h, i => i.horizon_id === h.id)).map(h => [String(h.id), h.name]);
+  const years = [...new Set(list.map(i => new Date(i.created_at).getFullYear()))].sort((a, b) => b - a).map(y => 'y:' + y);
+  return ['week', 'month', ...years].filter(v => f.added === v || some(v, i => addedIn(i, v))).map(v => [v, addedName(v)]);
+}
 // A picture for the item: its own image, else the first image inside the note.
 function thumbSrc(i) {
   if (i.image) return i.image;
@@ -106,7 +138,7 @@ function thumb(i, cls) {
   return `<div class="${cls} ph0" style="background:${grad(hueOf(i.id))}"><span>${esc(ch)}</span></div>`;
 }
 
-function filtered(skipKind) {
+function filtered(skipKind, allRems) {
   const f = S.f;
   if (S.ask) return S.ask.ids.map(item).filter(Boolean);
   let list = S.items;
@@ -117,17 +149,20 @@ function filtered(skipKind) {
       list = list.filter(i => { const hay = norm([i.title, i.brand, bodyPlain(i.body), i.summary, i.tags.join(' '), areaNames(i)].join(' ')); return q.every(t => hay.includes(t)); });
     }
   }
-  const ad = f.area ? descendants(f.area) : null;
+  // Apple reminders: found by their words, and under a tag or Horizon like any task
+  if (f.q.trim()) {
+    const q = norm(f.q).split(/\s+/).filter(Boolean), hit = (t, all) => { const h = norm(t); return all.every(x => h.includes(x)); };
+    const inName = remsIn(i => hit(i.title, q)), rest = remsIn(i => !inName.includes(i) && hit([i.title, i.notes, i.tags.join(' '), i.subs.map(x => x.title).join(' '), areaNames(i)].join(' '), q));
+    list = [...inName, ...list, ...rest];
+  } else if ((allRems || f.tag || f.horizon || f.added || (f.kind === 'todo' && !f.area)) && !f.imported) list = [...list, ...remsIn(() => true)];
+  const ad = f.area ? (f.q.trim() || S.ask ? descendants : shownIn)(f.area) : null;
   const out = list.filter(i => {
     if (f.imported ? !i.in_import : (i.in_import && !(f.q.trim() || S.ask))) return false;
     if (ad && !inAreas(i, ad)) return false;
     if (f.horizon && i.horizon_id !== f.horizon) return false;
     if (f.tag && !i.tags.includes(f.tag)) return false;
     if (!skipKind && f.kind && i.kind !== f.kind) return false;
-    if (f.date === 'week' && days(i) > 7) return false;
-    if (f.date === 'month' && days(i) > 31) return false;
-    if (f.date === 'year' && days(i) > 365) return false;
-    if (/^y:/.test(f.date || '') && new Date(i.created_at).getFullYear() !== +f.date.slice(2)) return false;
+    if (f.added && !addedIn(i, f.added)) return false;
     return true;
   });
   // search results keep their relevance order; everything else follows the chosen date order
@@ -136,6 +171,7 @@ function filtered(skipKind) {
 }
 
 async function patch(id, fields) {
+  if (isRem(id)) return patchRem(id, fields);
   const i = item(id); if (!i) return;
   Object.assign(i, fields);
   const r = await api('PATCH', '/api/items/' + id, fields);
@@ -154,12 +190,16 @@ function cleanHTML(html) {
         if (!OKTAG.has(c.tagName)) { walk(c); c.replaceWith(...c.childNodes); return; }
         const t = c.tagName, keepCl = t === 'UL' && c.classList.contains('cl'), done = t === 'LI' && c.hasAttribute('data-done');
         const href = c.getAttribute('href') || '', src = c.getAttribute('src') || '', att = c.classList.contains('att'), dl = c.getAttribute('download');
-        const stc = c.style.color, stb = c.style.backgroundColor, sta = c.style.textAlign;
+        const stc = c.style.color, stb = c.style.backgroundColor, sta = c.style.textAlign, wid = c.style.getPropertyValue('--w').trim() || (/^[\d.]+%$/.test(c.style.width) && c.parentNode.dataset && c.parentNode.dataset.cols === '1' ? c.style.width.slice(0, -1) : '');
+        const pics = t === 'DIV' && c.classList.contains('pics') && (/^[1-4]$/.test(c.dataset.cols) ? c.dataset.cols : '1');
+        const full = c.dataset.full || '', crop = c.dataset.crop || '';
         const alt = c.getAttribute('alt'), acc = t === 'DIV' && ['acc', 'acc-h', 'acc-b'].find(k => c.classList.contains(k)), accOpen = acc === 'acc' && c.hasAttribute('data-open');
         [...c.attributes].forEach(x => c.removeAttribute(x.name));
         if (keepCl) c.className = 'cl';
         if (done) c.setAttribute('data-done', '1');
         if (acc) c.className = acc;
+        if (pics) { c.className = 'pics'; c.setAttribute('data-cols', pics); c.setAttribute('contenteditable', 'false'); }
+        if (t === 'IMG' && /^\d{1,3}(\.\d+)?$/.test(wid)) c.style.setProperty('--w', wid);
         if (/^(rgb\(|#)/i.test(stc)) c.style.color = stc;
         if (/^(rgb\(|#)/i.test(stb) && !/^rgba\(0, 0, 0, 0\)/.test(stb)) c.style.backgroundColor = stb;
         if (/^(center|right|justify)$/.test(sta) && /^(DIV|P|H1|H2|H3|LI|BLOCKQUOTE)$/.test(t)) c.style.textAlign = sta;
@@ -170,7 +210,7 @@ function cleanHTML(html) {
           c.setAttribute('href', href); c.setAttribute('target', '_blank'); c.setAttribute('rel', 'noopener');
           if (att) { c.className = 'att'; if (dl) c.setAttribute('download', dl); }
         }
-        if (t === 'IMG') { if (!/^\/files\/[\w.-]+$/.test(src)) { c.remove(); return; } c.setAttribute('src', src); if (alt) c.setAttribute('alt', alt); }
+        if (t === 'IMG') { if (!/^\/files\/[\w.-]+$/.test(src)) { c.remove(); return; } c.setAttribute('src', src); if (alt) c.setAttribute('alt', alt); if (/^\/files\/[\w.-]+$/.test(full) && /^[\d.]+( [\d.]+){3}$/.test(crop)) { c.setAttribute('data-full', full); c.setAttribute('data-crop', crop); } }
         walk(c);
       }
     });
@@ -188,13 +228,14 @@ function bodyPlain(b) {
   if (!b.startsWith(RTE)) return b.replace(/￼/g, '');
   const doc = new DOMParser().parseFromString('<body>' + cleanHTML(b.slice(RTE.length)) + '</body>', 'text/html');
   let out = '';
+  const nl = () => { if (out && !out.endsWith('\n')) out += '\n'; }; // headings and lists always start on their own line
   (function walk(n, ctx) {
     n.childNodes.forEach(c => {
       if (c.nodeType === 3) out += c.textContent;
       else if (c.tagName === 'BR') out += '\n';
       else if (c.tagName === 'IMG') out += '';
-      else if (c.tagName === 'UL' || c.tagName === 'OL') { let k = 0; c.childNodes.forEach(li => { k++; out += (c.classList.contains('cl') ? (li.hasAttribute && li.hasAttribute('data-done') ? '☑ ' : '☐ ') : c.tagName === 'OL' ? k + '. ' : '• '); walk(li, c); out += '\n'; }); }
-      else { walk(c, ctx); if (c.tagName === 'DIV' || c.tagName === 'P') out += '\n'; }
+      else if (c.tagName === 'UL' || c.tagName === 'OL') { nl(); let k = 0; c.childNodes.forEach(li => { if (li.tagName === 'UL' || li.tagName === 'OL') { walk({ childNodes: [li] }, c); return; } k++; out += (c.classList.contains('cl') ? (li.hasAttribute && li.hasAttribute('data-done') ? '☑ ' : '☐ ') : c.tagName === 'OL' ? k + '. ' : '• '); walk(li, c); nl(); }); }
+      else { const block = /^(DIV|P|LI|H[1-6]|BLOCKQUOTE|PRE)$/.test(c.tagName); if (block) nl(); walk(c, ctx); if (block) out += '\n'; }
     });
   })(doc.body);
   return out.replace(/￼/g, '').replace(/\n{3,}/g, '\n\n').trim();
@@ -285,7 +326,7 @@ function setupRTE(ed, id, i, root = document, onSave = null) {
   const Q = sel => root.querySelector(sel);
   const save = () => {
     const h = cleanHTML(ed.innerHTML), t = h.replace(/<[^>]*>/g, '').trim();
-    const v = t || /<li/.test(h) ? RTE + h : '';
+    const v = t || /<(li|img|hr)\b/.test(h) ? RTE + h : '';
     if (v !== i.body) { i.body = v; if (onSave) onSave(v); else if (id != null) { patch(id, { body: v }); refreshLists(); } }
   };
   const block = () => { let n = getSelection().anchorNode; while (n && n !== ed && !(n.nodeType === 1 && (n.tagName === 'DIV' || n.tagName === 'LI' || n.tagName === 'P'))) n = n.parentNode; return n === ed ? null : n; };
@@ -342,16 +383,34 @@ function setupRTE(ed, id, i, root = document, onSave = null) {
   let savedRange = null;
   const keepRange = () => { const sel = getSelection(); if (sel.rangeCount && ed.contains(sel.anchorNode)) savedRange = sel.getRangeAt(0).cloneRange(); };
   const restore = () => { ed.focus(); if (savedRange) { const sel = getSelection(); sel.removeAllRanges(); sel.addRange(savedRange); } };
-  const insertFiles = async files => {
-    restore();
+  const pics = setupPics(ed, () => { save(); state(); });
+  const insertFiles = async (files, beside) => {
+    if (!beside) keepRange();
+    const imgs = []; let html = '';
     for (const f of files) {
       const r = await fetch('/api/attach', { method: 'POST', headers: { 'x-filename': encodeURIComponent(f.name || 'file') }, body: f }).then(r => r.json()).catch(() => null);
       if (!r || !r.file) continue;
-      restore();
-      document.execCommand('insertHTML', false, r.image ? `<div><img src="${esc(r.file)}"></div>` : `<a class="att" href="${esc(r.file)}" download="${esc(r.name)}" target="_blank">${esc(r.name)}</a>&nbsp;`);
+      if (r.image) imgs.push(r.file); else html += `<a class="att" href="${esc(r.file)}" download="${esc(r.name)}" target="_blank">${esc(r.name)}</a>&nbsp;`;
     }
+    if (!html && !imgs.length) return;
+    // the note may have been closed or redrawn while the files were saving: then they go at its end
+    const gone = !ed.isConnected;
+    if (html && gone) ed.insertAdjacentHTML('beforeend', html);
+    else if (html) { restore(); document.execCommand('insertHTML', false, html); keepRange(); }
+    if (imgs.length) { if (!gone) ed.focus({ preventScroll: true }); pics.insert(imgs, gone ? null : savedRange, beside); if (!gone) keepRange(); }
     save();
+    if (gone && id != null && S.sel === id) openPanel(id);
   };
+  // files dropped anywhere on the open note (content/pageHandlers.js): where they were let go, or at the end
+  ed.takeDrop = (e, files) => {
+    const on = ed.contains(e.target) && e.target.closest('.pics'), beside = on && (e.target.tagName === 'IMG' ? e.target : on.lastElementChild);
+    if (beside) return files.then(l => insertFiles(l, beside));
+    let r = ed.contains(e.target) && document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
+    if (!r || !ed.contains(r.startContainer)) { r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); }
+    savedRange = r; ed.focus({ preventScroll: true }); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    return files.then(l => insertFiles(l));
+  };
+  ed.takeFiles = l => insertFiles(l);
   const state = () => {
     const bar = Q('.rtb'); if (!bar || !document.body.contains(bar)) return;
     ['bold', 'italic', 'underline', 'strikeThrough'].forEach(c => { const b = bar.querySelector(`[data-cmd=${c}]`); if (b) b.classList.toggle('on', document.queryCommandState(c)); });
@@ -363,7 +422,7 @@ function setupRTE(ed, id, i, root = document, onSave = null) {
     bar.querySelector('[data-cmd=link]').classList.toggle('on', !!an && !!inLink(an));
     bar.querySelector('[data-cmd=acc]').classList.toggle('on', !!an && !!accOf(an));
     ['justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull'].forEach(c => { const b = bar.querySelector(`[data-cmd=${c}]`); if (b) b.classList.toggle('on', !!an && ed.contains(an) && document.queryCommandState(c)); });
-    ['undo', 'redo'].forEach(c => { const b = bar.querySelector(`[data-cmd=${c}]`); if (b) b.disabled = !document.queryCommandEnabled(c); });
+    ['undo', 'redo'].forEach(c => { const b = bar.querySelector(`[data-cmd=${c}]`); if (b) b.disabled = !document.queryCommandEnabled(c) && !(c === 'undo' && pics.canUndo()); });
     let n = getSelection().anchorNode, v = 'div', q = false;
     while (n && n !== ed) { if (n.tagName === 'BLOCKQUOTE') q = true; if (/^H[1-3]$/.test(n.tagName)) { v = n.tagName.toLowerCase(); break; } n = n.parentNode; }
     Q('.rteblock').value = v; bar.querySelector('[data-cmd=quote]').classList.toggle('on', q);
@@ -374,6 +433,7 @@ function setupRTE(ed, id, i, root = document, onSave = null) {
   Q('.rtb').onclick = e => {
     const b = e.target.closest('[data-cmd]'); if (!b) return; const c = b.dataset.cmd;
     ed.focus();
+    if (c === 'undo' && pics.undo()) { state(); return; }
     if (['bold', 'italic', 'underline', 'strikeThrough', 'undo', 'redo'].includes(c)) document.execCommand(c);
     else if (c === 'color' || c === 'hilite') { keepRange(); const p = Q(`.rpal[data-pal=${c}]`), was = p.hidden; Q('.rtb').querySelectorAll('.rpal').forEach(x => x.hidden = true); p.hidden = !was; return; }
     else if (/^justify/.test(c)) document.execCommand(c);
@@ -484,12 +544,11 @@ function setupRTE(ed, id, i, root = document, onSave = null) {
     else if (/^\s*(\[[ xX]?\]|[-*•–]|\d+[.)])\s+/m.test(t) && t.includes('\n')) document.execCommand('insertHTML', false, cleanHTML(listsFromText(t)));
     else document.execCommand('insertText', false, t);
   });
-  ed.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); e.stopPropagation(); } });
-  ed.addEventListener('drop', e => { if (e.dataTransfer.files.length) { e.preventDefault(); e.stopPropagation(); keepRange(); insertFiles([...e.dataTransfer.files]); } });
   ed.addEventListener('keydown', e => {
     const k = e.key.toLowerCase();
     if (e.metaKey || e.ctrlKey) {
       const run = f => { e.preventDefault(); f(); save(); state(); };
+      if (k === 'z' && !e.shiftKey && pics.undo()) { e.preventDefault(); state(); return; }
       if (k === 'k' && !e.shiftKey) { run(toggleLink); return; }
       if (e.shiftKey && k === 'x') { run(() => document.execCommand('strikeThrough')); return; }
       if (e.shiftKey && e.code === 'Digit7') { run(() => toList('ol')); return; }
@@ -578,6 +637,7 @@ function openPanel(id, full) {
   if (full !== undefined) S.pfull = full;
   if (S.sel !== id) S.subOpen = null;
   S.sel = id; const i = item(id); if (!i) return;
+  if (i.kind === 'artifact') S.pfull = true; // a live page needs the room
   // the panel itself is drawn by React (web/src/panel/Panel.jsx), fresh on every open as before
   window.__panelShow(id);
   $('#panel').setAttribute('role', 'region'); $('#panel').setAttribute('aria-label', 'Item details');
@@ -596,6 +656,7 @@ function renderPlist(id) { if (window.__panelPlist) window.__panelPlist(); }
 function renderSubs(id) { if (window.__panelSubs) window.__panelSubs(); }
 const syncSubs = (id, r) => { const i = item(id); if (i && r && r.subs) { i.subs = r.subs; renderSubs(id); refreshLists(); } };
 async function delItem(id) {
+  if (isRem(id)) { if (await deleteRem(id)) { if (S.sel === id) closePanel(); render(); } return; }
   await api('DELETE', '/api/items/' + id);
   S.items = S.items.filter(x => x.id !== id); S.items.forEach(x => x.links = x.links.filter(l => l !== id));
   if (S.board === id) leaveBoard();
@@ -632,11 +693,13 @@ function render() {
   else renderBody();
   navRecord();
 }
+// a picture once saved as a link to braindump's own file: it opens here, never in the browser
+const ownFile = url => { try { const u = new URL(url); return u.host === location.host && u.pathname.startsWith('/files/'); } catch { return false; } };
 // One click opens the thing itself: a board opens its canvas, a link opens its page, the rest open in the panel.
 function openItem(id) {
   const i = item(id); if (!i) return;
   if (i.kind === 'board') { openBoard(id); return; }
-  if (i.kind === 'bookmark' && i.url) {
+  if (i.kind === 'bookmark' && i.url && !ownFile(i.url)) {
     if (i.is_new) { S.keepNew.add(id); i.is_new = false; patch(id, { is_new: false }); }
     window.openOut(i.url); return;
   }
@@ -729,11 +792,15 @@ function startPoll() {
 }
 
 /* ---------- manage ---------- */
-function openManage() { $('#mgrScrim').classList.add('open'); renderManage(); }
+// a page of its own, like Notifications (web/src/extras/Extras.jsx)
+function openManage() {
+  leaveBoard(); closePanel(); S.keepNew.clear(); __late.clearFilters(); S.mode = 'manage'; S.view = 'grid'; render();
+  $('#content').scrollTop = 0;
+}
 function renderManage(focusSel) {
-  const st = $('#mgr').scrollTop;
-  window.__extras.manage($('#mgr')); $('#mgr').scrollTop = st; // drawn by React (web/src/extras/Extras.jsx)
-  if (focusSel) { const el = $('#mgr').querySelector(focusSel); if (el) { el.focus(); el.select(); } }
+  if (!__late.isManage()) return;
+  renderBody();
+  if (focusSel) { const el = $('#content').querySelector(focusSel); if (el) { el.focus(); el.select(); } }
 }
 function afterTaxonomy() { renderSide(); renderChips(); if (S.view === 'grid' || S.view === 'list') renderBody(); }
 /* ---------- start ---------- */
@@ -764,7 +831,7 @@ function navRecord() {
 function applyNav(s) {
   navApplying = true;
   try {
-    window.__addClose(); $('#mgrScrim').classList.remove('open'); closeAreaSet();
+    window.__addClose(); closeAreaSet();
     if (S.selMode) exitSelect();
     leaveBoard(); closePanel(); S.keepNew.clear(); S.ask = null; S.searchIds = null; S.notice = null;
     S.mode = s.mode; S.view = s.view; S.mapMode = s.mapMode || 'all'; Object.assign(S.f, s.f);
@@ -783,6 +850,6 @@ addEventListener('popstate', e => {
 });
 
 // shared with React
-Object.assign(__late, { hasBoard: () => !!B, boardImage, upload, renderPlist, renderSubs, syncSubs, closeBulkPop, pickedItems, syncPicks, runBulk, afterBulk, afterTaxonomy, NO_KEY, RTE, KINDS, cleanHTML, startPoll, addedItem, yearsInUse, enterSelect, exitSelect, pickItem, loadState, dateLabel, setupRTE, bodyHTML, patch, delItem, openBoard, refreshLists, openPanel, dateInput, renderBody, renderSide, todayStr, steps, filtered, KIND_NAME, kids, descendants, inAreas, hueOf, grad, ago, areaNames, item, thumbSrc, bodyPlain, areasOf, areaById, areaColor, fmtDate, dueInfo, listTasks, listName, S, api, setTaxonomy, areaName, hName, roots, areaRows, topAreaOf, openItem, openManage, renderManage, renderChips, leaveBoard, closePanel, render });
+Object.assign(__late, { TYPE_NAME, addedName, pageIs, filterOpts, ownFile, hasBoard: () => !!B, boardImage, upload, renderPlist, renderSubs, syncSubs, closeBulkPop, pickedItems, syncPicks, runBulk, afterBulk, afterTaxonomy, NO_KEY, RTE, KINDS, cleanHTML, startPoll, addedItem, enterSelect, exitSelect, pickItem, loadState, setupRTE, bodyHTML, patch, delItem, openBoard, refreshLists, openPanel, dateInput, renderBody, renderSide, todayStr, steps, filtered, KIND_NAME, kids, descendants, inAreas, hueOf, grad, ago, areaNames, item, thumbSrc, bodyPlain, areasOf, areaById, areaColor, fmtDate, dueInfo, listTasks, listName, S, api, setTaxonomy, areaName, hName, roots, areaRows, topAreaOf, openItem, openManage, renderManage, renderChips, leaveBoard, closePanel, render });
 
-export { $, AREA_COLORS, B, KINDS, KIND_NAME, NO_KEY, OKTAG, RTE, RTE_COLORS, RTE_HILITES, S, addedItem, afterBulk, afterTaxonomy, ago, api, applyNav, areaById, areaColor, areaMark, areaName, areaNames, areaRows, areasOf, boardImage, bodyHTML, bodyPlain, cardHTML, cleanHTML, closeBulkPop, closePanel, colCount, dateInput, dateLabel, days, delItem, descendants, dueInfo, eid, enterSelect, esc, exitSelect, filtered, flushBoard, fmtDate, grad, gridCols, hName, hueOf, inAreas, item, kids, leaveBoard, listName, listTasks, listsFromText, loadState, metaLine, navApplying, navKey, navReady, navRecord, navSnap, norm, openBoard, openItem, openManage, openPanel, patch, pickItem, pickedItems, pollTimer, pollUntil, refreshLists, render, renderBoard, renderBulk, renderCanvas, renderGrid, renderList, renderManage, renderPlist, renderSeq, renderSubs, roots, rteBarHTML, runBulk, rzT, safeName, saveBoardSoon, setTaxonomy, setupRTE, startPoll, steps, syncPanelMode, syncPicks, syncSubs, taskRow, thumb, thumbSrc, todayStr, topAreaOf, upload, yearsInUse }
+export { $, AREA_COLORS, B, KINDS, KIND_NAME, NO_KEY, OKTAG, RTE, RTE_COLORS, RTE_HILITES, S, addedItem, afterBulk, afterTaxonomy, ago, api, applyNav, areaById, areaColor, areaMark, areaName, areaNames, areaRows, areasOf, boardImage, bodyHTML, bodyPlain, cardHTML, cleanHTML, closeBulkPop, closePanel, colCount, dateInput, days, delItem, descendants, shownIn, dueInfo, eid, enterSelect, esc, exitSelect, filtered, flushBoard, fmtDate, grad, gridCols, hName, hueOf, inAreas, item, kids, leaveBoard, listName, listTasks, listsFromText, loadState, metaLine, navApplying, navKey, navReady, navRecord, navSnap, norm, openBoard, openItem, openManage, openPanel, patch, pickItem, pickedItems, pollTimer, pollUntil, refreshLists, render, renderBoard, renderBulk, renderCanvas, renderGrid, renderList, renderManage, renderPlist, renderSeq, renderSubs, roots, rteBarHTML, runBulk, rzT, safeName, saveBoardSoon, setTaxonomy, setupRTE, startPoll, steps, syncPanelMode, syncPicks, syncSubs, taskRow, thumb, thumbSrc, todayStr, topAreaOf, upload }

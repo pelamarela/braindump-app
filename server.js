@@ -17,6 +17,10 @@ try {
 
 const store = require('./lib/db');
 const capture = require('./lib/capture');
+const brand = require('./lib/brand');
+const pregled = require('./lib/pregled');
+const month = require('./lib/month');
+const work = require('./lib/work');
 const { db, FILES_DIR } = store;
 // The screens are the React build (web/dist, made by `npm --prefix web run build`). The old screens are retired (archive/old-screens).
 const WEB_DIST = path.join(__dirname, 'web', 'dist');
@@ -31,7 +35,7 @@ const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.gif': 'image/gif', '.webp': 'image/webp', '.avif': 'image/avif', '.heic': 'image/heic', '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2', '.woff': 'font/woff', '.txt': 'text/plain; charset=utf-8', '.pdf': 'application/pdf', '.map': 'application/json'
+  '.woff2': 'font/woff2', '.otf': 'font/otf', '.ttf': 'font/ttf', '.woff': 'font/woff', '.txt': 'text/plain; charset=utf-8', '.pdf': 'application/pdf', '.map': 'application/json'
 };
 
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
@@ -79,16 +83,28 @@ function noteLines(body) {
 }
 
 const URL_ONLY = /^(https?:\/\/\S+)$/i;
-const EDITABLE = ['kind', 'title', 'body', 'url', 'brand', 'price', 'area_id', 'horizon_id', 'summary', 'keywords', 'image_desc', 'done', 'is_new', 'in_import', 'pinned', 'tags', 'created_at', 'due', 'areas', 'list_id', 'hide_tasks', 'month', 'cost', 'bought', 'shop_x', 'shop_y', 'shop_small', 'gift_for', 'gift_person'];
-const KINDS = ['bookmark', 'note', 'image', 'board', 'todo', 'list'];
+const EDITABLE = ['kind', 'title', 'body', 'url', 'brand', 'price', 'area_id', 'horizon_id', 'summary', 'keywords', 'image_desc', 'done', 'is_new', 'in_import', 'pinned', 'tags', 'created_at', 'due', 'areas', 'list_id', 'hide_tasks', 'off_home', 'month', 'cost', 'bought', 'shop_x', 'shop_y', 'shop_small', 'gift_for', 'gift_person'];
+// a picture that is already in braindump (dragged out of a note, for example): its file, or null
+function ownPicture(link) {
+  let u; try { u = new URL(link); } catch { return null; }
+  if (!/^([a-z0-9-]+\.)?localhost$|^127\.0\.0\.1$/i.test(u.hostname) || Number(u.port || 80) !== Number(PORT)) return null;
+  const n = /^\/files\/([\w-]+\.(?:png|jpe?g|webp|gif|avif|heic|svg))$/i.exec(u.pathname), full = n && path.join(FILES_DIR, n[1]);
+  return full && fs.existsSync(full) ? full : null;
+}
+const KINDS = ['bookmark', 'note', 'image', 'board', 'todo', 'list', 'artifact'];
+// a shared Claude artifact; the same pattern is in web/src/art/Art.jsx
+const ARTIFACT = /^https:\/\/claude\.(ai|site)\/(public\/|code\/)?artifacts?\/[\w-]+/;
 
 const idOrNull = v => (v === null || v === undefined || v === '' ? null : Number.isInteger(Number(v)) ? Number(v) : null);
 const areaExists = id => id != null && !!db.prepare('SELECT 1 FROM areas WHERE id = ?').get(id);
+// a brand guidebook holds files and Pregled holds money, never items
+const itemArea = id => areaExists(id) && !brand.isBrand(id) && !pregled.isPregled(id);
 const horizonExists = id => id != null && !!db.prepare('SELECT 1 FROM horizons WHERE id = ?').get(id);
-const areaList = t => [...new Set((Array.isArray(t) ? t : []).map(idOrNull).filter(areaExists))];
+const areaList = t => [...new Set((Array.isArray(t) ? t : []).map(idOrNull).filter(itemArea))];
 const listExists = id => id != null && !!db.prepare("SELECT 1 FROM items WHERE id = ? AND kind = 'list'").get(id);
 const nameList = t => (Array.isArray(t) ? t : []).map(x => String(x).trim()).filter(Boolean);
 const taxonomy = () => store.taxonomy();
+const filingTaxonomy = () => { const t = taxonomy(); return { ...t, areas: t.areas.filter(a => !a.kind) }; };
 
 // Plain typed lists ("- a", "1. a", "[] a") become real lists in the note.
 const escHtml = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -138,7 +154,7 @@ function fileInBackground(id, extra = {}) {
         const f = capture.describeFile(item.image.replace('/files/', ''));
         if (f) img = { imageBase64: f.base64, mediaType: f.media_type };
       }
-      const r = await ai.fileItem(item, { taxonomy: apart ? { ...taxonomy(), tags: boardTags } : taxonomy(), ...img });
+      const r = await ai.fileItem(item, { taxonomy: apart ? { ...filingTaxonomy(), tags: boardTags } : filingTaxonomy(), ...img });
       if (!r || typeof r !== 'object' || r.ok !== true) return;
       const cur = store.getItem(id);
       if (!cur) return; // deleted meanwhile
@@ -152,7 +168,7 @@ function fileInBackground(id, extra = {}) {
       const patch = {};
       const unsorted = store.unsortedId();
       // Do not override an Area the user chose or changed meanwhile.
-      if (r.area_id != null && areaExists(Number(r.area_id)) && (cur.area_id == null || cur.area_id === unsorted) && !extra.keepArea) patch.area_id = Number(r.area_id);
+      if (r.area_id != null && itemArea(Number(r.area_id)) && (cur.area_id == null || cur.area_id === unsorted) && !extra.keepArea) patch.area_id = Number(r.area_id);
       if (r.horizon_id != null && horizonExists(Number(r.horizon_id)) && cur.horizon_id == null && !extra.keepHorizon) patch.horizon_id = Number(r.horizon_id);
       const tags = nameList(r.tags);
       if (tags.length) patch.tags = [...new Set([...cur.tags, ...tags])];
@@ -172,6 +188,7 @@ async function createBookmark(url, f) {
     kind: 'bookmark', title: url, url, area_id: f.area_id, horizon_id: f.horizon_id, tags: f.tags, source: f.source || 'typed'
   });
   const id = item.id;
+  if (f.gift_person) store.updateItem(id, { gift_person: f.gift_person }); // before the page fetch, so it never waits in Unassigned
   const job = (async () => {
     try {
       const meta = await capture.fetchLinkMeta(url);
@@ -221,9 +238,45 @@ async function handleApi(req, res, url) {
   const p = url.pathname; const m = req.method;
   let g;
 
+  if (await brand.handle(req, res, url, { send, readBody, readJson, HttpError })) return;
+  if (await month.handle(req, res, url, { send, readBody, readJson, HttpError })) return;
+  if (await work.handle(req, res, url, { send })) return;
+  if (await pregled.handle(req, res, url, { send, readJson, HttpError })) return;
+
   if (p === '/api/state' && m === 'GET') {
     const all = store.allItems();
-    return send(res, 200, { ...taxonomy(), items: all.filter(i => !store.APART.has(i.source)), shop: all.filter(i => store.APART.has(i.source)), giftBlocks: store.giftBlocks(), giftPeople: store.giftPeople(), budgets: store.budgets(), spending: store.spending(), has_key: hasKey() });
+    return send(res, 200, { ...taxonomy(), items: all.filter(i => !store.APART.has(i.source)), shop: all.filter(i => store.APART.has(i.source)), giftBlocks: store.giftBlocks(), giftPeople: store.giftPeople(), budgets: store.budgets(), spending: store.spending(), listPrefs: store.listPrefs(), remPrefs: store.remPrefs(), has_key: hasKey() });
+  }
+
+  // ----- settings of a task list that is not an item (Apple Reminders lists, tasks without a list) -----
+  if (p === '/api/list-prefs' && m === 'PATCH') {
+    const b = await readJson(req), f = {};
+    if (typeof b.id !== 'string' || !b.id || b.id.length > 200) throw new HttpError(400, 'Unknown list');
+    for (const k of ['off_home', 'hide_tasks']) if (k in b) f[k] = !!b[k];
+    if (Array.isArray(b.areas)) f.areas = [...new Set(b.areas.map(Number))].filter(areaExists);
+    return send(res, 200, { listPrefs: store.setListPrefs(b.id, f) });
+  }
+
+  // ----- what braindump adds to one Apple reminder: a braindump list and Areas -----
+  if (p === '/api/rem-prefs' && m === 'PATCH') {
+    const b = await readJson(req), f = {};
+    if (typeof b.id !== 'string' || !b.id || b.id.length > 200) throw new HttpError(400, 'Unknown reminder');
+    if ('list_id' in b) {
+      const l = b.list_id == null ? null : Number(b.list_id);
+      if (l && (store.getItem(l) || {}).kind !== 'list') throw new HttpError(400, 'Unknown list');
+      f.list_id = l;
+    }
+    if ('areas' in b) f.areas = Array.isArray(b.areas) ? [...new Set(b.areas.map(Number))].filter(areaExists) : null;
+    if (b.extra && typeof b.extra === 'object' && !Array.isArray(b.extra)) {
+      const x = b.extra, o = f.extra = {};
+      const tags = [...new Set(nameList(x.tags))]; if (tags.length) o.tags = tags;
+      if (x.pinned) o.pinned = true;
+      if (x.horizon_id != null && horizonExists(Number(x.horizon_id))) o.horizon_id = Number(x.horizon_id);
+      for (const k of ['created_at', 'made']) if (Number.isFinite(x[k])) o[k] = x[k];
+      if (typeof x.body === 'string' && x.body) { o.body = x.body; o.plain = String(x.plain || ''); }
+      if (Array.isArray(x.subs) && x.subs.length) o.subs = x.subs.filter(s => s && Number.isInteger(s.id)).map(s => ({ id: s.id, title: String(s.title || ''), body: String(s.body || ''), done: !!s.done }));
+    }
+    return send(res, 200, { remPrefs: store.setRemPrefs(b.id, f), tags: taxonomy().tags });
   }
 
   // ----- Outside links: always the Mac's default browser -----
@@ -260,6 +313,7 @@ async function handleApi(req, res, url) {
       const b = await readJson(req), f = {};
       if ('name' in b) f.name = giftName(b.name);
       if ('month' in b) f.month = giftMonth(b.month);
+      if ('done' in b) f.done = !!b.done;
       return send(res, 200, { giftBlocks: store.updateGiftBlock(id, f) });
     }
     if (m === 'DELETE') return send(res, 200, { giftBlocks: store.deleteGiftBlock(id) });
@@ -267,6 +321,7 @@ async function handleApi(req, res, url) {
 
   // ----- Shopping: spending per month from Pregled (sent by the weekly sync) -----
   if (p === '/api/spending' && m === 'PUT') {
+    if (pregled.inUse()) return send(res, 200, { spending: store.spending() }); // Pregled lives here now and keeps this itself; an old copy must not replace it
     const b = await readJson(req), num = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
     const rows = (Array.isArray(b.months) ? b.months : []).filter(r => r && /^\d{4}-\d{2}$/.test(String(r.month)) && num(r.spend) != null && num(r.nakupi) != null)
       .map(r => ({ month: String(r.month), spend: num(r.spend), shopping: num(r.nakupi), income: num(r.inc), banks: (Array.isArray(r.banks) ? r.banks : []).map(String).join(',') }));
@@ -289,11 +344,18 @@ async function handleApi(req, res, url) {
     if (!link && !kind && URL_ONLY.test(text)) link = text;
     const shop = store.APART.has(b.source) ? b.source : null; // added on the Shopping or Gifts board: lives there only
     const areas = shop ? [] : areaList(b.areas);
-    const area_id = shop ? null : areas.length ? areas[0] : areaExists(idOrNull(b.area_id)) ? idOrNull(b.area_id) : null;
+    const area_id = shop ? null : areas.length ? areas[0] : itemArea(idOrNull(b.area_id)) ? idOrNull(b.area_id) : null;
     const list_id = listExists(idOrNull(b.list_id)) ? idOrNull(b.list_id) : null;
     const ownTitle = typeof b.title === 'string' ? b.title.trim().slice(0, 300) : '';
     const horizon_id = horizonExists(idOrNull(b.horizon_id)) ? idOrNull(b.horizon_id) : null;
     const tags = nameList(b.tags);
+    // braindump's own picture becomes a picture, never a link to itself (links open in the browser)
+    const own = !shop && link && (!kind || kind === 'bookmark' || kind === 'image') && ownPicture(link);
+    if (own) {
+      const item = store.createItem({ kind: 'image', title: ownTitle || 'Image', image_file: capture.saveBuffer(fs.readFileSync(own), path.basename(own), ''), area_id, horizon_id, tags, source: 'upload' });
+      fileInBackground(item.id, { keepArea: area_id != null, keepHorizon: horizon_id != null });
+      return send(res, 200, item);
+    }
     if (!shop && link && (!kind || kind === 'bookmark' || kind === 'image') && capture.isPinLink(link)) {
       const pin = await capture.imageFromPin(link);
       if (pin) {
@@ -303,8 +365,14 @@ async function handleApi(req, res, url) {
         return send(res, 200, item);
       }
     }
+    // an artifact gets its name and picture when it is first opened in the Mac app (/api/items/:id/picture)
+    if (!shop && link && ARTIFACT.test(link) && (!kind || kind === 'bookmark' || kind === 'artifact')) {
+      return send(res, 200, store.createItem({ kind: 'artifact', title: ownTitle || 'Artifact', url: link, area_id, areas, horizon_id, tags }));
+    }
+    if (kind === 'artifact') throw new HttpError(400, 'Not an artifact link');
+    const gift_person = shop === 'gift' ? personOk(b.gift_person) : null;
     if (link && (!kind || kind === 'bookmark')) {
-      return send(res, 200, await createBookmark(link, { area_id, horizon_id, tags, source: shop || undefined }));
+      return send(res, 200, await createBookmark(link, { area_id, horizon_id, tags, source: shop || undefined, gift_person }));
     }
     if (!text && !ownTitle) throw new HttpError(400, 'Nothing to save');
     if (!kind) kind = 'note';
@@ -312,8 +380,9 @@ async function handleApi(req, res, url) {
     const { title, body: rawBody } = ownTitle ? { title: ownTitle, body: text } : splitNote(text);
     const body = kind === 'note' ? richBody(rawBody) : rawBody;
     const item = store.createItem({ kind, title, body, area_id, areas, list_id: kind === 'todo' ? list_id : null, horizon_id, tags, url: kind === 'bookmark' ? link : null, source: shop || undefined });
+    if (gift_person) store.updateItem(item.id, { gift_person });
     fileInBackground(item.id, { keepArea: area_id != null, keepHorizon: horizon_id != null });
-    return send(res, 200, item);
+    return send(res, 200, gift_person ? store.getItem(item.id) : item);
   }
 
   if (p === '/api/upload' && m === 'POST') {
@@ -326,8 +395,10 @@ async function handleApi(req, res, url) {
     const title = hint.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 200) || 'Image';
     const apart = store.APART.has(String(req.headers['x-source'] || '')) ? String(req.headers['x-source']) : null; // a picture dropped on Shopping or Gifts
     const item = store.createItem({ kind: 'image', title, image_file: file, source: apart || 'upload' });
+    const forWho = apart === 'gift' ? personOk(req.headers['x-gift-person']) : null;
+    if (forWho) store.updateItem(item.id, { gift_person: forWho });
     fileInBackground(item.id);
-    return send(res, 200, item);
+    return send(res, 200, forWho ? store.getItem(item.id) : item);
   }
 
   if (p === '/api/pin' && m === 'POST') {
@@ -384,6 +455,20 @@ async function handleApi(req, res, url) {
     return send(res, 200, { ok: true });
   }
 
+  // A picture dropped or pasted onto a thing you already have: a file, or the address of one
+  if ((g = /^\/api\/items\/(\d+)\/image$/.exec(p)) && m === 'POST') {
+    const id = Number(g[1]); if (!store.getItem(id)) throw new HttpError(404, 'Not found');
+    const type = String(req.headers['content-type'] || '');
+    let file = null;
+    if (/^image\//.test(type)) {
+      const buf = await readBody(req); if (buf.length) file = capture.saveAttachment(buf, 'picture', type).file;
+    } else {
+      const b = await readJson(req); if (/^https:\/\//.test(b.image_url || '')) file = await capture.saveRemoteImage(b.image_url);
+    }
+    if (!file) throw new HttpError(400, 'That is not a picture');
+    return send(res, 200, store.updateItem(id, { image_file: file }));
+  }
+
   // Details a browser read from a shop that blocks this server; fills only what the item is still missing
   if ((g = /^\/api\/items\/(\d+)\/fill$/.exec(p)) && m === 'POST') {
     const id = Number(g[1]), cur = store.getItem(id); if (!cur) throw new HttpError(404, 'Not found');
@@ -393,6 +478,22 @@ async function handleApi(req, res, url) {
     if (str(b.brand, 120) && (!cur.brand || /\./.test(cur.brand))) patch.brand = str(b.brand, 120);
     if (!cur.image && /^https:\/\//.test(b.image_url || '')) { const f = await capture.saveRemoteImage(b.image_url); if (f) patch.image_file = f; }
     return send(res, 200, Object.keys(patch).length ? store.updateItem(id, patch) : cur);
+  }
+
+  // the Mac app's picture of an opened artifact replaces the last one; its name only the first time, so a rename stays
+  if ((g = /^\/api\/items\/(\d+)\/picture$/.exec(p)) && m === 'POST') {
+    const id = Number(g[1]), cur = store.getItem(id);
+    if (!cur || cur.kind !== 'artifact') throw new HttpError(404, 'Not found');
+    const buf = await readBody(req);
+    if (!(buf[0] === 0xff && buf[1] === 0xd8)) throw new HttpError(400, 'Not a picture');
+    const f = { image_file: capture.saveBuffer(buf, 'artifact.jpg', 'image/jpeg') };
+    let name = ''; try { name = decodeURIComponent(String(req.headers['x-title'] || '')).trim().slice(0, 300); } catch { /* keep the old name */ }
+    const first = !cur.image;
+    if (cur.title === 'Artifact' && name) f.title = name;
+    const next = store.updateItem(id, f);
+    if (cur.image) fs.rm(path.join(FILES_DIR, path.basename(cur.image)), () => {});
+    if (first) fileInBackground(id, { keepArea: cur.area_id != null, keepHorizon: cur.horizon_id != null, skipImage: true });
+    return send(res, 200, next);
   }
 
   if ((g = /^\/api\/items\/(\d+)$/.exec(p))) {
@@ -405,7 +506,7 @@ async function handleApi(req, res, url) {
       if ('kind' in f && !KINDS.includes(f.kind)) delete f.kind;
       for (const k of ['area_id', 'horizon_id']) if (k in f) {
         const v = idOrNull(f[k]);
-        if (v !== null && !(k === 'area_id' ? areaExists(v) : horizonExists(v))) throw new HttpError(400, 'Unknown ' + k);
+        if (v !== null && !(k === 'area_id' ? itemArea(v) : horizonExists(v))) throw new HttpError(400, 'Unknown ' + k);
         f[k] = v;
       }
       if ('areas' in f) f.areas = areaList(f.areas);
@@ -439,10 +540,11 @@ async function handleApi(req, res, url) {
     const name = String(b.name || '').trim();
     if (!name) throw new HttpError(400, 'Name needed');
     const parent = idOrNull(b.parent_id);
-    if (parent !== null && !areaExists(parent)) throw new HttpError(400, 'Unknown parent');
+    if (parent !== null && !itemArea(parent)) throw new HttpError(400, 'Unknown parent');
     const pos = db.prepare('SELECT COALESCE(MAX(position), -1) + 1 n FROM areas').get().n;
-    db.prepare('INSERT INTO areas (name, parent_id, position) VALUES (?, ?, ?)').run(name, parent, pos);
-    return send(res, 200, taxonomy());
+    const made = Number(db.prepare('INSERT INTO areas (name, parent_id, position) VALUES (?, ?, ?)').run(name, parent, pos).lastInsertRowid);
+    if (b.kind === 'brand') db.prepare("UPDATE areas SET kind = 'brand', design = ? WHERE id = ?").run('{"p":"pre:Brand sheet"}', made);
+    return send(res, 200, { ...taxonomy(), made });
   }
   if ((g = /^\/api\/areas\/(\d+)$/.exec(p))) {
     const id = Number(g[1]);
@@ -457,7 +559,7 @@ async function handleApi(req, res, url) {
       if ('parent_id' in b) {
         const parent = idOrNull(b.parent_id);
         if (parent !== null) {
-          if (!areaExists(parent)) throw new HttpError(400, 'Unknown parent');
+          if (!itemArea(parent)) throw new HttpError(400, 'Unknown parent');
           // no loops: the new parent may not be this area or sit below it
           for (let cur = parent, n = 0; cur != null && n < 100; n++) {
             if (cur === id) throw new HttpError(400, 'An Area cannot sit inside itself');
@@ -467,6 +569,8 @@ async function handleApi(req, res, url) {
         }
         db.prepare('UPDATE areas SET parent_id = ? WHERE id = ?').run(parent, id);
       }
+      if ('off_home' in b) db.prepare('UPDATE areas SET off_home = ? WHERE id = ?').run(b.off_home ? 1 : 0, id);
+      if ('off_parent' in b) db.prepare('UPDATE areas SET off_parent = ? WHERE id = ?').run(b.off_parent ? 1 : 0, id);
       if ('pinned' in b) db.prepare('UPDATE areas SET pinned = ? WHERE id = ?').run(b.pinned ? 1 : 0, id);
       if ('design' in b) {
         let v = null;
@@ -483,10 +587,11 @@ async function handleApi(req, res, url) {
       const b = await readJson(req);
       const row = db.prepare('SELECT parent_id FROM areas WHERE id = ?').get(id);
       let target = idOrNull(b.move_to);
-      if (target === id || (target !== null && !areaExists(target))) target = null;
+      if (target === id || (target !== null && !itemArea(target))) target = null;
       if (target === null) { target = store.unsortedId(); if (target === id) target = null; }
       db.prepare('UPDATE items SET area_id = ? WHERE area_id = ?').run(target, id);
       db.prepare('UPDATE areas SET parent_id = ? WHERE parent_id = ?').run(row.parent_id, id);
+      if (brand.isBrand(id)) brand.removeAll(id);
       db.prepare('DELETE FROM areas WHERE id = ?').run(id);
       store.reindexAll();
       return send(res, 200, taxonomy());
@@ -523,6 +628,7 @@ async function handleApi(req, res, url) {
       if (target === id || (target !== null && !horizonExists(target))) target = null;
       db.prepare('UPDATE items SET horizon_id = ? WHERE horizon_id = ?').run(target, id);
       db.prepare('DELETE FROM horizons WHERE id = ?').run(id);
+      store.remHorizon(id, target);
       store.reindexAll();
       return send(res, 200, taxonomy());
     }
@@ -549,6 +655,7 @@ async function handleApi(req, res, url) {
       const name = String(b.name || '').trim();
       if (!name) throw new HttpError(400, 'Name needed');
       const other = db.prepare('SELECT id FROM tags WHERE name = ? AND id <> ?').get(name, id);
+      store.remTag(db.prepare('SELECT name FROM tags WHERE id = ?').get(id).name, name);
       if (other) {
         db.prepare('INSERT OR IGNORE INTO item_tags (item_id, tag_id) SELECT item_id, ? FROM item_tags WHERE tag_id = ?').run(other.id, id);
         db.prepare('DELETE FROM tags WHERE id = ?').run(id);
@@ -557,6 +664,7 @@ async function handleApi(req, res, url) {
       return send(res, 200, taxonomy());
     }
     if (m === 'DELETE') {
+      store.remTag(db.prepare('SELECT name FROM tags WHERE id = ?').get(id).name, null);
       db.prepare('DELETE FROM tags WHERE id = ?').run(id);
       store.reindexAll();
       return send(res, 200, taxonomy());

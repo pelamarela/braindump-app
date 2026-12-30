@@ -1,0 +1,256 @@
+/* Home: the switch in the bar on top, Focused (Inbox and week), and the collapsed side column */
+
+/* ---------- the bar: it stays put, only what is under it scrolls ---------- */
+body.homeview .top{align-items:center;gap:var(--space-16);padding:var(--space-24) var(--space-24) var(--space-12);border-bottom:0}
+body.homeview .content{padding-top:var(--space-4)}
+body.homeview .ttl,body.home #chips,body.boredpage #chips{display:none}
+.hviews{flex:none;margin:0}
+/* as tall as the switch, so the bar keeps one height in all three views */
+#topend{margin:-4px 0 -4px auto}
+#topend:empty{display:none}
+
+/* ---------- Focused ---------- */
+body.home .content{padding-bottom:0;overflow:hidden}
+.foc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;height:100%}
+/* the scroller runs in the empty space beside the tiles, never over them */
+.inb{position:relative;min-height:0;overflow-x:hidden;overflow-y:auto;margin:calc(var(--space-4) * -1) calc(var(--space-24) * -1) 0 0;padding:var(--space-4) var(--space-24) 96px 0}
+.inb.dropon{outline:var(--stroke-control) dashed var(--ink);outline-offset:calc(var(--space-4) * -1);border-radius:var(--radius-row)}
+
+/* the week starts level with the switch, so it uses the full height */
+@media (min-width:861px){
+  body.home .top{position:absolute;z-index:2;top:0;left:0;right:50%}
+  body.home .content{padding-top:var(--space-24)}
+  .inb{margin-top:52px}
+}
+
+/* the task list */
+.ilist{box-sizing:border-box;padding:0 var(--space-16);border:1px solid var(--line);border-radius:var(--radius-row);background:var(--card)}
+.irow,.ilist .addt{display:flex;align-items:center;gap:var(--space-8);box-sizing:border-box;height:48px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.irow{position:relative;height:auto;min-height:48px;padding:var(--space-12) 0;cursor:grab}
+.ilist .irow+*{border-top:1px solid var(--hair)}
+.ilist .tcheck{box-sizing:border-box;width:var(--size-icon);height:var(--size-icon);min-height:0;margin:0 var(--space-4) 0 0}
+.ilist .addt:focus-within{border-color:var(--ink);box-shadow:none}
+.ilist .addt input{padding:0;font:var(--text-task-title)}
+.inm{flex:1;min-width:0;font:var(--text-task-title);overflow-wrap:anywhere}
+.irow .tdue{flex:none;font:var(--text-small);color:var(--muted)}
+.irow .tdue.late{color:var(--danger)}
+.irow .tarea{display:inline-flex;align-items:center;gap:var(--space-4);flex:none;box-sizing:border-box;width:10px;height:10px;border-radius:var(--radius-round);background:var(--ac);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent);overflow:hidden;font:var(--text-small);font-weight:500}
+.irow .tarea>*{display:none}
+.iov{position:absolute;top:0;bottom:0;right:0;display:flex;align-items:center;gap:var(--space-8);padding-left:var(--space-12);background:var(--card);opacity:0;pointer-events:none}
+.irow:is(:hover,:has(.iwhen:focus-visible)) .iov{opacity:1;pointer-events:auto}
+.iov .tarea{width:auto;height:var(--size-pill);padding:0 var(--space-8);background:color-mix(in srgb,var(--ac) 30%,var(--card));box-shadow:none}
+.iov .tarea>*{display:inline-flex}
+
+/* a named list: the same card with a header, its icon in the same circle as on the Tasks page */
+.hlists{display:flex;flex-direction:column;gap:var(--space-16)}
+.lcard.mini{aspect-ratio:auto;height:auto;background:var(--card);overflow:visible}
+.lch{position:relative;display:flex;align-items:center;gap:var(--space-8);box-sizing:border-box;width:100%;min-height:48px;padding:var(--space-8) 0;text-align:left;font:var(--text-task-title)}
+.lch b{min-width:0;font-weight:500;overflow-wrap:anywhere}
+.lch em{flex:1;font-style:normal;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.lch>.ic{flex:none}
+/* the circle is centred over the ticks and the name starts where the tasks' names do */
+.lch .tkb1{width:var(--size-pill);height:var(--size-pill);margin-left:calc(var(--space-4) * -1)}
+.ilist .lch+*{border-top:1px solid var(--hair)}
+.lca{display:inline-flex;align-items:center;gap:var(--space-4);flex:none;font:var(--text-small);color:var(--muted)}
+.lpin{opacity:0;margin:0 calc(var(--space-8) * -1) 0 0}
+.lpin svg{width:var(--size-icon);height:var(--size-icon);fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.lpin.on svg{fill:var(--yellow-base)}
+.lcard:hover .lpin,.lpin.on,.lpin:focus-visible{opacity:1}
+.mini.lcard .pick{left:auto;right:0;top:12px}
+.selecting .lpin{display:none}
+.lcm{display:block;width:100%;min-height:48px;text-align:left;font:var(--text-body);color:var(--muted)}
+.irow+.lcm,.ilist .lcm+.addt{border-top:1px solid var(--hair)}
+.lcm:hover{color:var(--ink)}
+.lcard.dropon{outline:var(--stroke-select) dashed var(--ink);outline-offset:3px}
+.tllists .lcard{flex:1 1 260px;min-width:0;align-self:flex-start}
+/* one list in an opened Area: half the width (she asked, 28 Dec 2026) */
+.tllists.one .lcard{flex:0 0 calc(50% - var(--space-8))}
+.mhalf .lcard{width:100%}
+
+.card.lcard{margin:0 0 var(--space-16);padding:0 var(--space-16)}
+
+/* the groceries on Home: a receipt with a torn edge on top and at the bottom */
+.ilist.rcp{padding:var(--space-12) var(--space-16);border:0;border-radius:var(--radius-none);background:var(--rc);--torn:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/var(--space-12) 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/var(--space-12) 51% repeat-x;-webkit-mask:var(--torn);mask:var(--torn)}
+.rcp .lch b{font:400 var(--fs-card-title)/var(--lh-body) var(--font-display);color:var(--ink)}
+.rcp .lch em,.rcp .lch>.ic,.rcp .addt input::placeholder{color:var(--rd)}
+.rcp .addt input::placeholder{opacity:1}
+.rcp .lch:focus-visible{outline-offset:-2px}
+.ilist.rcp .lch+*,.ilist.rcp .irow+*{border-top-color:color-mix(in srgb,var(--rd) 18%,transparent)}
+.rcp .tcheck{border-color:var(--rd)}
+.rcp .iov{background:var(--rc)}
+.rcp .iwhen{background:var(--card)}
+/* smaller rows than in the other lists, and the names are edited in place */
+.rcp .irow,.ilist.rcp .addt{min-height:calc(var(--size-row) + var(--space-4));height:auto;padding:var(--space-8) 0}
+.rcp .inm,.ilist.rcp .addt input{font:var(--text-meta);font-weight:500}
+.ilist.rcp .addt input{height:auto;min-height:0}
+.ilist.rcp .tcheck{width:var(--size-icon-sm);height:var(--size-icon-sm)}
+.ined{cursor:text;outline:0}
+.ined:focus-visible:not([contenteditable]){outline:var(--stroke-select) solid var(--rd)}
+.rcp .irow:has(.ined[contenteditable]) .iov{display:none}
+.lch:has(#newlistin){width:calc(100% + var(--space-8));margin-right:calc(var(--space-8) * -1)}
+.lch #newlistin{flex:1;min-width:0;min-height:0;height:var(--size-row);padding:0;border:0;outline:0;background:none;font:var(--text-task-title)}
+
+/* an opened list has the same rows */
+.plist .srow{border-bottom:1px solid var(--hair)}
+.plist :is(.shead,.addsub){gap:var(--space-12);box-sizing:border-box;min-height:48px;padding:var(--space-12) 0}
+.plist .tcheck{box-sizing:border-box;flex:none;width:var(--size-icon);height:var(--size-icon);min-height:0}
+.plist .lopen{min-height:0;font:var(--text-task-title);white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.plist .addsub input{min-height:0;padding:0;border:0!important;background:none;font:var(--text-task-title)}
+
+/* a long name wraps everywhere, so it can always be read in full; in All the list is two columns wide */
+.mas:has(>.mlead.wide){position:relative}
+.mlead.wide{position:absolute;top:0;left:0;width:calc((100% - (var(--n) - 1)*var(--space-16))/var(--n)*var(--span,2) + (var(--span,2) - 1)*var(--space-16))}
+
+/* the week */
+.wkp{display:flex;flex-direction:column;min-width:0;min-height:0;box-sizing:border-box;margin:0 0 var(--space-24);border:1px solid var(--hair);border-radius:var(--radius-ui);background:var(--card);overflow:hidden}
+.wkh{flex:none;display:flex;align-items:center;box-sizing:border-box;height:64px;padding:0 var(--space-16);border-bottom:1px solid var(--hair)}
+.wkh h2{flex:1;min-width:0;margin:0;font:var(--text-section-title);white-space:nowrap}
+/* the tip of the last arrow ends on the same line as the hours */
+.wkh button:last-child{margin-right:-11.75px}
+/* the days share whatever room is left, so a quiet week still fills the box; a busy one scrolls */
+.wkb{flex:1;display:flex;flex-direction:column;min-height:0;overflow-x:hidden;overflow-y:auto;padding:0 var(--space-16)}
+.wkd{flex:1 0 auto;position:relative;isolation:isolate;display:grid;grid-template-columns:88px minmax(0,1fr);padding:var(--space-8) 0}
+.wkd+.wkd{border-top:1px solid var(--hair)}
+/* today: a soft pink over the whole day, from edge to edge (she asked, 29 Dec 2026) */
+.wkd.today::before{content:"";position:absolute;z-index:-1;inset:-1px calc(var(--space-16) * -1);background:color-mix(in srgb,var(--pink-light) 45%,var(--card))}
+.wkd.today,.wkd.today+.wkd{border-top-color:transparent}
+.wkd.dropon::before{content:"";position:absolute;z-index:-1;inset:var(--space-4) calc(var(--space-8) * -1);border:var(--stroke-control) dashed var(--ink);border-radius:var(--radius-row);background:var(--soft)}
+.wkd.dropon .wkl:empty::after{content:"Drop here";font:var(--text-body);color:var(--muted)}
+.wkdt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:72px;min-height:72px}
+.wkdt>*{position:relative}
+.wkdt .dshape{position:absolute;inset:0;width:72px;height:100%;overflow:visible;fill:var(--f)}
+.wkdt b{font:var(--text-card-title);line-height:20px}
+.wkdt>span{font:var(--text-body);line-height:18px;font-variant-numeric:tabular-nums}
+/* out of office: the palm tree is the third line of the stack, under the date */
+.wkaw{display:flex}
+.wkaw:empty{display:none}
+.wkdt .kaw{height:20px;color:var(--ink)}
+.wkdt .kaw:hover{background:none}
+.wkdt .kaw time{display:none}
+.wkd:nth-child(1){--f:var(--yellow-light)}
+.wkd:nth-child(2){--f:var(--blue-light)}
+.wkd:nth-child(3){--f:var(--teal-light)}
+.wkd:nth-child(4){--f:var(--green-light)}
+.wkd:nth-child(5){--f:var(--orange-light)}
+.wkd:nth-child(6){--f:var(--purple-light)}
+.wkd:nth-child(7){--f:var(--pink-light)}
+.wkd.today{--f:var(--pink-base)}
+/* the bubble's tail is at the bottom, so its words sit a little higher */
+.wkd:nth-child(4) .wkdt b{margin-top:-10px}
+.wkl{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:var(--space-8) 0}
+.wki{display:flex;align-items:flex-start;gap:var(--space-12);width:100%;box-sizing:border-box;min-height:var(--size-row);padding:6px 0;font:var(--text-body);text-align:left;cursor:grab}
+.wkev{cursor:pointer}
+.wki .kci,.wki .wkf,.wki .tcheck{box-sizing:border-box;flex:none;width:var(--size-icon);height:var(--size-icon);min-height:0;margin:2px 0}
+.wkf{fill:var(--cv-bg)}
+.wkt{flex:1;min-width:0;overflow-wrap:anywhere}
+.wki time{flex:none;color:var(--muted);font-variant-numeric:tabular-nums}
+.wki.isdone .wkt{color:var(--muted);text-decoration:line-through}
+
+/* an opened reminder */
+.irow .tarea .kci{color:inherit}
+.rnote{align-items:flex-start}
+.rnote>.ic{margin-top:var(--space-8)}
+.rnote textarea{flex:1;min-width:0;box-sizing:border-box;padding:6px var(--space-8);margin-left:calc(var(--space-8) * -1);border:var(--stroke-line) solid transparent;border-radius:var(--space-8);background:none;outline:0;resize:none;field-sizing:content;max-height:160px;font:var(--text-body)}
+.rnote textarea:hover{background:var(--soft)}
+.rnote textarea:focus{border-color:var(--ink);background:none}
+
+/* ---------- Tasks: the lists on the left, the chosen one on the right after a line ---------- */
+/* the lists have the same 8 px on both sides: to the side column's line and to the line of the chosen list */
+.tkb{display:grid;grid-template-columns:248px minmax(0,1fr);column-gap:var(--space-8);height:100%;margin-left:calc(var(--space-16) * -1)}
+.tkb nav{display:flex;flex-direction:column;gap:var(--space-4);min-height:0;overflow-x:hidden;overflow-y:auto;padding-bottom:96px}
+.tkh{flex:none;position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;box-sizing:content-box;height:40px;padding:0 var(--space-8) var(--space-16) calc(var(--space-8) + var(--stroke-control));background:var(--page)}
+.tkh h1{margin:0;font:var(--text-page-title)}
+.tkb nav .tkh .ib{min-height:0;border:0}
+.tkb nav button{flex:none;display:flex;align-items:center;gap:var(--space-12);box-sizing:border-box;width:100%;min-height:48px;padding:var(--space-8) var(--space-16) var(--space-8) var(--space-8);border:var(--stroke-control) solid transparent;border-radius:var(--radius-ui);background-clip:padding-box;font:var(--text-task-title);text-align:left}
+.tkb nav button:is(:hover,.on,.dropon){background-color:var(--soft)}
+.tkb nav .dropon{border:var(--stroke-control) dashed var(--ink)}
+.tkb nav b{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}
+.tkb nav em{font-style:normal;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.tkb1{display:grid;place-items:center;flex:none;width:var(--size-row);height:var(--size-row);border-radius:var(--radius-round);background:var(--cv-bg,var(--card));color:var(--cv-fg,var(--ink))}
+.tkem{font-size:var(--fs-reading);line-height:1}
+.tkb nav .tkmore{color:var(--muted)}
+.tkb nav .tkmore b{font-weight:400}
+.tkmore .tkb1{background:none;color:inherit}
+.tkr{display:flex;flex-direction:column;min-width:0;min-height:0;box-sizing:border-box;margin-bottom:var(--space-24);padding-left:var(--space-24);border-left:1px solid var(--hair)}
+.tkr>header{flex:none;display:flex;align-items:center;gap:var(--space-12);height:40px}
+.tkr h2{min-width:0;margin:0;font:var(--text-section-title);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tkr>header span:not(.ic){flex:1;color:var(--muted);font:var(--text-body);white-space:nowrap}
+
+.tkr>header .ib{margin-right:calc(var(--space-8) * -1)}
+/* the scroller runs in the empty space beside the rows */
+.tkin2{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;margin:0 calc(var(--space-24) * -1) 0 0;padding:var(--space-8) var(--space-24) 96px 0}
+.tkr h3{margin:var(--space-24) 0 var(--space-4);font:var(--text-card-title)}
+.tkr :is(.trow,.addt){display:flex;align-items:flex-start;gap:var(--space-12);box-sizing:border-box;margin:0;padding:10px 0;border:0;border-bottom:1px solid var(--hair);border-radius:0;background:none!important;box-shadow:none!important;font:var(--text-task-title)}
+.tkr .addt{align-items:center}
+.tkr .addt:focus-within{border-color:var(--ink)}
+.tkr .addt input,.tkr #taskin{min-height:0!important;height:20px;padding:0;font:var(--text-task-title);font-weight:400}
+.tkr .tcheck{box-sizing:border-box;width:var(--size-icon);height:var(--size-icon);min-height:0;margin:2px 0;font-size:9px;line-height:1}
+.tkr .trow .tt{flex:1;min-width:0;font:var(--text-task-title);overflow-wrap:anywhere}
+.tkr .trow.isdone .tt{font-weight:400}
+.tkin{flex:none;display:flex;flex-direction:column;gap:var(--space-4);width:168px;font:var(--text-small);line-height:20px;color:var(--muted)}
+/* the list (only in All), then the Area, then the date; an empty list column closes, the Area column never moves */
+.tkar{flex:none;display:flex;flex-direction:column;gap:var(--space-4);width:128px;font:var(--text-small);line-height:20px;color:var(--muted)}
+.tkin:empty{display:none}
+.tkl{display:flex;align-items:flex-start;gap:var(--space-8);min-width:0;overflow-wrap:anywhere}
+.tkl>:first-child{flex:none;height:20px;display:inline-grid;place-items:center}
+.tkl .tkem{font-size:12px}
+.tkdue{flex:none;width:120px;text-align:right;white-space:nowrap;font:var(--text-small);line-height:20px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tkdue .late{color:var(--danger)}
+@media (min-width:861px){body.taskspage .content{padding-bottom:0;overflow:hidden}}
+
+/* what follows the cursor while dragging */
+.dragcard{position:fixed;left:-999px;top:0;display:flex;align-items:center;gap:var(--space-12);box-sizing:border-box;max-width:320px;height:48px;padding:0 var(--space-16);border-radius:var(--radius-row);background:var(--card);border:1px solid var(--line);font:var(--text-task-title);white-space:nowrap}
+.dragcard .tcheck{flex:none}
+
+/* ---------- When: Horizon and calendar ---------- */
+.whz{flex-wrap:wrap;margin:0}
+
+.whm{display:flex;align-items:center;margin:var(--space-12) 0 var(--space-4)}
+.whm:first-child{margin-top:0}
+.whm b{flex:1;font:var(--text-button);font-weight:600}
+.whg{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;row-gap:2px}
+.whg small{font:var(--text-small);line-height:24px;color:var(--muted)}
+.whg button{width:36px;height:36px;min-height:0;border-radius:var(--radius-round);font:var(--text-body)}
+.whg button:hover{background:var(--soft)}
+.whg .out{color:var(--muted)}
+.whg .now{box-shadow:inset 0 0 0 var(--stroke-control) var(--ink);font-weight:600}
+.whg .sel{background:var(--ink);color:var(--card);font-weight:600}
+.whg .sel:hover{background:var(--ink)}
+.whc{display:flex;justify-content:flex-end;margin-top:var(--space-8)}
+
+/* ---------- the side column, collapsed to icons ---------- */
+.side .ltop{position:relative}
+.sbt{position:absolute;top:-3px;right:-5px}
+@media (max-width:860px){.sbt.ib{display:none!important}}
+@media (min-width:861px){
+  body.rail .app,body.rail.inboard .app{grid-template-columns:72px minmax(0,1fr)}
+  .rail .side{scrollbar-width:none}
+  .rail .side::-webkit-scrollbar{display:none}
+  .rail .side :is(.brand,.lab,.afold,.pills,.gpin,.sub,.an),.rail .side .nv>b,.rail .side .ppill>span:not(.gav){display:none!important}
+  .rail .side .sbt{position:static;margin:3px auto var(--space-12)}
+  .rail .side .blk{padding-left:0;padding-right:0}
+  .rail .side :is(.nv,.ppill,.mng){display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--size-control);min-width:0;height:var(--size-control);min-height:0;margin:0 0 var(--space-4);padding:0!important;gap:0;border-radius:var(--radius-round);font-size:0;line-height:0}
+  .rail .side .ppill{background:none}
+  .rail .side .ppill:is(:hover,.on){background:var(--soft)}
+  .rail .side .ppills{display:block;margin:0;padding:0}
+  .rail .side .pstar{width:var(--size-icon);height:var(--size-icon);margin:0}
+  .rail .side :is(.nv,.mng)>.ic,.rail .side .nv .afm{margin:0;flex:none}
+  .rail .side .afm{display:grid;place-items:center;width:auto}
+  .rail .side .labadd{position:static;transform:none;margin:var(--space-4) auto var(--space-8)}
+}
+
+/* narrow windows and phones: one under the other, the page scrolls */
+@media (max-width:860px){
+  body.home .content{overflow:auto}
+  .tkb{display:block;height:auto;margin-left:0}
+  .tkb nav{flex-direction:row;flex-wrap:wrap;overflow:visible;padding:0 0 var(--space-16)}
+  .tkh{width:100%}
+  .tkb nav button{width:auto}
+  .tkr{margin:0;padding:0;border:0}
+  .tkin2{overflow:visible;margin:0;padding:var(--space-8) 0 0}
+  .tkar{display:none}.tkin{width:104px}.tkdue{width:72px;white-space:normal}
+  .foc{display:block;height:auto}
+  .inb{margin:0;padding:0;overflow:visible}
+  .wkp{margin:var(--space-24) 0 0}
+  .wkb{overflow:visible;padding-bottom:0}
+}

@@ -1,3 +1,6 @@
+import { offTasks, openInTasks } from '../lists/data.js'
+import { goNotify, isNotify } from '../notify/data.js'
+import { rem } from '../rem/data.js'
 import { __late } from './late.js'
 import { tok, fam } from '../design/tokens.js'
 
@@ -56,20 +59,29 @@ function folderSVG(a) { return window.FOLDER ? FOLDER.svg(areaDesign(a)) : ''; }
 function areaCounts() {
   // an item in several Areas counts once in each of them, and once in a parent
   const live = __late.S.items.filter(i => !i.in_import), tot = {};
-  __late.S.areas.forEach(a => { const d = __late.descendants(a.id); tot[a.id] = live.filter(i => __late.inAreas(i, d)).length; });
+  __late.S.areas.forEach(a => { const d = __late.shownIn(a.id); tot[a.id] = live.filter(i => __late.inAreas(i, d)).length; });
   return tot;
 }
 
 /* ---------- state helpers ---------- */
-const filtersOff = () => { const f = __late.S.f; return !f.area && !f.horizon && !f.tag && !f.kind && !f.date && !f.isNew && !f.imported && !f.q.trim() && !__late.S.ask; };
+const filtersOff = () => { const f = __late.S.f; return !f.area && !f.horizon && !f.tag && !f.kind && !f.added && !f.isNew && !f.imported && !f.q.trim() && !__late.S.ask; };
 const isHome = () => __late.S.mode === 'home' && filtersOff() && __late.S.view === 'grid';
 const isTasks = () => __late.S.mode === 'tasks' && !__late.S.f.q.trim() && !__late.S.ask;
+const isCal = () => __late.S.mode === 'calendar' && !__late.S.f.q.trim() && !__late.S.ask;
+const isManage = () => __late.S.mode === 'manage' && !__late.S.f.q.trim() && !__late.S.ask;
 const isBored = () => __late.S.mode === 'bored' && !__late.S.f.q.trim() && !__late.S.ask;
+// All: every item, on Home; choosing a filter keeps it (an Area opens as its own page)
+const isAll = () => { const { S } = __late, f = S.f; return S.mode === 'all' && !f.area && !f.isNew && !f.imported && !f.q.trim() && !S.ask && S.view !== 'canvas' && (f.label === 'All items' || f.label === 'All'); };
+const homeView = () => isHome() ? 'focused' : isAll() ? 'all' : isBored() ? 'bored' : null;
 const boredH = () => __late.S.horizons.find(h => /bored/i.test(h.name));
-const boredItems = () => { const h = boredH(); return h ? __late.S.items.filter(i => !i.in_import && i.horizon_id === h.id && !(i.kind === 'todo' && i.done)) : []; };
+const boredItems = () => { const h = boredH(); return h ? [...__late.S.items, ...rem.items].filter(i => !i.in_import && i.horizon_id === h.id && !i.done) : []; };
 const inArea = () => __late.S.f.area && !__late.S.f.q.trim() && !__late.S.ask ? __late.areaById(__late.S.f.area) : null;
-// tasks in a list that is kept out of Tasks only show in that list
-const inMainTasks = i => !(i.list_id && (__late.item(i.list_id) || {}).hide_tasks);
+// an opened brand guidebook (web/src/brand)
+const isBrand = () => { const a = inArea(); return !!a && a.kind === 'brand' && __late.S.view !== 'canvas'; };
+// her money, moved in from the Pregled artifact (web/src/pregled)
+const isPregled = () => { const a = inArea(); return !!a && a.kind === 'pregled' && __late.S.view !== 'canvas'; };
+// tasks in a list that is kept out of Tasks (lists/data.js) only show in that list
+const inMainTasks = i => !offTasks(i);
 const openTodos = () => __late.S.items.filter(i => i.kind === 'todo' && !i.done && !i.in_import && inMainTasks(i));
 function initLayout() { __late.S.lexp = new Set(); __late.S.mode = 'home'; __late.S.pinsAll = false; __late.S.areasAll = false; __late.S.restAll = false; }
 
@@ -77,14 +89,14 @@ function initLayout() { __late.S.lexp = new Set(); __late.S.mode = 'home'; __lat
 // The left column itself is drawn by React (web/src/side/Side.jsx); this asks it to redraw.
 function renderSide() {
   if (window.__renderSide) window.__renderSide();
-  const n = openTodos().length, tb = document.getElementById('tabn'); if (tb) tb.textContent = n || '';
+  const n = openInTasks().length, tb = document.getElementById('tabn'); if (tb) tb.textContent = n || '';
   syncTabs();
 }
 // An opened Area: its folder, name and count on top of the items; its horizons, tags and sub-areas narrow it
 function areaHead(a) {
   const f = __late.S.f, cnt = areaCounts();
   const kidsList = __late.kids(a.id);
-  const scope = __late.S.items.filter(i => !i.in_import && __late.inAreas(i, __late.descendants(a.id)));
+  const scope = __late.S.items.filter(i => !i.in_import && __late.inAreas(i, __late.shownIn(a.id)));
   const hz = __late.S.horizons.map(h => [h, scope.filter(i => i.horizon_id === h.id).length]).filter(([h, n]) => n || f.horizon === h.id);
   const tg = {}; scope.forEach(i => i.tags.forEach(t => tg[t] = (tg[t] || 0) + 1));
   const tagList = Object.keys(tg).sort((x, y) => tg[y] - tg[x]).slice(0, 14);
@@ -93,11 +105,13 @@ function areaHead(a) {
   <div class="ahead2"><span class="afh">${folderSVG(a)}</span><div class="aht"><h1>${__late.esc(a.name)}</h1><p>${cnt[a.id] || 0} items</p>
     <div class="achips">${hz.map(([h, n]) => `<button class="ach2 ${f.horizon === h.id ? 'on' : ''}" data-ahor="${h.id}">${ic(/today/i.test(h.name) ? 'sun' : /some/i.test(h.name) ? 'calendar-days' : 'clock', 13)}${__late.esc(h.name)} <em>${n}</em></button>`).join('')}${tagList.map(t => `<button class="pill ${tagClass(t)}${f.tag === t ? ' on' : ''}" data-atag="${__late.esc(t)}">${__late.esc(t)}</button>`).join('')}</div>
     ${kidsList.length ? `<div class="asubs">${kidsList.map(k => `<button data-asub="${k.id}">${ic('folder', 14)}${__late.esc(k.name)}<span>${cnt[k.id] || 0}</span></button>`).join('')}</div>` : ''}</div>
-    <div class="aacts"><button class="ghost aset2" data-newlist="${a.id}" aria-label="New list">${ic('plus', 14)}New list</button><button class="ghost aset2" data-areaset="${a.id}" aria-label="Area settings">${ic('settings', 14)}Area settings</button></div></div>`;
+    <div class="aacts"><button class="btn b-plain aset2" data-newlist="${a.id}" aria-label="New list">${ic('plus', 14)}New list</button><button class="btn b-plain aset2" data-areaset="${a.id}" aria-label="Area settings">${ic('settings', 14)}Area settings</button></div></div>`;
 }
-const clearFilters = () => { Object.assign(__late.S.f, { q: '', area: null, horizon: null, tag: null, kind: null, date: null, isNew: false, imported: false, label: 'All' }); __late.S.ask = null; __late.S.searchIds = null; document.getElementById('q').value = ''; window.__search.close(); };
+const clearFilters = () => { Object.assign(__late.S.f, { q: '', area: null, horizon: null, tag: null, kind: null, added: null, isNew: false, imported: false, label: 'All', chap: null }); __late.S.ask = null; __late.S.searchIds = null; document.getElementById('q').value = ''; window.__search.close(); };
 function goHome() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'home'; __late.S.view = 'grid'; __late.render(); }
+function goAll() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'all'; __late.S.f.label = 'All items'; if (__late.S.view !== 'list') __late.S.view = 'grid'; __late.render(); }
 function goBored() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'bored'; __late.S.view = 'grid'; __late.S.boredPick = null; __late.render(); }
+function goCal() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'calendar'; __late.S.view = 'grid'; __late.render(); }
 function goTasks() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'tasks'; __late.S.view = 'grid'; __late.render(); }
 // clicks in the left column are handled in React (web/src/side/Side.jsx)
 
@@ -113,7 +127,7 @@ function tileKind(i) {
   if (i.kind === 'board') return 'board';
   if (i.kind === 'list') return 'list';
   if (i.kind === 'image') return 'img';
-  if (i.kind === 'bookmark') return __late.thumbSrc(i) ? 'imgw' : 'link';
+  if (i.kind === 'bookmark' || i.kind === 'artifact') return __late.thumbSrc(i) ? 'imgw' : 'link';
   const plain = __late.bodyPlain(i.body || '');
   if (__late.thumbSrc(i)) return 'img';
   if (i.kind === 'note' && !plain.trim()) return 'slim';
@@ -145,7 +159,7 @@ function tile(i, withAreas) {
 /* ---------- the item brick: one structure for every kind ----------
    media (picture or board drawing) on top, then title, then the content preview, then a bottom row:
    Area pill + date pill on the left, type icon on the right. The star pins (shows on hover, gold when pinned). */
-const BRICK_ICON = { bookmark: 'link', note: 'notebook-pen', image: 'image', board: 'shapes', todo: 'square-check', list: 'list-todo' };
+const BRICK_ICON = { bookmark: 'link', note: 'notebook-pen', image: 'image', board: 'shapes', todo: 'square-check', list: 'list-todo', artifact: 'app-window' };
 const STAR_PATH = 'M12.00 3.00 L15.29 8.07 L21.13 9.63 L17.33 14.33 L17.64 20.37 L12.00 18.20 L6.36 20.37 L6.67 14.33 L2.87 9.63 L8.71 8.07Z';
 const hexLum = hex => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
 const areaInk = c => /^#[0-9a-f]{6}$/i.test(c || '') && hexLum(c) <= .3 ? tok('card') : tok('ink');
@@ -189,7 +203,7 @@ function mosaicHTML(items) {
   const cut = __late.S.restAll ? rest : rest.slice(0, 120);
   let h = '';
   if (pins.length) h += `<div class="mas">${pins.map(miniTile).join('')}</div>`;
-  if (rest.length) h += `${pins.length ? '<div class="divline"></div>' : ''}<div class="mas">${cut.map(miniTile).join('')}</div>${rest.length > cut.length ? `<button class="showall" data-restall>Show all ${rest.length}</button>` : ''}`;
+  if (rest.length) h += `${pins.length ? '<div class="divline"></div>' : ''}<div class="mas">${cut.map(miniTile).join('')}</div>${rest.length > cut.length ? `<button class="btn b-plain showall" data-restall>Show all ${rest.length}</button>` : ''}`;
   return h;
 }
 const MAS_W = 200, MAS_GAP = 14;
@@ -232,14 +246,14 @@ function taskLine(i, inList) {
 const taskOrder = (a, b) => (a.due || '9') < (b.due || '9') ? -1 : (a.due || '9') > (b.due || '9') ? 1 : b.created_at - a.created_at;
 // an opened Area: each of its task lists in full, with its own add row
 function areaListsHTML(a) {
-  const d = __late.descendants(a.id), lists = __late.S.items.filter(i => i.kind === 'list' && !i.in_import && __late.inAreas(i, d)).sort((x, y) => x.created_at - y.created_at);
+  const d = __late.shownIn(a.id), lists = __late.S.items.filter(i => i.kind === 'list' && !i.in_import && __late.inAreas(i, d)).sort((x, y) => x.created_at - y.created_at);
   if (!lists.length && __late.S.newList !== a.id) return '';
   return `<section class="alists" aria-label="Task lists">${lists.map(l => {
     const ts = __late.listTasks(l.id), open = ts.filter(t => !t.done).sort(taskOrder);
     // one box per list: name on top, tasks, then the add row at the bottom
     return `<div class="alist" data-droplist="${l.id}"><div class="hbox"><div class="alh"><h2><button class="alt" data-open="${l.id}">${ic('list-todo', 15)}${__late.esc(l.title)}</button></h2><span>${open.length} open</span></div>
       ${open.length ? open.map(t => taskLine(t, true)).join('') : '<div class="tempty">Nothing to do</div>'}<div class="addt"><span class="tcheck ghost"></span><input data-listin="${l.id}" placeholder="Add a task" aria-label="Add a task to ${__late.esc(l.title)}" autocomplete="off"></div></div></div>`;
-  }).join('')}${__late.S.newList === a.id ? `<div class="alist alnew"><div class="addt"><span class="ic" style="--i:url(/icons/list-todo.svg);width:18px;height:18px"></span><input id="newlistin" placeholder="List name" aria-label="New list name" autocomplete="off"><button class="btn alnewb" data-savelist>Save list</button></div></div>` : ''}</section>`;
+  }).join('')}${__late.S.newList === a.id ? `<div class="alist alnew"><div class="addt"><span class="ic" style="--i:url(/icons/list-todo.svg);width:18px;height:18px"></span><input id="newlistin" placeholder="List name" aria-label="New list name" autocomplete="off"><button class="btn b-sm" data-savelist>Save list</button></div></div>` : ''}</section>`;
 }
 const addTaskRow = () => `<div class="addt"><span class="tcheck ghost"></span><input id="taskin" placeholder="Add a task" aria-label="Add a task" autocomplete="off"></div>`;
 // Home: Tasks (narrow, scrolls on its own) next to Recently added (wide)
@@ -289,7 +303,7 @@ function boredHTML() {
   ${ideas.length ? `<div class="wboard">${ideas.map(sticker).join('').replace(/class="wst ([^"]*)" data-id="(\d+)"/g, (m, c, id) => `class="wst ${c}${cls(+id)}" data-id="${id}"`)}</div>` : '<div class="empty">Nothing here</div>'}
   ${pick ? pickBar(pick) : ''}`;
 }
-const pickBar = i => `<div class="wpick"><span>${ic('sparkles', 16)}The dice picked <b>${__late.esc(i.title)}</b></span><button class="ghost wagain" data-roll>Roll again</button><button class="wgo" data-open="${i.id}">Open it</button></div>`;
+const pickBar = i => `<div class="wpick"><span>${ic('sparkles', 16)}The dice picked <b>${__late.esc(i.title)}</b></span><button class="btn b-plain wagain" data-roll>Roll again</button><button class="btn wgo" data-open="${i.id}">Open it</button></div>`;
 // roll: the die tumbles, a highlight hops between stickers, slows down and lands on one
 // the roll itself is in React (web/src/bored/Bored.jsx)
 function rollDice() { if (window.__boredRoll) window.__boredRoll(); }
@@ -299,29 +313,43 @@ function renderBody() {
   const st = c.scrollTop;
   c.style.padding = '';
   document.body.classList.toggle('home', isHome());
+  document.body.classList.toggle('homeview', !!homeView());
   document.body.classList.toggle('taskspage', isTasks());
+  document.body.classList.toggle('calpage', isCal());
+  document.body.classList.toggle('notifypage', isNotify());
+  document.body.classList.toggle('managepage', isManage());
   document.body.classList.toggle('boredpage', isBored());
   document.body.classList.toggle('shoppage', __late.onBoard());
   document.body.classList.toggle('giftpage', __late.isGift());
+  document.body.classList.toggle('brandpage', isBrand());
+  document.body.classList.toggle('pregledpage', isPregled());
   // Home is drawn by React (web/src/home/Home.jsx); every other page here still writes the HTML itself
   if (isHome()) { window.__reactContent.home(); c.scrollTop = st; return; }
   // Tasks is drawn by React too (web/src/tasks/Tasks.jsx)
   if (isTasks()) { window.__reactContent.tasks(); c.scrollTop = st; return; }
+  // Notifications: which banners come and when (web/src/notify/Notify.jsx)
+  if (isNotify()) { window.__reactContent.notify(); c.scrollTop = st; return; }
+  // Manage: Areas, Horizons, Tags and imports (web/src/extras/Extras.jsx)
+  if (isManage()) { window.__reactContent.manage(); c.scrollTop = st; return; }
+  // Calendar: Apple Calendar, items with a date and the planner month (web/src/cal/Calendar.jsx)
+  if (isCal()) { window.__reactContent.calendar(); c.scrollTop = st; return; }
   // When bored is drawn by React too (web/src/bored/Bored.jsx)
   if (isBored()) { window.__reactContent.bored(); c.scrollTop = st; return; }
   // Shopping and Gifts are drawn by React too (web/src/shop/Shop.jsx); never mid-drag
   if (__late.onBoard()) { if (!__late.S.shopDrag) { window.__reactContent.shop(); c.scrollTop = st; } return; }
   // Gifts: people, occasions and Unassigned (web/src/gifts/Gifts.jsx); never mid-drag
   if (__late.isGift()) { if (!__late.S.giftDrag) window.__reactContent.gifts(); return; }
+  if (isBrand()) { window.__reactContent.brand(); c.scrollTop = st; return; }
+  if (isPregled()) { window.__reactContent.pregled(); c.scrollTop = st; return; }
   // the Library (All items, Areas, Horizons, Tags, Imported, search) is drawn by React (web/src/library/Library.jsx)
   window.__reactContent.library();
   c.scrollTop = st;
 }
 /* ---------- middle: header, chips ---------- */
 function renderChips() {
-  const f = __late.S.f;
+  if (window.__renderViews) window.__renderViews(); // Home's switch (web/src/home/Views.jsx)
   window.__extras.chips(document.getElementById('chips')); // drawn by React (web/src/extras/Extras.jsx)
-  const t = document.getElementById('ttl'); if (t) t.textContent = isHome() ? 'Home' : isTasks() ? 'Tasks' : isBored() ? 'When bored' : __late.isShop() ? 'Shopping' : __late.isGift() ? 'Gifts' : __late.S.f.q.trim() || __late.S.ask ? 'Search' : __late.S.f.label === 'All' ? 'Library' : __late.S.f.label;
+  const t = document.getElementById('ttl'); if (t) t.textContent = isHome() ? 'Home' : isTasks() ? 'Tasks' : isCal() ? 'Calendar' : isNotify() ? 'Notifications' : isManage() ? 'Manage' : isBored() ? 'When bored' : __late.isShop() ? 'Shopping' : __late.isGift() ? 'Gifts' : __late.S.f.q.trim() || __late.S.ask ? 'Search' : __late.S.f.label === 'All' ? 'Library' : __late.S.f.label;
 }
 /* ---------- phone tab bar: Home, Library (the left column as a page), Tasks ---------- */
 function syncTabs() {
@@ -339,6 +367,6 @@ function renderAreaSet(id) {
   window.__extras.areaSet(box, id); // drawn by React (web/src/extras/Extras.jsx)
 }
 // shared with React
-Object.assign(__late, { rollDice, openAreaSet, areaDesign, renderAreaSet, closeAreaSet, STICKY, LS, inMainTasks, tileKind, boardArt, BRICK_ICON, areaInk, shortDate, taskOrder, MAS_W, MAS_GAP, filtersOff, isHome, isTasks, isBored, boredH, boredItems, inArea, openTodos, clearFilters, STAR_PATH, tagClass, folderSVG, areaCounts, goHome, goTasks, goBored, syncTabs });
+Object.assign(__late, { rollDice, openAreaSet, areaDesign, renderAreaSet, closeAreaSet, STICKY, LS, inMainTasks, tileKind, boardArt, BRICK_ICON, areaInk, shortDate, taskOrder, MAS_W, MAS_GAP, filtersOff, isHome, isAll, homeView, goAll, isTasks, isCal, goCal, isNotify, goNotify, isManage, isBored, boredH, boredItems, inArea, isBrand, isPregled, openTodos, clearFilters, STAR_PATH, tagClass, folderSVG, areaCounts, goHome, goTasks, goBored, syncTabs });
 
 export { BRICK_ICON, LS, MAS_GAP, MAS_W, PIPS, STAR_PATH, STICKY, TAGN, WB_COL, WB_SH, addTaskRow, areaCounts, areaDesign, areaHead, areaInk, areaListsHTML, asTimer, bento, boardArt, boardHTML, boredH, boredHTML, boredItems, brickHTML, brickPin, clearFilters, closeAreaSet, dieHTML, filtersOff, folderSVG, goBored, goHome, goTasks, hashN, hexLum, homeHTML, ic, inArea, inMainTasks, initLayout, isBored, isHome, isTasks, kic, layoutMas, lexpRows, listTileHTML, masCols, masLater, masT, miniTile, mosaicHTML, openAreaSet, openTodos, pickBar, renderAreaSet, renderBody, renderChips, renderSide, rollDice, shortDate, sticker, syncTabs, tagBtn, tagClass, tagPill, taskLine, taskOrder, tasksHTML, tile, tileAreas, tileKind, ts }

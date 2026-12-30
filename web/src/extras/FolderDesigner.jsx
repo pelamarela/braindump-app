@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { tok } from '../design/tokens.js'
+import { Button } from '../ui/ui.jsx'
+import { Ic } from '../common/bits.jsx'
 
 // The folder designer in Area settings. While a colour or size is being dragged only the big folder
 // follows; the swatches and patterns catch up when the drag ends, and only then is the design saved.
@@ -20,6 +22,7 @@ function useDragEnd(onEnd) {
   return ref
 }
 
+const light = c => { const n = parseInt(c.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 > 150 }
 function Swatches({ k, S, set, step, end }) {
   const { COLORS, hex } = F()
   const input = useDragEnd(end)
@@ -28,14 +31,14 @@ function Swatches({ k, S, set, step, end }) {
     <>
       {COLORS.map(col => {
         const on = !(k === 'bg' && isPre(S)) && S[k].toLowerCase() === col.toLowerCase()
-        return <button key={col} type="button" className={on ? 'fc-swb on' : 'fc-swb'} style={{ background: col }} title={col} aria-label={col} aria-pressed={on ? 'true' : 'false'} onClick={() => set(pick(col))} />
+        return <button key={col} type="button" className={on ? 'fc-swb on' : 'fc-swb'} style={{ background: col, color: light(col) ? tok('ink') : tok('card') }} title={col} aria-label={col} aria-pressed={on ? 'true' : 'false'} onClick={() => set(pick(col))}>{on && <Ic n="check" px={14} />}</button>
       })}
       <input ref={input} type="color" aria-label={k === 'bg' ? 'Custom background colour' : 'Custom design colour'} defaultValue={hex(S[k], tok('line'))} key={S[k]} onInput={e => step(pick(e.target.value))} />
     </>
   )
 }
 
-export default function FolderDesigner({ design, name, count, onChange }) {
+export default function FolderDesigner({ design, name, count, onChange, children }) {
   const { PATS, PRE, COLORS, norm, fgFor } = F()
   const start = useRef(norm(design)).current
   const [S, setS] = useState(() => ({ ...start }))  // what the big folder shows
@@ -51,20 +54,20 @@ export default function FolderDesigner({ design, name, count, onChange }) {
 
   return (
     <div className="fc-wrap">
-      <div className="fc-prev">
+      <div className="fc-left"><div className="fc-prev">
         <div className="fc-big" dangerouslySetInnerHTML={{ __html: F().svg(S) }}></div>
         <div className="fc-lbl">{name != null ? String(name) : ''}{count != null && count !== '' && <>{' '}<span className="fc-cnt">{String(count)}</span></>}</div>
         <div className="fc-bar">
           <div className="fc-szrow" style={{ display: P && P[1] && !P[3] ? '' : 'none' }}>
             <span className="fc-szl">Size</span>
-            <input ref={scale} type="range" aria-label="Folder size" min={50} max={200} step={5} value={S.sc || 100} onChange={e => step({ ...live.current, sc: +e.target.value })} />
+            <input ref={scale} type="range" aria-label="Folder size" min={50} max={200} step={5} style={{ '--at': ((S.sc || 100) - 50) / 1.5 + '%' }} value={S.sc || 100} onChange={e => step({ ...live.current, sc: +e.target.value })} />
           </div>
           <div className="fc-btns">
-            <button className="fc-btn" type="button" onClick={shuffle}>Surprise me</button>
-            <button className="fc-btn" type="button" onClick={() => set({ ...start })}>Reset</button>
+            <Button kind="plain" onClick={shuffle}>Surprise me</Button>
+            <Button kind="plain" onClick={() => set({ ...start })}>Reset</Button>
           </div>
         </div>
-      </div>
+      </div>{children}</div>
       <div className="fc-right">
         <div className="fc-sec"><h6 className="fc-h">Background</h6><div className="fc-sw"><Swatches k="bg" S={L} set={set} step={step} end={end} /></div></div>
         <div className="fc-sec"><h6 className="fc-h">Pattern</h6><div className="fc-pats">

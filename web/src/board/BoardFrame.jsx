@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import { L } from '../core/start.js'
+import { IconButton } from '../ui/ui.jsx'
 
 // A board's frame: the canvas area, the bar with Back, the name and Details, and the slot for the tools.
 // Same as the old renderBoard. The drawing engine itself (moving things, pen, connectors, undo, zoom) is
@@ -16,9 +17,9 @@ function BoardFrame({ id }) {
     <>
       <div className="board" id="board"></div>
       <div className="boardbar">
-        <button className="chip" id="bback" aria-label="Back" onClick={() => window.BoardApp.back()}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 5-7 7 7 7" /></svg></button>
+        <IconButton icon="chevron-left" id="bback" label="Back" onClick={() => window.BoardApp.back()} />
         <span className="bt" id="btitle" contentEditable="plaintext-only" suppressContentEditableWarning onBlur={blur} onKeyDown={key}>{it.title || ''}</span>
-        <button className="chip" id="bdetails" aria-label="Details" onClick={() => X.openPanel(id)}>…</button>
+        <IconButton icon="ellipsis" id="bdetails" label="Details" onClick={() => X.openPanel(id)} />
       </div>
       <div className="toolbar"></div>
     </>

@@ -1,4 +1,7 @@
 import { L } from '../core/start.js'
+import { idFrom, isRem, prefRem, remById, saveRem } from '../rem/data.js'
+import { listByKey, moveTask, OWN } from '../lists/data.js'
+import { moveToList } from '../common/ItemMenu.jsx'
 import { showPop } from './pageHandlers.js'
 
 // Clicks, typing and dragging in the middle area and the filter row. These listen on the two shared
@@ -8,11 +11,25 @@ export function attachHandlers() {
 
   /* tasks dragged into a list, between lists, or back out */
   let dragTask = null
-  const dropZone = e => e.target.closest && e.target.closest('[data-droplist]')
+  const dragged = () => (isRem(dragTask) ? remById(dragTask) : L().item(dragTask)) || {}
+  const dropZone = e => {
+    const z = e.target.closest && e.target.closest(isRem(dragTask) ? '[data-dropday],[data-dropremlist],[data-droplist]' : dragged().kind === 'todo' ? '[data-droplist],[data-dropday],[data-dropremlist]' : '[data-droplist],[data-dropday]')
+    // Home's Inbox takes back only what has a day
+    if (z && z.dataset.dropday === '' && !dragged().due) return null
+    return z
+  }
+  // what follows the cursor on Home: a small card with the title, not the whole tile
+  const dragCard = (e, i) => {
+    const d = document.createElement('div'); d.className = 'dragcard'
+    if (i.kind === 'todo') { const t = document.createElement('span'); t.className = 'tcheck'; d.append(t) }
+    d.append(i.title); document.body.append(d)
+    e.dataTransfer.setDragImage(d, 24, d.offsetHeight / 2); setTimeout(() => d.remove())
+  }
   const clearDrop = () => document.querySelectorAll('.dropon').forEach(x => x.classList.remove('dropon'))
   c.addEventListener('dragstart', e => {
-    const el = e.target.closest && e.target.closest('[data-id][draggable="true"]'); if (!el) return
-    dragTask = +el.dataset.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragTask))
+    const el = e.target.closest && e.target.closest('[data-id][draggable="true"],[data-rem][draggable="true"]'); if (!el) return
+    dragTask = el.dataset.rem || +el.dataset.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragTask))
+    if (el.closest('.foc,.tkb')) dragCard(e, dragged())
     setTimeout(() => el.classList.add('dragging'))
   })
   c.addEventListener('dragover', e => {
@@ -23,7 +40,24 @@ export function attachHandlers() {
   c.addEventListener('dragleave', e => { const z = dropZone(e); if (z && !z.contains(e.relatedTarget)) z.classList.remove('dropon') })
   c.addEventListener('drop', async e => {
     const X = L(), z = dropZone(e), id = dragTask; dragTask = null; clearDrop(); if (!z || id == null) return
-    e.preventDefault(); const t = X.item(id), to = z.dataset.droplist ? +z.dataset.droplist : null
+    e.preventDefault()
+    if (isRem(id) && z.dataset.dropremlist) { const r = remById(id), l = listByKey(z.dataset.dropremlist); if (r && l) moveTask(r, l); return }
+    // a reminder into a braindump list; dropped beside the lists in an Area it goes back to its own list
+    if (isRem(id) && z.dataset.droplist !== undefined) {
+      const r = remById(id), l = z.dataset.droplist ? listByKey('i:' + z.dataset.droplist) : z.closest('.tkb') && listByKey(OWN)
+      if (r && l) moveTask(r, l); else if (r) prefRem(id, { list_id: null })
+      return
+    }
+    if (isRem(id)) { const r = remById(id), day = z.dataset.dropday || null; if (r && (r.due || null) !== day) saveRem(id, { due: day }); return }
+    const t = X.item(id)
+    if (z.dataset.dropremlist) { const l = listByKey(z.dataset.dropremlist); if (t && l) moveToList(t, l, { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }); return }
+    // a day in the Home week: give the item that date (the Tasks box, with an empty day, clears it)
+    if (z.dataset.dropday !== undefined) {
+      const day = z.dataset.dropday || null
+      if (t && (t.due || null) !== day) { await X.patch(id, { due: day }); X.renderSide() }
+      X.renderBody(); return
+    }
+    const to = z.dataset.droplist ? +z.dataset.droplist : null
     if (!t || (t.list_id || null) === to) { X.renderBody(); return }
     await X.patch(id, { list_id: to }); X.renderSide(); X.renderBody()
   })
@@ -38,45 +72,50 @@ export function attachHandlers() {
     const b = e.target.closest('[data-chip]'); if (!b) return
     const k = b.dataset.chip, f = S.f
     if (k === 'select') { S.selMode ? X.exitSelect() : X.enterSelect(); return }
-    let opts = []
-    if (k === 'area') X.areaRows().forEach(({ a, d }) => opts.push([String(a.id), '  '.repeat(d) + a.name]))
-    if (k === 'kind') opts = X.KINDS.map(x => [x, X.KIND_NAME[x]])
-    if (k === 'horizon') opts = S.horizons.map(h => [String(h.id), h.name])
-    if (k === 'tag') opts = S.tags.map(t => [t.name, t.name])
-    if (k === 'date') opts = [['week', 'This week'], ['month', 'This month'], ['year', 'This year'], ...X.yearsInUse().map(y => ['y:' + y, String(y)])]
     if (k === 'sort') { showPop(b, [['newest', 'Newest first'], ['oldest', 'Oldest first']], S.sort, val => { S.sort = val; X.render() }); return }
-    showPop(b, [['', 'Any'], ...opts], f[k] == null ? '' : String(f[k]), val => {
-      S.keepNew.clear(); f[k] = val ? (k === 'area' || k === 'horizon' ? +val : val) : null; f.isNew = false; f.label = 'All'; S.mode = 'all'
-      if (k === 'area' && val) f.label = X.areaName(+val)
-      X.render()
+    // the page keeps its name while you filter it; otherwise this is All
+    const page = X.pageIs(), done = () => { S.keepNew.clear(); f.isNew = false; if (!page && !f.imported) f.label = 'All'; S.mode = 'all'; if (f.area && X.inArea()) f.label = X.areaName(f.area); X.render() }
+    if (k === 'clear') {
+      const own = page && (page === 'area' ? { area: f.area, horizon: f.horizon, tag: f.tag } : { [page]: f[page] }) // the pills of an Area stay as they are
+      Object.assign(f, { area: null, kind: null, horizon: null, tag: null, added: null }, own); done(); return
+    }
+    const cur = f[k]
+    showPop(b, [['', 'Any'], ...X.filterOpts(k)], cur == null ? '' : String(cur), val => {
+      f[k] = val ? (k === 'area' || k === 'horizon' ? +val : val) : null
+      done()
     })
   })
 
   /* buttons on the page; these run first so the item underneath doesn't also open */
   c.addEventListener('click', async e => {
+    if (e.target.closest('.mpage')) return // Manage has its own (pageHandlers.js)
     const X = L(), S = X.S
     const pb = e.target.closest('[data-pin]')
-    if (pb) { e.stopPropagation(); const id = +pb.dataset.pin, i = X.item(id); if (i) { await X.patch(id, { pinned: !i.pinned }); X.renderSide(); X.renderBody() } return }
+    if (pb) { e.stopPropagation(); const id = idFrom(pb.dataset.pin), i = X.item(id); if (i) { await X.patch(id, { pinned: !i.pinned }); X.renderSide(); X.renderBody() } return }
     if (e.target.closest('[data-restall]')) { S.restAll = true; X.renderBody(); return }
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset
     const stop = () => { e.stopPropagation(); e.preventDefault() }
     if (d.go === 'tasks') { stop(); X.goTasks(); return }
-    if (d.go === 'all') { stop(); X.leaveBoard(); X.clearFilters(); S.mode = 'all'; S.f.label = 'All items'; X.render(); return }
+    if (d.go === 'all') { stop(); X.goAll(); return }
     if (d.aback !== undefined) { stop(); if (d.aback) { X.clearFilters(); S.mode = 'all'; S.f.area = +d.aback; S.f.label = X.areaName(+d.aback); X.render() } else X.goHome(); return }
     if (d.areaset) { stop(); X.openAreaSet(+d.areaset); return }
     if (d.lexp) { stop(); const id = +d.lexp; S.lexp.has(id) ? S.lexp.delete(id) : S.lexp.add(id); X.renderBody(); return }
     if (d.newlist) { stop(); S.newList = +d.newlist; X.renderBody(); const n = document.getElementById('newlistin'); if (n) n.focus(); return }
     if ('savelist' in d) { stop(); saveNewList(); return }
-    if (d.asub) { stop(); S.f.area = +d.asub; S.f.label = X.areaName(+d.asub); S.f.horizon = null; S.f.tag = null; X.render(); return }
+    if (d.asub) { stop(); S.f.area = +d.asub; S.f.label = X.areaName(+d.asub); S.f.horizon = null; S.f.tag = null; S.f.chap = null; X.render(); return }
     // horizons and tags inside an opened Area narrow that Area
     if (d.ahor) { stop(); S.f.horizon = S.f.horizon === +d.ahor ? null : +d.ahor; X.render(); return }
     if (d.atag) { stop(); S.f.tag = S.f.tag === d.atag ? null : d.atag; X.render(); return }
     if ('showdone' in d) { stop(); S.showDone = !S.showDone; X.renderBody(); return }
     if ('roll' in d) { stop(); X.rollDice(); return }
-    if (d.open) { stop(); X.openItem(+d.open); return }
-    if (d.tick && X.isBored()) {
-      stop(); const t = b.closest('.wtk'), i = X.item(+d.tick); if (!i) return
-      t.classList.add('pop'); if (S.boredPick === i.id) S.boredPick = null
+    if ('putback' in d) { stop(); if (window.__boredBack) window.__boredBack(); return }
+    if (d.open && X.isBored()) { S.boredPick = null; X.renderBody() }
+    if (d.open) { stop(); X.openItem(idFrom(d.open)); return }
+    const bt = d.tick || d.remtick
+    if (bt && X.isBored()) {
+      stop(); const i = X.item(idFrom(bt)); if (!i) return
+      if (S.boredPick) { S.boredPick = null; X.renderBody() }
+      const t = c.querySelector(`.wst[data-key="${i.id}"]`); if (t) t.classList.add('pop')
       setTimeout(() => { X.patch(i.id, { done: true }); X.renderSide(); X.renderBody() }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380)
     }
   }, true)
@@ -122,7 +161,9 @@ export function attachHandlers() {
     const t = e.target.closest('[data-tick]')
     if (t) { const i = X.item(+t.dataset.tick); X.patch(i.id, { done: !i.done }); X.renderBody(); return }
     const dt = e.target.closest('[data-details]')
-    if (dt) { X.openPanel(+dt.dataset.details); return }
+    if (dt) { X.openPanel(idFrom(dt.dataset.details)); return }
+    if (e.target.closest('.iwhen,.ined')) return // the little calendar on a task, a name you edit in its row
+    if (e.target.closest('.addt')) return // typing a task into a list tile
     const card = e.target.closest('[data-id]')
     if (!card) return
     if (S.selMode || e.metaKey || e.ctrlKey || e.shiftKey) { e.preventDefault(); if (!S.selMode) X.enterSelect(); X.pickItem(+card.dataset.id, e.shiftKey); return }

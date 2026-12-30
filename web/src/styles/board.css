@@ -95,7 +95,6 @@
 .toolbar::-webkit-scrollbar{display:none}
 .toolbar button{flex:none;white-space:nowrap;padding:0 var(--space-12)}
 .toolbar button.on{background:var(--soft);color:var(--ink)}
-.boardbar .chip.on{background:var(--soft);color:var(--ink);border-color:var(--line)}
 .boardbar .bt{flex:0 1 auto}
 .zc{position:absolute;left:16px;top:58px;z-index:5;display:flex;align-items:center;gap:var(--space-4);background:var(--card);border:1px solid var(--hair);border-radius:var(--radius-ui);padding:var(--space-4);box-shadow:var(--shadow-card)}
 .zc button{height:var(--size-row);min-width:var(--size-row);padding:0 var(--space-8);border-radius:var(--radius-ui);display:grid;place-items:center;color:var(--ink)}

@@ -54,6 +54,8 @@ const PRE=[
  ['Night stars','#141C4A',[22,22,`<rect width="22" height="22" fill="#1D2B6B"/>${st(5,5,2.4,'#F6D54A')}${st(16,11,2,'#F6D54A')}${st(8,17,1.6,'#F6D54A')}${st(18,2,1.2,'#fff')}`]],
  ['Gold stars','#F08AA8','#F8BFD0',`${st(51,26,7,'#D9B04A')}${st(41,37,4.6,'#D9B04A')}${st(52,41,5.6,'#D9B04A')}`],
 ];
+ // a brand guidebook starts with this one
+PRE.push(['Brand sheet','#6b6b65','#1d1d1b','<rect x="21" y="22" width="13" height="9" fill="#fff"/><rect x="36" y="22" width="7" height="9" fill="#e1afa1"/><rect x="21" y="33" width="7" height="9" fill="#e1afa1"/><rect x="30" y="33" width="13" height="9" fill="#fff"/>']);
 
 const FALLBACK=fam('blue','base');
 const DEFAULTS=[

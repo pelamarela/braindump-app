@@ -1,0 +1,106 @@
+/* Pregled (web/src/pregled): her money, and Oli's food tile. Built 28 Dec 2026 from the approved boards. */
+body.pregledpage :is(#chips,#float){display:none}
+body.pregledpage .top{align-items:center;gap:var(--space-16);padding:var(--space-24) var(--space-24) var(--space-12);border-bottom:0}
+body.pregledpage .content{padding-top:var(--space-12);padding-bottom:var(--space-32)}
+.pg{font:var(--text-body);color:var(--ink)}
+.pg h2{font:var(--text-section-title);margin:0;flex:1}
+.pg b{font-weight:600}
+.pg .mu{color:var(--muted)}
+.pg button:focus-visible,.zbar button:focus-visible,.zfood button:focus-visible,.zchart g:focus-visible{outline:var(--stroke-select) solid var(--ink);outline-offset:var(--stroke-select)}
+.zbar{display:flex;align-items:center;justify-content:flex-end;gap:var(--space-4);flex:1;min-height:var(--size-control);font:var(--text-body);color:var(--ink)}
+.zbar b{font-weight:600}
+.zbar .mu{color:var(--muted)}
+.zmonth{min-width:calc(var(--space-32)*4);text-align:center;font:var(--text-button)}
+.zmiss{font:var(--text-meta);margin-right:var(--space-8)}
+.zbar .ib:disabled{color:var(--faint)!important;cursor:default;background:none!important}
+
+/* tables */
+.zcmp,.zcol{display:flex;flex-direction:column;gap:var(--space-32);min-width:0}
+.z2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-32) calc(var(--space-24)*2);align-items:start}
+.zhead{display:flex;align-items:center;gap:var(--space-16);min-height:var(--size-row);margin:0 0 var(--space-8)}
+.ztab{width:100%;border-collapse:collapse;font:var(--text-body)}
+.ztab th{font:var(--text-meta);color:var(--muted);text-align:left;padding:0 0 var(--space-8);vertical-align:top;white-space:nowrap}
+.ztab td{height:36px;padding:2px 0;border-top:var(--stroke-line) solid var(--hair);box-sizing:border-box}
+.ztab :is(th,td)+:is(th,td){padding-left:var(--space-16)}
+.ztab .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ztab .ztot td{font-weight:600;border-top-color:var(--ink)}
+.ztab .zcut td{color:var(--muted)}
+.ztab .zcut .s{text-decoration:line-through}
+.zkey{display:inline-block;width:var(--space-12);height:var(--space-12);border-radius:var(--space-4);margin-right:var(--space-8);vertical-align:-1px}
+.zkey.dot{width:10px;height:10px;border-radius:var(--radius-round);background:var(--ink)}
+.zedit{font:inherit;color:inherit;text-align:inherit;text-decoration:inherit}
+.zedit:hover{text-decoration:underline;text-underline-offset:3px}
+
+.zin.n{width:96px}
+.zttl{font:var(--text-page-title);margin:0}
+.zsay{font:var(--text-body);margin:var(--space-4) 0 0}
+.znote{font:var(--text-meta);margin:0}
+.zmsg{display:flex;align-items:center;gap:var(--space-8);margin:0 0 var(--space-16)}
+
+/* Pregled: a panel for each topic, so a table and its graph read as one; columns line up from panel to panel */
+.ztopics{display:flex;flex-direction:column;gap:var(--space-16)}
+.ztopic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 calc(var(--space-24)*2);align-items:start;padding:var(--space-16) var(--space-24) var(--space-24);border-radius:var(--radius-row);background:var(--soft)}
+.ztopic .zhead{grid-column:1/-1}
+.ztopic .ztab{table-layout:fixed}
+.ztopic .ztab th:first-child{width:34%}
+.ztopic .ztab td{height:var(--size-row);border-top-color:var(--line)}
+.ztopic .ztab .ztot td{border-top-color:var(--ink)}
+.ztopic .ztot+tr td{border-top-color:var(--ink)}
+.ztopic .zgrid{stroke:var(--line)}
+@media (max-width:1320px){.ztopic{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:0 var(--space-24)}.ztopic .ztab :is(th,td)+:is(th,td){padding-left:var(--space-8)}.ztopic .ztab th:first-child{width:31%}}
+
+/* columns by month */
+.zchart{position:relative}
+.zchart svg{display:block;overflow:visible}
+.zchart text{font:var(--text-small);fill:var(--muted);font-variant-numeric:tabular-nums}
+.zchart g{outline:0}
+.zgrid{stroke:var(--hair)}
+.zdot{fill:var(--ink);stroke:var(--card);stroke-width:2}
+.ztip{position:absolute;z-index:2;top:0;width:256px;box-sizing:border-box;padding:var(--space-12) var(--space-16);background:var(--card);border-radius:var(--radius-row);box-shadow:var(--shadow-pop);font:var(--text-meta);pointer-events:none}
+.ztip div{display:flex;justify-content:space-between;gap:var(--space-8);font-variant-numeric:tabular-nums}
+.ztip .zall{margin-top:var(--space-4);font-weight:600}
+
+/* Poraba: tiles on the left, the chosen one on the right in its own colour; both run to the bottom of the window */
+.pg.full{display:flex;flex-direction:column;height:100%;min-height:640px}
+.pg.full>*{flex:none}
+.pg.full>.zpor{flex:1;min-height:0}
+.zpor{display:grid;grid-template-columns:minmax(320px,440px) minmax(0,1fr);gap:var(--space-24)}
+.zmap{position:relative;min-height:0}
+.zmap button{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:var(--space-4);padding:var(--space-12);border-radius:var(--radius-row);overflow:hidden;text-align:left;font:var(--text-body)}
+.zmap button b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.zmap button span{min-width:0;max-width:100%;overflow-wrap:break-word}
+.zmap .flat{flex-direction:row;align-items:center;padding:0 var(--space-12)}
+.zmap .flat span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zmap .slim{padding-inline:var(--space-8);font:var(--text-small)}
+.zmap button.on{outline:var(--stroke-select) solid var(--ink);outline-offset:var(--stroke-select)}
+.zright{display:flex;flex-direction:column;gap:var(--space-16);min-width:0;min-height:0}
+.zsel,.zmon{box-sizing:border-box;padding:var(--space-16) var(--space-24) var(--space-24);border-radius:var(--radius-row)}
+.zsel{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--sl)}
+.zsel .zscroll{overflow-y:auto;min-height:0}
+.zsel :is(th,.mu){color:var(--sd)}
+.zsel td{border-top-color:color-mix(in srgb,var(--sd) 18%,transparent)}
+.zsel th{position:sticky;top:0;background:var(--sl)}
+.zmon{flex:none;background:var(--soft)}
+.zmon td{border-top-color:var(--line)}
+.zmon .ztot td{border-top-color:var(--ink)}
+.zpay{font:inherit;color:inherit;text-align:left;overflow-wrap:anywhere}
+.zpay:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* Oli's food: what is left and when to order */
+.zfood{box-sizing:border-box;padding:var(--space-12) var(--space-16);border-radius:var(--radius-row);background:var(--blue-light);color:var(--ink)}
+.zfood.alone{width:213px;margin-bottom:var(--space-16)}
+.zfood header{display:flex;align-items:center;min-height:20px}
+.zfood h3{flex:1;margin:0;font:400 var(--fs-card-title)/20px var(--font-display)}
+.zfood .ib{margin:-6px calc(var(--space-8)*-1) -6px 0}
+.zfood .ib:is(:hover,:focus-visible){background:var(--card)!important}
+.zfood ul{display:flex;flex-direction:column;gap:var(--space-4);list-style:none;margin:var(--space-8) 0 0;padding:0}
+.zfood li{position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;height:var(--size-pill);padding:0 10px 0 var(--space-8);border-radius:var(--radius-round);overflow:hidden;background:var(--card);font:var(--text-meta)}
+.zfood li>i{position:absolute;inset:0 auto 0 0;background:var(--blue-base)}
+.zfood li>:not(i){position:relative}
+.zfood b{font-weight:600;font-variant-numeric:tabular-nums}
+.zfood li.by{padding-left:10px;background:var(--blue-dark);color:var(--card)}
+
+.zlog{width:360px;max-width:80vw;padding:var(--space-8) var(--space-12)}
+.zlog .ztab{font:var(--text-meta)}
+
+.zup{margin-left:var(--space-8)}

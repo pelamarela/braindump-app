@@ -3,9 +3,14 @@ import { flushSync } from 'react-dom'
 import Home from '../home/Home.jsx'
 import Library from '../library/Library.jsx'
 import Tasks from '../tasks/Tasks.jsx'
+import Calendar from '../cal/Calendar.jsx'
 import Bored from '../bored/Bored.jsx'
 import Shop from '../shop/Shop.jsx'
 import Gifts from '../gifts/Gifts.jsx'
+import Notify from '../notify/Notify.jsx'
+import { Manage } from '../extras/Extras.jsx'
+import Brand from '../brand/Brand.jsx'
+import Pregled from '../pregled/Pregled.jsx'
 import Panel from '../panel/Panel.jsx'
 import BoardFrame from '../board/BoardFrame.jsx'
 
@@ -32,9 +37,14 @@ window.__reactContent = {
   home: () => show(Home),
   library: () => show(Library),
   tasks: () => show(Tasks),
+  calendar: () => show(Calendar),
   bored: () => show(Bored),
   shop: () => show(Shop),
   gifts: () => show(Gifts),
+  brand: () => show(Brand),
+  pregled: () => show(Pregled),
+  notify: () => show(Notify),
+  manage: () => show(Manage),
   board: id => {
     off()
     const c = document.getElementById('content')
