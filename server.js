@@ -20,6 +20,7 @@ const capture = require('./lib/capture');
 const brand = require('./lib/brand');
 const pregled = require('./lib/pregled');
 const month = require('./lib/month');
+const work = require('./lib/work');
 const { db, FILES_DIR } = store;
 // The screens are the React build (web/dist, made by `npm --prefix web run build`). The old screens are retired (archive/old-screens).
 const WEB_DIST = path.join(__dirname, 'web', 'dist');
@@ -239,6 +240,7 @@ async function handleApi(req, res, url) {
 
   if (await brand.handle(req, res, url, { send, readBody, readJson, HttpError })) return;
   if (await month.handle(req, res, url, { send, readBody, readJson, HttpError })) return;
+  if (await work.handle(req, res, url, { send })) return;
   if (await pregled.handle(req, res, url, { send, readJson, HttpError })) return;
 
   if (p === '/api/state' && m === 'GET') {

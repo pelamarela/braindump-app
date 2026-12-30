@@ -31,6 +31,7 @@ export function planOf({ from, events, items, calColour = ofCal, itemColour = of
     const day = addDays(from, n), k = keyOf(day)
     events.filter(e => covers(e, k)).sort((x, y) => (fullOn(y, k) ? 1 : 0) - (fullOn(x, k) ? 1 : 0) || x.start - y.start || x.title.localeCompare(y.title))
       .forEach(e => out.push({ key: `e:${e.id}@${e.occ}`, day: k, kind: 'event', title: e.title || 'No name', time: hourOn(e, k), end: fullOn(e, k) ? addDays(day, 1).getTime() : e.end, icon: e.c.icon, color: calColour(e.c.color) }))
+    // work tasks are not in here: the Mac app reads their file itself (scripts/app/workfeed.swift)
     items.filter(i => i.due === k && !i.done).sort((x, y) => (x.kind === 'todo' ? 0 : 1) - (y.kind === 'todo' ? 0 : 1) || x.created_at - y.created_at)
       .forEach(i => { const task = i.kind === 'todo'; out.push({ key: i.rem ? i.id : (task ? 't:' : 'i:') + i.id, day: k, kind: task ? 'task' : 'item', title: i.title || 'No name', time: hour(i) || '', ...(task ? {} : { color: itemColour(i) }) }) })
   }

@@ -25,6 +25,9 @@
 :is(.btn,#ui):disabled{background:var(--hair);border-color:var(--hair);color:var(--faint);box-shadow:none;transform:none;cursor:default}
 :is(.btn,#ui):is(.b-plain,.b-del):disabled{background:var(--card)}
 :is(.btn,#ui).b-text:disabled{background:none;border-color:transparent}
+/* the Filters button: grey while its row is open, and how many filters are on */
+:is(.btn,#ui).b-plain[aria-expanded=true]{background:var(--soft)}
+.btn>b{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:var(--size-tick);height:var(--size-tick);padding:0 var(--space-4);border-radius:var(--radius-round);background:var(--ink);color:var(--card);font-size:var(--fs-caps-label);line-height:1;font-weight:500;font-variant-numeric:tabular-nums}
 .ib:active{background:var(--hair)!important;transform:scale(.94)}
 .ib:disabled{color:var(--faint)!important;background:none!important;transform:none;cursor:default}
 
@@ -153,5 +156,5 @@ input[type=range]:focus-visible{outline:0!important}
 input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
 
 :is(.btn,.fld,.fbox,.chip,.vsw,#ui)[hidden]{display:none!important}
-@media (max-width:860px){:is(.btn,.fld,.fbox,#ui):not(.b-sm,.f-sm,textarea){min-height:var(--size-tap-phone)}}
+@media (max-width:860px){:is(.btn,.fld,.fbox,#ui):not(.b-sm,.f-sm,.ftog,textarea){min-height:var(--size-tap-phone)}}
 @media (prefers-reduced-motion:reduce){.btn,.sw2::after{transition:none}.btn:active,.ib:active{transform:none}}

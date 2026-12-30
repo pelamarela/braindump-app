@@ -1,0 +1,24 @@
+/* Work tasks in the schedule (web/src/work), only for looking */
+.wdot{flex:none;width:var(--space-8);height:var(--space-8);border-radius:var(--radius-round);--wd:var(--red-base);background:var(--wd)}
+.wdot.wait{--wd:var(--blue-dark)}
+.wdot.prog{--wd:var(--yellow-base)}
+.wdot.done{--wd:var(--done)}
+.wtask{display:flex;align-items:flex-start;gap:var(--space-12);box-sizing:border-box;width:100%;min-height:var(--size-row);padding:6px 0;font:var(--text-body);cursor:default}
+.wcase{flex:none;display:grid;place-items:center;width:var(--size-icon);height:20px}
+.wbody{flex:1;min-width:0}
+.wline,.wbody li,.wsubs li{display:flex;align-items:flex-start;gap:var(--space-8)}
+:is(.wline,.wbody li,.wsubs li)>.wdot{margin-top:6px}
+.wnm{flex:1;min-width:0;overflow-wrap:anywhere}
+.wpro{margin-right:var(--space-8);color:var(--muted)}
+.wdn{color:var(--muted);text-decoration:line-through}
+.wbody ul,.wsubs ul{list-style:none;margin:var(--space-4) 0 0;padding:0;display:flex;flex-direction:column;gap:var(--space-4)}
+.wbody ul{padding-left:var(--space-16)}
+.wsubs{align-items:flex-start;padding-top:6px}
+.wsubs ul{flex:1;margin:0}
+.wsubs>.ic{margin-top:2px}
+.kday .wtask{padding:6px var(--space-8)}
+.kli .wtask{align-items:flex-start;min-height:var(--size-control);padding:10px var(--space-16);border-radius:var(--radius-row);box-shadow:inset 0 0 0 var(--stroke-line) var(--hair);background:var(--card)}
+.wchip{width:100%;box-sizing:border-box;text-align:left;cursor:pointer}
+.wchip>.ic{flex:none}
+.wchip .wnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pe.wchip{display:flex;align-items:center;gap:var(--space-4)}

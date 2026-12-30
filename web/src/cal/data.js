@@ -1,6 +1,7 @@
 import { useEffect, useReducer } from 'react'
 import { L } from '../core/start.js'
 import { onRem, remsOn } from '../rem/data.js'
+import { workOn } from '../work/data.js'
 
 // Apple Calendar, as the screens see it. The Mac app answers through window.webkit (scripts/app/calendar.swift);
 // in a normal browser there is no calendar and only tasks and month pictures show.
@@ -117,6 +118,8 @@ export const awayHours = (e, k) => {
 // the hour next to a name: on a later day of a longer event there is none
 export const hourOn = (e, k) => fullOn(e, k) || firstDay(e) !== k ? '' : hm(e.start)
 export const itemsOn = k => shown('tasks') ? [...L().S.items.filter(i => i.due === k && !i.in_import), ...remsOn(k)].sort((x, y) => (x.kind === 'todo' ? 0 : 1) - (y.kind === 'todo' ? 0 : 1) || x.created_at - y.created_at) : []
+// work tasks (work/data.js) follow the same Tasks button
+export const jobsOn = k => shown('tasks') ? workOn(k) : []
 // the key above the views: calendars that have something in the days shown (a hidden one stays, so it can come back)
 export const keyFor = (from, to) => { const a = keyOf(from), z = keyOf(to), on = new Set(cal.events.filter(e => firstDay(e) <= z && lastDay(e) >= a).map(e => e.cal)); return cal.calendars.filter(c => on.has(c.id)) }
 

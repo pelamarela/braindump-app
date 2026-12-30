@@ -3,10 +3,12 @@ import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
 import { Button, Seg } from '../ui/ui.jsx'
 import { idOf, tickOf } from '../rem/data.js'
-import { DAYS, MONTHS, addDays, cal, connect, ask, awayOn, dayOf, eventsOn, flip, hm, hourOn, itemsOn, keyFor, keyOf, mon3, shown, useCal, weekStart, firstDay, fullOn, lastDay, shortName } from './data.js'
+import { DAYS, MONTHS, addDays, cal, connect, ask, awayOn, dayOf, eventsOn, flip, jobsOn, hm, hourOn, itemsOn, keyFor, keyOf, mon3, shown, useCal, weekStart, firstDay, fullOn, lastDay, shortName } from './data.js'
 import { DayCard, EventCard, EventForm, Float, draftOf, newDraft } from './Event.jsx'
 import { Away } from './Away.jsx'
 import Month from './Month.jsx'
+import { WorkChip, WorkRow } from '../work/Work.jsx'
+import { useWork } from '../work/data.js'
 import { Box } from './drawings.jsx'
 
 // The Calendar page: Month (the planner), Week and List, on top of Apple Calendar and the items that have a date.
@@ -98,6 +100,7 @@ function Week({ from, today, sel, ghost, openEvent, addAt }) {
       <div className="kwh kal"><small>All day</small>{days.map(({ k }) => (
         <div key={k} data-dropday={k}>
           {eventsOn(k).filter(e => fullOn(e, k)).map(e => <button key={e.id + e.occ} className="ke" style={{ '--cal': e.c.color }} title={e.title} onClick={x => openEvent(e, x.currentTarget.getBoundingClientRect())}>{e.title}</button>)}
+          {jobsOn(k).map(t => <WorkChip key={t.id} t={t} className="kt" />)}
           {itemsOn(k).map(i => <DayItem key={i.id} i={i} className="kt" />)}
         </div>))}</div>
       <div className="kgr">
@@ -115,18 +118,19 @@ function Week({ from, today, sel, ghost, openEvent, addAt }) {
 /* ---------- List ---------- */
 function List({ from, to, today, openEvent }) {
   const box = useRef(null), X = L(), days = []
-  for (let d = from; d < to; d = addDays(d, 1)) { const k = keyOf(d), ev = eventsOn(k), it = itemsOn(k); if (ev.length || it.length || awayOn(k).length) days.push({ d, k, ev, it }) }
+  for (let d = from; d < to; d = addDays(d, 1)) { const k = keyOf(d), ev = eventsOn(k), it = itemsOn(k), jobs = jobsOn(k); if (ev.length || it.length || jobs.length || awayOn(k).length) days.push({ d, k, ev, it, jobs }) }
   const ready = days.length > 0
   // opens at today; earlier days are above it
   useLayoutEffect(() => { const b = box.current, t = b && [...b.children].find(x => x.dataset.day >= today); if (b) b.scrollTop = t && keyOf(from) <= today ? t.offsetTop - b.offsetTop : 0 }, [from.getTime(), ready])
   const near = k => k === today ? 'Today' : k === keyOf(addDays(dayOf(today), 1)) ? 'Tomorrow' : DAYS[(dayOf(k).getDay() + 6) % 7]
   return (
     <div className="kls" ref={box}>
-      {days.map(({ d, k, ev, it }) => (
+      {days.map(({ d, k, ev, it, jobs }) => (
         <div key={k} className="klr" data-day={k}>
           <div><div className="kdh">{near(k)}<span>{d.getDate()} {mon3(d)}</span></div><Away k={k} open={openEvent} /></div>
           <div className="kli" data-dropday={k}>
             {ev.map(e => <button key={e.id + e.occ} className="kle" style={{ '--cal': e.c.color }} onClick={x => openEvent(e, x.currentTarget.getBoundingClientRect())}><span className="kci"><Ic n={e.c.icon} px={16} /></span><span>{e.title}</span><time>{fullOn(e, k) ? 'All day' : firstDay(e) === lastDay(e) ? `${hm(e.start)} – ${hm(e.end)}` : hourOn(e, k) || (lastDay(e) === k ? 'until ' + hm(e.end) : 'All day')}</time></button>)}
+            {jobs.map(t => <WorkRow key={t.id} t={t} />)}
             {it.map(i => <DayItem key={i.id} i={i} className="kle tk" />)}
           </div>
         </div>
@@ -142,7 +146,7 @@ export default function Calendar() {
   const [view, setV] = useState(() => { try { const v = localStorage.getItem(VIEW); return views.includes(v) ? v : 'Month' } catch { return 'Month' } })
   const [atKey, setAtKey] = useState(S.calAt), [pop, setPop] = useState(null), [editing, setEditing] = useState(false), [ghost, setGhost] = useState(null)
   const d = dayOf(atKey), [from, to] = range(view, d), today = X.todayStr(), head = useRef(null)
-  useCal(from, to)
+  useCal(from, to); useWork()
   const can = cal.access === 'full' && cal.calendars.some(c => c.writable)
   const go = k => { S.calAt = k; setAtKey(k) }
   const step = n => go(keyOf(view === 'Week' ? addDays(d, n * 7) : new Date(d.getFullYear(), d.getMonth() + n, 1)))

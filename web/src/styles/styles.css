@@ -532,7 +532,6 @@ body.selecting .float{display:none}
 /* toolbar: Add is the one strong control; Filters and the view switcher share a row, filters open on demand */
 .fchips{display:contents}
 .ftog{display:none}
-.ftog b{font-weight:500;font-size:var(--fs-caps-label);min-width:17px;height:17px;border-radius:var(--radius-ui);background:var(--ink);color:var(--card);display:inline-grid;place-items:center;padding:0 var(--space-4)}
 @media (max-width:860px){
   .top{flex-wrap:wrap;row-gap:var(--space-12);align-items:center;gap:var(--space-8);padding-right:52px}
   .chiprow{display:contents}

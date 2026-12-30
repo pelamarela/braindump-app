@@ -4,9 +4,10 @@ import { L } from '../core/start.js'
 import { Ic } from '../common/bits.jsx'
 import { Button, FieldBox, Input } from '../ui/ui.jsx'
 import { idOf, tickOf } from '../rem/data.js'
-import { DAYS, MONTHS, addDays, ask, dayOf, eventsOn, hourOn, itemsOn, keyOf } from './data.js'
+import { DAYS, MONTHS, addDays, ask, dayOf, eventsOn, hourOn, itemsOn, jobsOn, keyOf } from './data.js'
 import { sticker } from './sticker.js'
 import { Away } from './Away.jsx'
+import { WorkChip } from '../work/Work.jsx'
 import { Box, DRAW, Pen, penTitle } from './drawings.jsx'
 
 // The planner month: every event in handwriting on its calendar's colour, with its hour, and pictures,
@@ -26,8 +27,8 @@ const Task = ({ i }) => {
 }
 
 function Day({ d, k, out, today, room, style, openEvent, addAt, openDay }) {
-  const ev = eventsOn(k), it = itemsOn(k), n = ev.length + it.length, cut = n > room ? Math.max(0, room - 1) : n
-  const all = [...ev.map(e => <Row key={e.id + e.occ} e={e} k={k} wrap={n < 3 && n * 2 <= room} open={openEvent} />), ...it.map(i => <Task key={'i' + i.id} i={i} />)]
+  const ev = eventsOn(k), it = itemsOn(k), jobs = jobsOn(k), n = ev.length + jobs.length + it.length, cut = n > room ? Math.max(0, room - 1) : n
+  const all = [...ev.map(e => <Row key={e.id + e.occ} e={e} k={k} wrap={n < 3 && n * 2 <= room} open={openEvent} />), ...jobs.map(t => <WorkChip key={'w' + t.id} t={t} className="pe" />), ...it.map(i => <Task key={'i' + i.id} i={i} />)]
   const add = e => { if (addAt && !e.target.closest('button,[data-id],[data-rem]')) addAt(k, 540, e.currentTarget.getBoundingClientRect()) }
   return (
     <div className={'pd' + (out ? ' out' : '') + (today ? ' now' : '')} data-dropday={k} style={style} onClick={add}>
@@ -95,7 +96,7 @@ export default function Month({ first, to, month, today, editing, done, keyRow, 
   const keep = (left, top, w, h) => [clamp(left, -16, Math.max(-16, size.w + 16 - w)), clamp(top, -h / 3, size.h - h / 2)]
   // free: an empty day, else the least busy one, first from today on
   const free = () => {
-    const taken = new Set(live.current.art.map(a => a.date)), l = days.filter(x => x.k.startsWith(month)).map(x => ({ k: x.k, n: eventsOn(x.k).length + itemsOn(x.k).length + (taken.has(x.k) ? 9 : 0) + (x.k < today ? .5 : 0) }))
+    const taken = new Set(live.current.art.map(a => a.date)), l = days.filter(x => x.k.startsWith(month)).map(x => ({ k: x.k, n: eventsOn(x.k).length + itemsOn(x.k).length + jobsOn(x.k).length + (taken.has(x.k) ? 9 : 0) + (x.k < today ? .5 : 0) }))
     return l.reduce((a, b) => b.n < a.n ? b : a).k
   }
   const add = (thing, p) => {

@@ -11,6 +11,8 @@ import { groceries, nameGroceries, keyOf as keyOfList, offHome as listOff, openO
 import { AddTask, ListCard, TaskLine } from '../lists/ListCard.jsx'
 import { hourOf, idOf, rem, tickOf, useRem } from '../rem/data.js'
 import When from '../cal/When.jsx'
+import { WorkRow } from '../work/Work.jsx'
+import { useWork, workOn } from '../work/data.js'
 
 // Home, Focused: what has no day yet on the left (the task list, then the newest items), the week on the right.
 // Drag anything onto a day to give it that date (its `due`); drop it back on the left to clear the date.
@@ -82,6 +84,7 @@ function Week({ off, setOff }) {
   const X = L(), S = X.S, today = X.todayStr(), from = addDays(weekStart(new Date()), off * 7), to = addDays(from, 6)
   const [pop, setPop] = useState(null), openEvent = (e, rect) => setPop({ e, rect })
   const c = useCal(from, addDays(from, 7))
+  useWork()
   const days = DAYS.map((name, n) => { const d = addDays(from, n); return { name, n, d, k: keyOf(d) } })
   const on = new Map(days.map(d => [d.k, []]))
   S.items.forEach(i => { if (i.due && on.has(i.due) && !i.in_import && onHome(X, i)) on.get(i.due).push(i) })
@@ -108,6 +111,7 @@ function Week({ off, setOff }) {
               <div className="wkdt"><DayShape day={n} /><b>{name}</b><span>{d.getDate()}</span><div className="wkaw"><Away k={k} open={openEvent} /></div></div>
               <div className="wkl">
                 {ev.map(e => <WeekEvent key={e.id + e.occ} e={e} k={k} open={openEvent} />)}
+                {workOn(k).map(t => <WorkRow key={t.id} t={t} />)}
                 {it.map(i => <WeekItem key={i.id} i={i} />)}
               </div>
             </div>

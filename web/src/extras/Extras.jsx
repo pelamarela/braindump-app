@@ -20,7 +20,7 @@ export function Chips() {
   const vi = { grid: 'layout-grid', list: 'list' }
   return (
     <>
-      <button className={'chip ftog' + (S.fOpen ? ' on' : '')} data-ftoggle="" aria-label="Filters" aria-expanded={String(!!S.fOpen)}><Ic n="sliders-horizontal" px={14} /><span className="fl">Filters</span>{nAct > 0 && <b>{nAct}</b>}</button>
+      <Button kind="plain" icon="sliders-horizontal" className="ftog" data-ftoggle="" aria-label={nAct ? `Filters, ${nAct} on` : 'Filters'} aria-expanded={!!S.fOpen}><span className="fl">Filters</span>{nAct > 0 && <b>{nAct}</b>}</Button>
       <span className={'fchips' + (S.fOpen ? ' open' : '')}>
         <span className="flab"><Ic n="sliders-horizontal" />Filters</span>
         <FChip k="area" label="Area" val={f.area} txt={X.areaName(f.area)} />
