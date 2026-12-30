@@ -1537,11 +1537,8 @@ body.shoppage .shboard .pill{border-radius:var(--radius-round)}
 .ppill{display:inline-flex;align-items:center;gap:var(--space-8);max-width:100%;min-width:0;height:var(--size-pill);padding:0 var(--space-12) 0 var(--space-8);border-radius:var(--radius-round);background:var(--soft);font-size:var(--fs-meta);color:var(--ink)}
 .ppill:has(>.gav){padding-left:var(--space-4)}
 .ppill:has(>.pstar){padding-left:var(--space-12)}
-/* a pinned item's own icon (side/pinIcon.js) in the colour of its tile */
-.ppill:has(>.pmark){padding-left:0}
-.pmark{flex:none;display:grid;place-items:center;width:var(--size-pill);height:var(--size-pill);border-radius:var(--radius-round);background:var(--cv-bg);color:var(--cv-fg)}
 .ppill:hover{background:var(--hair);color:var(--ink)}
-.ppill .pstar{width:14px;height:14px;flex:none;fill:var(--yellow-base);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.ppill .pstar{width:14px;height:14px;flex:none;fill:var(--yellow-base);stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .ppill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 /* text styles from the design system: Tenor Sans names a place (page titles, section titles, the braindump name) */
 .heading h1,.aht h1,.shh1{font-family:var(--font-display);font-size:var(--fs-page-title);line-height:var(--lh-page-title);font-weight:var(--fw-page-title)}

@@ -1,12 +1,11 @@
+import ART from './pinArt.json'
+
 // Every pinned item has an icon of its own, picked at random from this batch and then kept (on this Mac), so pins can be told
-// apart in the collapsed column. Her rule (30 Dec 2026): never the same icon twice. That is why nothing here is also used by the
-// rest of the side column, the lists (rem/data.js), the events or another page: keep it so when adding one.
-export const BATCH = ['apple', 'banana', 'grape', 'carrot', 'ice-cream-cone', 'donut', 'lollipop', 'popcorn', 'sandwich', 'egg-fried', 'cup-soda',
-  'cat', 'dog', 'squirrel', 'snail', 'bug', 'rat', 'egg', 'flower', 'flower-2', 'tree-pine', 'wheat', 'nut',
-  'flame', 'droplet', 'rainbow', 'tornado', 'waves', 'orbit', 'earth', 'satellite', 'bot', 'brain', 'skull', 'eye',
-  'bike', 'bus', 'tractor', 'ship', 'castle', 'ferris-wheel', 'lighthouse', 'fence', 'sofa', 'bath', 'armchair', 'shower-head',
-  'brush', 'camera', 'clapperboard', 'piano', 'microscope', 'magnet', 'hammer', 'wrench', 'axe', 'sword', 'shield', 'dices',
-  'gamepad-2', 'trophy', 'medal', 'volleyball', 'party-popper', 'wand-sparkles', 'shirt', 'glasses', 'hourglass', 'compass', 'binoculars', 'backpack', 'mailbox', 'megaphone', 'plug']
+// apart in the collapsed column. They are drawn like the star they replace: yellow with a black outline, no circle behind.
+// Her rule (30 Dec 2026): never the same icon twice. That is why nothing in pinArt.json is also used by the rest of the side
+// column, the lists (rem/data.js), the events or another page. The drawings are Lucide's; a new one has to look good filled in.
+export const BATCH = Object.keys(ART)
+export const art = n => ART[n]
 
 const KEY = 'bd-pin-icons'
 let given = null

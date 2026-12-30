@@ -7,8 +7,7 @@ import { Ic } from '../common/bits.jsx'
 import { Av, Pop } from '../gifts/Pop.jsx'
 import { openInTasks } from '../lists/data.js'
 import { IconButton } from '../ui/ui.jsx'
-import { cover } from '../home/Brick.jsx'
-import { pinIcons } from './pinIcon.js'
+import { art, pinIcons } from './pinIcon.js'
 import Tip from './Tip.jsx'
 
 // The left column: pages, pinned items, Areas, Horizons, Tags, Imported, Settings.
@@ -169,7 +168,7 @@ export default function Side() {
           <div className="ppills">
             {pinShow.map(i => (
               <button key={i.id} className="ppill" data-item={i.id} {...tip(i.title)} onClick={() => go({ item: i.id })}>
-                {pinIc.has(i.id) ? <i className={'pmark ' + cover(i)} aria-hidden="true"><Ic n={pinIc.get(i.id)} px={14} /></i>
+                {pinIc.has(i.id) ? <svg className="pstar" viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: art(pinIc.get(i.id)) }} />
                   : <svg className="pstar" viewBox="0 0 24 24" aria-hidden="true"><path d={X.STAR_PATH} /></svg>}<span>{i.title}</span>
               </button>
             ))}
