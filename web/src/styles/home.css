@@ -239,6 +239,9 @@ body.home .content{padding-bottom:0;overflow:hidden}
   .rail .side .labadd{position:static;transform:none;margin:var(--space-4) auto var(--space-8)}
 }
 
+/* the name beside an icon in the collapsed column (side/Tip.jsx) */
+.stip{position:fixed;z-index:var(--z-bulk);transform:translateY(-50%);max-width:280px;margin-left:var(--space-4);padding:var(--space-8) var(--space-12);border-radius:var(--radius-row);background:var(--ink);color:var(--card);font:var(--text-meta);pointer-events:none}
+
 /* narrow windows and phones: one under the other, the page scrolls */
 @media (max-width:860px){
   body.home .content{overflow:auto}

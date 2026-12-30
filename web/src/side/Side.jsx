@@ -9,13 +9,14 @@ import { openInTasks } from '../lists/data.js'
 import { IconButton } from '../ui/ui.jsx'
 import { cover } from '../home/Brick.jsx'
 import { pinIcons } from './pinIcon.js'
+import Tip from './Tip.jsx'
 
 // The left column: pages, pinned items, Areas, Horizons, Tags, Imported, Settings.
 // Same look and behaviour as the old one (layout.js sideRoot); the data still lives in the old scripts' state.
 
 
 const Nv = ({ on, act, icon, label, n, onGo }) => (
-  <button className={'nv ' + (on ? 'on' : '')} data-act={act} title={label} onClick={() => onGo({ act })}>
+  <button className={'nv ' + (on ? 'on' : '')} data-act={act} {...tip(label)} onClick={() => onGo({ act })}>
     <Ic n={icon} />{label}{n != null && <b>{n}</b>}
   </button>
 )
@@ -32,17 +33,22 @@ const horIcon = name => /today/i.test(name) ? 'sun' : /some/i.test(name) ? 'cale
 const RAIL = 'bd-side-rail'
 const setRail = v => { document.body.classList.toggle('rail', v); try { localStorage.setItem(RAIL, v ? '1' : '0') } catch { /* ignore */ } }
 try { document.body.classList.toggle('rail', localStorage.getItem(RAIL) === '1') } catch { /* ignore */ }
+// a narrow window always has the full column
+const wide = matchMedia('(min-width:861px)'), railOn = () => wide.matches && document.body.classList.contains('rail')
+// collapsed: the name shows beside the icon at once (Tip.jsx); open: the usual title
+const tip = name => railOn() ? { 'data-tip': name, 'aria-label': name } : { title: name }
 
 export default function Side() {
   const [, redraw] = useReducer(x => x + 1, 0)
   const [pop, setPop] = useState(null)
-  const rail = document.body.classList.contains('rail')
+  const rail = railOn()
   const closePop = useCallback(() => setPop(null), [])
 
   // the old scripts call renderSide(); it redraws this at once, as before
   useEffect(() => {
     window.__renderSide = () => flushSync(redraw)
-    return () => { delete window.__renderSide }
+    wide.addEventListener('change', redraw)
+    return () => { delete window.__renderSide; wide.removeEventListener('change', redraw) }
   }, [])
 
   const X = L()
@@ -78,10 +84,10 @@ export default function Side() {
   const arRows = []
   for (let ix = 0, skip = null; ix < allRows.length; ix++) {
     const { a, d } = allRows[ix]
-    if (skip != null && d > skip) continue
+    if (rail ? d > 0 : skip != null && d > skip) continue
     skip = null
     arRows.push({ a, d })
-    if (!rail && kidsOf[a.id] && S.areaFold.has(a.id) && !openPath.has(a.id)) skip = d
+    if (kidsOf[a.id] && S.areaFold.has(a.id) && !openPath.has(a.id)) skip = d
   }
   const fold = (e, id) => {
     e.stopPropagation()
@@ -144,16 +150,16 @@ export default function Side() {
     { label: 'Brand guidebook', svg: window.FOLDER.svg({ p: 'pre:Brand sheet' }), act: addBrand },
   ] })
 
-  // collapsed: the same things as icons, so nothing is missing; what needs room to type opens the column first
-  const plus = <IconButton icon="plus" className="labadd" data-addarea="" title="New" label="New Area or brand guidebook" aria-haspopup="menu" onClick={newMenu} />
-  const plusPerson = <IconButton icon="plus" className="labadd" title="Add a person" label="Add a person" onClick={e => { if (rail) setRail(false); S.giftNewPerson = 'side'; foldGifts(e, false) }} />
+  // collapsed: the same things as icons, but Gifts' people and the sub-areas stay folded (she asked, 30 Dec 2026)
+  const plus = <IconButton icon="plus" className="labadd" data-addarea="" {...tip('New')} label="New Area or brand guidebook" aria-haspopup="menu" onClick={newMenu} />
+  const plusPerson = <IconButton icon="plus" className="labadd" {...tip('Add a person')} label="Add a person" onClick={e => { S.giftNewPerson = 'side'; foldGifts(e, false) }} />
   const showTags = () => { setRail(false); redraw(); requestAnimationFrame(() => document.getElementById('sidetags')?.scrollIntoView({ block: 'center' })) }
 
   return (
     <>
       <div className="ltop">
         <button className="brand" data-act="home" onClick={() => go({ act: 'home' })}>braindump</button>
-        <IconButton icon={rail ? 'chevron-right' : 'chevron-left'} className="sbt" title={rail ? 'Show sidebar' : 'Collapse sidebar'} label={rail ? 'Show sidebar' : 'Collapse sidebar'} aria-expanded={!rail} onClick={() => { setRail(!rail); redraw() }} />
+        <IconButton icon={rail ? 'chevron-right' : 'chevron-left'} className="sbt" {...tip(rail ? 'Show sidebar' : 'Collapse sidebar')} label={rail ? 'Show sidebar' : 'Collapse sidebar'} aria-expanded={!rail} onClick={() => { setRail(!rail); redraw() }} />
         <Nv on={!!X.homeView()} act="home" icon="house" label="Home" onGo={go} />
         <Nv on={X.isTasks()} act="tasks" icon="list-checks" label="Tasks" n={openInTasks().length} onGo={go} />
         <Nv on={X.isCal()} act="calendar" icon="calendar" label="Calendar" onGo={go} />
@@ -162,7 +168,7 @@ export default function Side() {
         <div className="blk" aria-label="Pinned">
           <div className="ppills">
             {pinShow.map(i => (
-              <button key={i.id} className="ppill" data-item={i.id} title={i.title} onClick={() => go({ item: i.id })}>
+              <button key={i.id} className="ppill" data-item={i.id} {...tip(i.title)} onClick={() => go({ item: i.id })}>
                 {pinIc.has(i.id) ? <i className={'pmark ' + cover(i)} aria-hidden="true"><Ic n={pinIc.get(i.id)} px={14} /></i>
                   : <svg className="pstar" viewBox="0 0 24 24" aria-hidden="true"><path d={X.STAR_PATH} /></svg>}<span>{i.title}</span>
               </button>
@@ -173,21 +179,21 @@ export default function Side() {
       )}
       <div className="blk areas">
         <div className="lab"><Ic n="folder" />Areas{!rail && plus}</div>
-        <button className={'nv ar ' + (X.isShop() ? 'on' : '')} data-act="shop" title="Shopping" onClick={() => go({ act: 'shop' })}>
+        <button className={'nv ar ' + (X.isShop() ? 'on' : '')} data-act="shop" {...tip('Shopping')} onClick={() => go({ act: 'shop' })}>
           <span className="afm"><Ic n="shopping-bag" /></span><span className="an">Shopping</span>
         </button>
         <div className="gside">
-          <button className={'nv ar ' + (X.isGift() && !S.giftPerson ? 'on' : '')} data-act="gift" title="Gifts" onClick={() => go({ act: 'gift' })}>
+          <button className={'nv ar ' + (X.isGift() && (rail || !S.giftPerson) ? 'on' : '')} data-act="gift" {...tip('Gifts')} onClick={() => go({ act: 'gift' })}>
             <span className="afm"><Ic n="gift" /></span><span className="an">Gifts</span>
             {X.people().length > 0 && <span className="afold" role="button" tabIndex={0} aria-label={S.giftFold ? 'Show people' : 'Hide people'} aria-expanded={!S.giftFold} onClick={foldGifts} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); foldGifts(e) } }}><Ic n={S.giftFold ? 'chevron-right' : 'chevron-down'} px={14} /></span>}
           </button>
           {!rail && plusPerson}
         </div>
-        {(rail || !S.giftFold) && (X.people().length > 0 || S.giftNewPerson === 'side') && (
+        {!rail && !S.giftFold && (X.people().length > 0 || S.giftNewPerson === 'side') && (
           <div className="ppills gpeople" aria-label="People">
             {X.people().map(q => S.giftRenameSide === q.id
               ? <input key={q.id} className="ppill gpin" defaultValue={q.name} aria-label="Name" autoFocus onBlur={e => { const v = e.target.value.trim(); S.giftRenameSide = null; if (v && v !== q.name) X.renamePerson(q.id, v); else redraw() }} onKeyDown={e => { if (e.key === 'Enter') e.target.blur(); if (e.key === 'Escape') { e.target.value = q.name; e.target.blur() } }} />
-              : <button key={q.id} className={'ppill' + (X.isGift() && S.giftPerson === q.id ? ' on' : '')} data-gdrop={'person:' + q.id} title={q.name} onClick={() => X.goGift(q.id)}
+              : <button key={q.id} className={'ppill' + (X.isGift() && S.giftPerson === q.id ? ' on' : '')} data-gdrop={'person:' + q.id} {...tip(q.name)} onClick={() => X.goGift(q.id)}
                   onContextMenu={e => { e.preventDefault(); setPop({ rect: { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }, align: 'left', label: q.name, items: [
                     { label: 'Rename', icon: 'pencil', act: () => { S.giftRenameSide = q.id; redraw() } },
                     { label: 'Delete ' + q.name, icon: 'trash-2', danger: true, act: () => X.deletePerson(q.id) },
@@ -197,9 +203,8 @@ export default function Side() {
             {S.giftNewPerson === 'side' && <input className="ppill gpin" placeholder="Name" aria-label="New person" autoFocus onBlur={e => { const v = e.target.value.trim(); S.giftNewPerson = null; if (v) X.addPerson(v).then(id => id && X.goGift(id)); else redraw() }} onKeyDown={e => { if (e.key === 'Enter') e.target.blur(); if (e.key === 'Escape') { e.target.value = ''; e.target.blur() } }} />}
           </div>
         )}
-        {rail && plusPerson}
         {arRows.map(({ a, d }) => (
-          <button key={a.id} className={'nv ar ' + (d ? 'kid ' : '') + (openA && openA.id === a.id ? 'on' : '')} data-area={a.id} style={{ paddingLeft: 8 + d * 20 }} title={a.name} onClick={() => go({ area: a.id })}>
+          <button key={a.id} className={'nv ar ' + (d ? 'kid ' : '') + (openA && (rail ? X.topAreaOf(openA.id) : openA).id === a.id ? 'on' : '')} data-area={a.id} style={{ paddingLeft: 8 + d * 20 }} {...tip(a.name)} onClick={() => go({ area: a.id })}>
             <span className="afm" dangerouslySetInnerHTML={{ __html: X.folderSVG(a) }}></span><span className="an">{a.name}</span>
             {kidsOf[a.id] && <span className="afold" role="button" tabIndex={0} aria-label={S.areaFold.has(a.id) ? 'Show sub-areas' : 'Hide sub-areas'} aria-expanded={!S.areaFold.has(a.id)} onClick={e => fold(e, a.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fold(e, a.id) } }}><Ic n={S.areaFold.has(a.id) ? 'chevron-right' : 'chevron-down'} px={14} /></span>}
             {!a.kind && <b>{cnt[a.id] || 0}</b>}
@@ -211,14 +216,14 @@ export default function Side() {
       <div className="blk">
         <div className="lab"><Ic n="clock" />Horizons</div>
         {S.horizons.map(h => (
-          <button key={h.id} title={h.name} className={'nv ' + (f.horizon === h.id && !f.area ? 'on' : '')} data-hor={h.id} onClick={() => go({ hor: h.id })}>
+          <button key={h.id} {...tip(h.name)} className={'nv ' + (f.horizon === h.id && !f.area ? 'on' : '')} data-hor={h.id} onClick={() => go({ hor: h.id })}>
             <Ic n={horIcon(h.name)} />{h.name}
           </button>
         ))}
       </div>
       <div className="blk">
         <div className="lab" id="sidetags"><Ic n="tag" />Tags</div>
-        {rail && <button className="nv" title="Tags" onClick={showTags}><Ic n="tag" />Tags</button>}
+        {rail && <button className="nv" {...tip('Tags')} onClick={showTags}><Ic n="tag" />Tags</button>}
         <div className="pills">
           {tagShow.map(t => (
             <button key={t} className={`pill ${X.tagClass(t)}${f.tag === t ? ' on' : ''}`} data-tag={t} onClick={() => go({ tag: t })}>
@@ -236,8 +241,9 @@ export default function Side() {
           ))}
         </div>
       )}
-      <button className={'mng' + (X.isSettings() ? ' on' : '')} title="Settings" data-act="settings" onClick={() => go({ act: 'settings' })}><Ic n="settings" />Settings</button>
+      <button className={'mng' + (X.isSettings() ? ' on' : '')} {...tip('Settings')} data-act="settings" onClick={() => go({ act: 'settings' })}><Ic n="settings" />Settings</button>
       <Pop pop={pop} close={closePop} />
+      {rail && <Tip />}
     </>
   )
 }
