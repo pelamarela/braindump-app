@@ -105,7 +105,7 @@ function areaHead(a) {
   <div class="ahead2"><span class="afh">${folderSVG(a)}</span><div class="aht"><h1>${__late.esc(a.name)}</h1><p>${cnt[a.id] || 0} items</p>
     <div class="achips">${hz.map(([h, n]) => `<button class="ach2 ${f.horizon === h.id ? 'on' : ''}" data-ahor="${h.id}">${ic(/today/i.test(h.name) ? 'sun' : /some/i.test(h.name) ? 'calendar-days' : 'clock', 13)}${__late.esc(h.name)} <em>${n}</em></button>`).join('')}${tagList.map(t => `<button class="pill ${tagClass(t)}${f.tag === t ? ' on' : ''}" data-atag="${__late.esc(t)}">${__late.esc(t)}</button>`).join('')}</div>
     ${kidsList.length ? `<div class="asubs">${kidsList.map(k => `<button data-asub="${k.id}">${ic('folder', 14)}${__late.esc(k.name)}<span>${cnt[k.id] || 0}</span></button>`).join('')}</div>` : ''}</div>
-    <div class="aacts"><button class="btn b-plain b-sm aset2" data-newlist="${a.id}" aria-label="New list">${ic('plus', 14)}New list</button><button class="btn b-plain b-sm aset2" data-areaset="${a.id}" aria-label="Area settings">${ic('settings', 14)}Area settings</button></div></div>`;
+    <div class="aacts"><button class="btn b-plain aset2" data-newlist="${a.id}" aria-label="New list">${ic('plus', 14)}New list</button><button class="btn b-plain aset2" data-areaset="${a.id}" aria-label="Area settings">${ic('settings', 14)}Area settings</button></div></div>`;
 }
 const clearFilters = () => { Object.assign(__late.S.f, { q: '', area: null, horizon: null, tag: null, kind: null, date: null, added: null, isNew: false, imported: false, label: 'All', chap: null }); __late.S.ask = null; __late.S.searchIds = null; document.getElementById('q').value = ''; window.__search.close(); };
 function goHome() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'home'; __late.S.view = 'grid'; __late.render(); }
@@ -203,7 +203,7 @@ function mosaicHTML(items) {
   const cut = __late.S.restAll ? rest : rest.slice(0, 120);
   let h = '';
   if (pins.length) h += `<div class="mas">${pins.map(miniTile).join('')}</div>`;
-  if (rest.length) h += `${pins.length ? '<div class="divline"></div>' : ''}<div class="mas">${cut.map(miniTile).join('')}</div>${rest.length > cut.length ? `<button class="btn b-plain b-sm showall" data-restall>Show all ${rest.length}</button>` : ''}`;
+  if (rest.length) h += `${pins.length ? '<div class="divline"></div>' : ''}<div class="mas">${cut.map(miniTile).join('')}</div>${rest.length > cut.length ? `<button class="btn b-plain showall" data-restall>Show all ${rest.length}</button>` : ''}`;
   return h;
 }
 const MAS_W = 200, MAS_GAP = 14;

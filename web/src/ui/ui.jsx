@@ -5,8 +5,9 @@ import { Ic } from '../common/bits.jsx'
 // uses the same classes. A dropdown is a plain <select className="fld">: ui/SelectHost.jsx opens braindump's own list.
 const cx = (...a) => a.filter(Boolean).join(' ')
 
+// One height for everything that stands on its own: 40. 'sm' (32) only inside a floating bar, another control or a list row.
 // kind: none = main (black), 'plain', 'del', 'sure' (the second click before deleting), 'text'. size: 'sm' 32, none 40, 'lg' 48
-// n: a number after the text, with the same gaps and sides as without it; the icon always stays. hold: the longest text the button can show, whenever its text changes:
+// n: a number after the text, the icon always stays and keeps its place. hold: the longest text the button can show, whenever its text changes:
 // the button is always that wide, with what it shows now in the middle. So a button never changes its size.
 const Held = ({ hold, inside }) => hold ? <span className="hold"><span>{inside[0]}</span><span aria-hidden="true">{inside[1]}</span></span> : inside[0]
 export const Button = ({ kind, size, icon, menu, n, hold, className, children, type = 'button', ...p }) => {

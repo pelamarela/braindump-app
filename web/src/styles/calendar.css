@@ -17,7 +17,7 @@ body.calpage .content{padding-bottom:0}
 
 /* the calendars, to show or hide each one */
 .kch{position:relative;display:flex;gap:var(--space-8);margin-bottom:var(--space-16)}
-.kch button{position:relative;display:inline-flex;align-items:center;gap:var(--space-8);height:var(--size-row);padding:0 var(--space-12);border:var(--stroke-line) solid var(--line);border-radius:var(--radius-ui);font:var(--text-meta);color:var(--ink)}
+.kch button{position:relative;display:inline-flex;align-items:center;gap:var(--space-8);height:var(--size-control);padding:0 var(--space-16);border:var(--stroke-line) solid var(--line);border-radius:var(--radius-ui);font:var(--text-meta);color:var(--ink)}
 .kch button{flex:none;white-space:nowrap}
 .kch .kout{position:absolute;visibility:hidden}
 .koff{color:var(--muted);text-decoration:line-through}.koff .kci{color:var(--faint)}

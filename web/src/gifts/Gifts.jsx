@@ -214,7 +214,7 @@ export default function Gifts() {
         ))}
         {waiting.length > 0 && <section className="gsec"><h2>No occasion yet</h2><div className="gtiles">{waiting.map(q => <Tile key={q.id} q={q} />)}</div></section>}
         {over.length > 0 && <section className="gsec">
-          <Button kind="text" size="sm" className="gover" hold={<>Show completed<em>{over.length}</em></>} aria-expanded={!!S.giftOver} onClick={() => { S.giftOver = !S.giftOver; again(n => n + 1) }}>{S.giftOver ? 'Hide completed' : 'Show completed'}<em>{over.length}</em></Button>
+          <Button kind="text" className="gover" hold={<>Show completed<em>{over.length}</em></>} aria-expanded={!!S.giftOver} onClick={() => { S.giftOver = !S.giftOver; again(n => n + 1) }}>{S.giftOver ? 'Hide completed' : 'Show completed'}<em>{over.length}</em></Button>
           {S.giftOver && <div className="gtiles">{over.sort((a, b) => (b.month || '').localeCompare(a.month || '') || byName(a, b)).map(o => <Tile key={o.id} o={o} done />)}</div>}
         </section>}
         {!X.people().length && <p className="gnone">Nothing here</p>}

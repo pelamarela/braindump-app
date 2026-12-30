@@ -87,7 +87,7 @@ export default function Tasks() {
       <section className="tkr" aria-label={l ? l.name : 'All'}>
         <header>
           <h2>{l ? l.name : 'All'}</h2><span>{`${open.length} open`}</span>
-          {done.length > 0 && <Button kind="text" size="sm" className="tksd" hold="Show done" data-showdone="" aria-pressed={!!S.showDone}>{S.showDone ? 'Hide done' : 'Show done'}</Button>}
+          {done.length > 0 && <Button kind="text" className="tksd" hold="Show done" data-showdone="" aria-pressed={!!S.showDone}>{S.showDone ? 'Hide done' : 'Show done'}</Button>}
           {l && <IconButton icon="ellipsis" title="List settings" label="List settings" aria-haspopup="menu" onClick={e => { const r = e.currentTarget.getBoundingClientRect(); openListMenu(l.key, { left: r.left, right: r.right, top: r.top, bottom: r.bottom }) }} />}
         </header>
         <div className="tkin2" key={l ? l.key : 'all'}>

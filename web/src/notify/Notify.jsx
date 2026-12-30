@@ -8,7 +8,7 @@ import { HOURS, KINDS, LATER, SOUNDS, allLists, allow, change, flipIn, ntf, onNt
 // Every change is saved at once. The banners themselves are macOS's own (scripts/app/notify.swift).
 
 const Pick = ({ label, v, list, set, off }) => (
-  <span className="nsel"><Select size="sm" disabled={off} value={v} aria-label={label} onChange={e => set(e.target.value)}>{list.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</Select></span>
+  <span className="nsel"><Select disabled={off} value={v} aria-label={label} onChange={e => set(e.target.value)}>{list.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</Select></span>
 )
 // it keeps its width when switched (she asked, 28 Dec 2026): a plus holds the tick's place
 const Cal = ({ on, name, off, flip }) => <Chip on={on} disabled={off} flip={flip}>{!on && <Ic n="plus" px={16} />}{name}</Chip>

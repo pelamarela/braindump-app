@@ -115,7 +115,7 @@ export default function Add({ api }) {
       <div className="modal qf" role="dialog" aria-modal="true" aria-label="Add">
         <div className="qhead">
           <div className="kindrow" id="addKind">{[['note', 'Note'], ['todo', 'To-do'], ['board', 'Board'], ['artifact', 'Artifact']].map(([k, t]) => <Chip key={k} on={kind === k} data-k={k} flip={() => pickKind(k)}>{t}</Chip>)}</div>
-          <Button kind="plain" size="sm" icon="maximize-2" id="addFull" onClick={() => { full.current = true; save() }}>Open full</Button>
+          <Button kind="plain" icon="maximize-2" id="addFull" onClick={() => { full.current = true; save() }}>Open full</Button>
           <IconButton id="addCancel" label="Close" onClick={close}><X_ /></IconButton>
         </div>
         <input id="addTitle" ref={title} className="addtitle" placeholder="Title" aria-label="Title" autoComplete="off" hidden={kind !== 'note'} onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); if (e.metaKey || e.ctrlKey) save(); else ed.current.focus() } }} />
@@ -127,14 +127,14 @@ export default function Add({ api }) {
         {bad && <p className="addbad" role="alert">This is not a Claude artifact link</p>}
         <div className="qfoot">
           <div className="addmeta" id="addMeta">
-            <FieldBox tags size="sm" className="addareas" role="group" aria-label="Areas">
+            <FieldBox tags className="addareas" role="group" aria-label="Areas">
               <span className="alab">Area</span>
               <span id="addAreaPills" onClick={e => { const b = e.target.closest('[data-arm]'); if (b) { setA(areasNow.current.filter(a => a !== +b.dataset.arm)); area.current.focus() } }}>{ready && <AddPills areas={areas} />}</span>
               <select id="addArea" data-find="Area" ref={area} aria-label="Add an Area" value="" onChange={e => { if (e.target.value) setA([...areasNow.current, +e.target.value]); area.current.focus() }}>{ready && <AddAreaOptions areas={areas} />}</select>
             </FieldBox>
-            <FieldBox size="sm">Horizon<select id="addHor" ref={hor}>{ready && <HorizonOptions />}</select></FieldBox>
-            <FieldBox size="sm" id="addDueWrap" hidden={kind !== 'todo'}>Due<input type="date" id="addDue" ref={due} /></FieldBox>
-            <FieldBox tags size="sm" className="addareas addtags" role="group" aria-label="Tags">
+            <FieldBox>Horizon<select id="addHor" ref={hor}>{ready && <HorizonOptions />}</select></FieldBox>
+            <FieldBox id="addDueWrap" hidden={kind !== 'todo'}>Due<input type="date" id="addDue" ref={due} /></FieldBox>
+            <FieldBox tags className="addareas addtags" role="group" aria-label="Tags">
               <span className="alab">Tags</span>
               {ready && tags.map(t => <span key={t} className={'tag pill ' + L().tagClass(t)}>{t}<button type="button" aria-label={'Remove tag ' + t} onClick={() => setTags(tags.filter(x => x !== t))}><Ic n="x" px={14} /></button></span>)}
               {ready && <TagInput key={round} id="addTags" has={tags} add={t => setTags(l => l.includes(t) ? l : [...l, t])} />}

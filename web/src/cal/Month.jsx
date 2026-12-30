@@ -264,7 +264,7 @@ function Tray({ swap, note, fromFile, fromUrl, fromItem, lib, fromLib, dropLib, 
       <div className={'kdz' + (over ? ' on' : '')} onDragOver={() => setOver(true)} onDragLeave={() => setOver(false)} onDrop={() => setOver(false)}>
         <Ic n="upload" px={20} /><b>Drop or paste any picture</b>
         {link == null
-          ? <div><Button kind="plain" size="sm" onClick={() => file.current.click()}>Upload</Button><Button kind="plain" size="sm" onClick={() => setLink('')}>Paste link</Button></div>
+          ? <div><Button kind="plain" onClick={() => file.current.click()}>Upload</Button><Button kind="plain" onClick={() => setLink('')}>Paste link</Button></div>
           : <Input autoFocus value={link} onChange={e => setLink(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') goLink() }} onBlur={() => { if (!link.trim()) setLink(null) }} placeholder="Link, then Enter" aria-label="Link to a picture" autoComplete="off" />}
       </div>
       <input ref={file} type="file" accept="image/*" multiple hidden onChange={e => { [...e.target.files].forEach(f => fromFile(f)); e.target.value = '' }} />
@@ -276,7 +276,7 @@ function Tray({ swap, note, fromFile, fromUrl, fromItem, lib, fromLib, dropLib, 
             <button aria-label="Your picture" onPointerDown={e => pull(e, { img: l.cut || l.file }, p => fromLib(l, p))} onKeyDown={press(() => fromLib(l))}><img alt="" loading="lazy" src={l.cut || l.file} draggable={false} /></button>
             <IconButton icon="x" over className="klx" label="Remove from your pictures" title="Remove from your pictures" onClick={() => dropLib(l)} />
           </div>))}</div>
-        {lib.length > 6 && <Button kind="text" size="sm" className="kall" hold={`Show all ${lib.length}`} onClick={() => setAllLib(!allLib)}>{allLib ? 'Show less' : `Show all ${lib.length}`}</Button>}
+        {lib.length > 6 && <Button kind="text" className="kall" hold={`Show all ${lib.length}`} onClick={() => setAllLib(!allLib)}>{allLib ? 'Show less' : `Show all ${lib.length}`}</Button>}
       </>}
       <h3>From braindump</h3>
       <FieldBox icon="search"><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search" aria-label="Search pictures in braindump" autoComplete="off" /></FieldBox>

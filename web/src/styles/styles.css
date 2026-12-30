@@ -137,7 +137,7 @@ img.ph{aspect-ratio:auto;object-fit:cover;height:auto;min-height:60px;background
 .olink{display:inline-block;margin-top:var(--space-8);color:var(--ink);font-size:var(--fs-meta)}
 .olink:hover{text-decoration:underline}
 
-.heading .btn{height:var(--size-row);padding:0 var(--space-16);margin-left:auto}
+.heading .btn{height:var(--size-control);padding:0 var(--space-16);margin-left:auto}
 .boardbar{position:absolute;left:16px;top:14px;display:flex;gap:var(--space-8);align-items:center;z-index:5;max-width:calc(100% - 32px)}
 .boardbar .bt{font-weight:600;font-size:var(--fs-reading);outline:0;background:var(--card);border:1px solid var(--hair);border-radius:var(--radius-ui);padding:var(--space-4) var(--space-16);min-width:60px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .board{overflow:auto}
@@ -591,9 +591,38 @@ body.selecting .float{display:none}
   .ftog{display:inline-flex;order:1;height:var(--size-control)}
   .seg{order:2;height:var(--size-control);align-items:center}
   #addBtn{order:3;margin-left:auto;height:var(--size-control);padding:0 var(--space-24)}
-  .fchips{order:4;flex:1 1 100%;display:none;flex-wrap:wrap;gap:var(--space-8);align-items:center}
+  /* one line: Filters, its dropdowns, Clear. They share the room that is left, each at most 136 wide */
+  .fchips{order:1;flex:1 1 0;min-width:0;display:none;gap:var(--space-8);align-items:center}
   .fchips.open{display:flex}
+  .fslot{order:1;flex:none;display:flex}
+  /* as wide as with a number, what is in it in the middle: every gap in the line is 8 and nothing moves */
+  .fslot .ftog{width:119px}
+  .fslot:has(+.fchips.open){margin-right:calc(var(--space-4) * -1)}
+  body.homeview .fslot:has(+.fchips.open){margin-right:calc(var(--space-8) * -1)}
   .fchips .flab,.fchips .spacer{display:none}
+  #chips .fchips .chip.has-menu{flex:0 1 136px;width:auto;min-width:0}
+  #chips .fchips .btn.fclr{padding:0 var(--space-8);margin-left:calc(var(--space-8) * -1)}
+  #chips .fchips .btn.fclr:is(:hover,:active){background:none;color:var(--muted)}
+  .top{container:bar/inline-size}
+}
+.fpic{display:none}
+@container bar (max-width:1000px){
+  :is(.fchips.open~.fview) .fword{display:none}
+  :is(.fchips.open~.fview) .fpic{display:inline-flex}
+}
+@container bar (max-width:1340px){
+  body.homeview .fchips.open~.fview .fword{display:none}
+  body.homeview .fchips.open~.fview .fpic{display:inline-flex}
+  body.homeview #chips .fchips.open~.fview .btn.has-menu{padding:0 14px}
+  body.homeview .fchips.open~.fview .has-menu .hold>span>.ic{display:none}
+  .vsw:is(.hviews,#ui).hviews>button{padding:0 var(--space-12)}
+  /* every name is readable in full; what room is left goes to the ones with long answers */
+  body.homeview #chips .fchips .chip.has-menu{padding:0 10px 0 12px;gap:var(--space-4);flex:1 1 75px;max-width:136px}
+  body.homeview #chips .fchips .chip.has-menu>.ic:last-child{margin-left:0}
+  body.homeview #chips .fchips .chip.has-menu[data-chip=area]{flex:3 1 75px}
+  body.homeview #chips .fchips .chip.has-menu[data-chip=when]{flex:2 1 84px}
+  body.homeview #chips .fchips .chip.has-menu[data-chip=tag]{flex:3 1 69px}
+  body.homeview #chips .fchips .chip.has-menu[data-chip=added]{flex-basis:88px}
 }
 /* sorting and picking several are not filters: on their own at the end of the bar */
 .fview{order:3;display:flex;gap:var(--space-8);margin-left:auto}

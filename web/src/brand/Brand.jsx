@@ -315,7 +315,7 @@ function Files({ a, b }) {
             {!t.gen && <div><dt>Weight</dt><dd>{kb(t.size)}</dd></div>}
             {t.meta.w && <div><dt>Background</dt><dd>{t.meta.clear ? 'See-through' : 'Filled'}</dd></div>}
             {!t.gen && <div><dt>Used on</dt><dd><Words one value={t.note} hint="Add where" label="Used on" onSave={v => change(a.id, t.id, { note: v })} /></dd></div>}
-            {PLACES.some(p => p[0] === t.section) && <div><dt>Chapter</dt><dd><Select size="sm" value={t.section} aria-label="Chapter" onChange={e => change(a.id, t.id, { section: e.target.value })}>{PLACES.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</Select></dd></div>}
+            {PLACES.some(p => p[0] === t.section) && <div><dt>Chapter</dt><dd><Select value={t.section} aria-label="Chapter" onChange={e => change(a.id, t.id, { section: e.target.value })}>{PLACES.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</Select></dd></div>}
           </dl>
           <div className="gbacts"><Btn icon="download" onClick={() => download(a.id, q(t))}>Download</Btn>{!t.gen && <Delete n={1} onYes={() => removeThings(a.id, [t.id])} />}</div>
         </aside></div>}

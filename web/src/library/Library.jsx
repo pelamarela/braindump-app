@@ -58,8 +58,8 @@ function AreaHead({ a }) {
           </div>
         </div>
         <div className="aacts">
-          <Button kind="plain" size="sm" icon="plus" className="aset2" data-newlist={a.id} aria-label="New list">New list</Button>
-          <Button kind="plain" size="sm" icon="settings" className="aset2" data-areaset={a.id} aria-label="Area settings">Area settings</Button>
+          <Button kind="plain" icon="plus" className="aset2" data-newlist={a.id} aria-label="New list">New list</Button>
+          <Button kind="plain" icon="settings" className="aset2" data-areaset={a.id} aria-label="Area settings">Area settings</Button>
         </div>
       </div>
     </>
@@ -91,7 +91,7 @@ function AreaFlow({ items, a, canDrag, only }) {
       {cards.length > 0 && !beside && <div className={cards.length === 1 ? 'tllists one' : 'tllists'}>{cards}</div>}
       {only && food && <Food f={food} alone />}
       {!only && (all.length > 0 || food) && <Masonry items={cut} canDrag={canDrag} half={beside} lead={beside ? <div className="mhalf">{cards}</div> : food && <Food f={food} />} />}
-      {all.length > cut.length && <Button kind="plain" size="sm" className="showall" data-restall="">{`Show all ${all.length}`}</Button>}
+      {all.length > cut.length && <Button kind="plain" className="showall" data-restall="">{`Show all ${all.length}`}</Button>}
     </>
   )
 }
@@ -108,7 +108,7 @@ function Mosaic({ items, canDrag, lead }) {
         <>
           {pins.length > 0 && <div className="divline"></div>}
           <Masonry items={cut} canDrag={canDrag} lead={pins.length ? undefined : lead} wide />
-          {rest.length > cut.length && <Button kind="plain" size="sm" className="showall" data-restall="">{`Show all ${rest.length}`}</Button>}
+          {rest.length > cut.length && <Button kind="plain" className="showall" data-restall="">{`Show all ${rest.length}`}</Button>}
         </>
       )}
     </>

@@ -23,10 +23,12 @@
 :is(.btn,#ui).b-sm{height:var(--size-row);padding:0 var(--space-12)}
 :is(.btn,#ui).b-lg{height:var(--size-float);min-width:var(--size-float);padding:0 var(--lg-end,21px) 0 var(--lg-start,19px);box-shadow:var(--shadow-float)}
 :is(.btn,#ui).b-lg>.ic{width:18px!important;height:18px!important}
-/* even space: what starts or ends a pill sits as far from its side as from its top and bottom */
+/* balanced sides, judged by eye, not by equal numbers: a word starts and ends at 16, a light icon starts at 14, an arrow
+   ends at 14, a solid black number ends at 10 (it is heavy and round like the button's own end) */
+:is(.btn,#ui):not(.b-sm,.b-lg):is(:has(>.ic:first-child),:has(>.hold>span>.ic:first-child)){padding-left:14px}
 :is(.btn,.chip,.fbox,.btn>.hold>span)>.ic:first-child,.kch .kci>.ic{margin-left:calc(var(--in,0px) * -1)}
 :is(.btn,#ui).b-lg>.ic:first-child{margin-left:0}
-:is(.btn,#ui):has(>.cnt:last-child){padding-right:17px}
+:is(.btn,#ui):has(>.cnt:last-child){padding-right:10px}
 .hold{display:inline-grid;justify-items:center}.hold>span{display:inline-flex;align-items:center;gap:var(--space-8);white-space:nowrap}.b-text>.hold,.tlink>.hold{justify-items:start}.hold>[aria-hidden]{height:0;overflow:hidden;visibility:hidden}
 :is(.btn,#ui):disabled{background:var(--hair);border-color:var(--hair);color:var(--faint);box-shadow:none;transform:none;cursor:default}
 :is(.btn,#ui):is(.b-plain,.b-del):disabled{background:var(--card)}
@@ -66,6 +68,8 @@ button:is(.fld,#ui){display:flex;align-items:center;justify-content:space-betwee
 /* a field that holds tags grows with them */
 :is(.fbox,#ui).f-tags{flex-wrap:wrap;height:auto;min-height:var(--size-control);padding:7px}
 :is(.fbox,#ui).f-tags.f-sm{min-height:var(--size-row);padding:3px var(--space-4) 3px var(--space-12)}
+/* one that starts with its own word starts like every other field */
+:is(.fbox,#ui).f-tags.addareas{padding-left:var(--space-16)}
 :is(.fbox,#ui).f-tags :is(input,select){flex:1 1 72px;padding-left:var(--space-8)}
 :is(.fbox,#ui).f-tags :is(input,select):first-child{padding-left:9px}
 :is(.fbox,#ui).f-tags.f-sm :is(input,select){padding-left:0}
@@ -83,7 +87,8 @@ button:is(.fld,#ui){display:flex;align-items:center;justify-content:space-betwee
    The arrow's picture looks 2 px wider than it is. So every dropdown ends 2 px earlier than it starts:
    what you see is the same space before the word and after the arrow. --dd-end is that end. */
 :is(.btn,#ui).has-menu{padding-right:calc(var(--space-16) - 2px)}
-:is(.btn,#ui).b-sm.has-menu,.chip:is(.chip,#ui).has-menu{padding-right:calc(var(--space-12) - 2px)}
+:is(.btn,#ui).b-sm.has-menu{padding-right:calc(var(--space-12) - 2px)}
+.chip:is(.chip,#ui).has-menu{padding-right:14px}
 .has-menu:is(*,#ui)>.ic:last-child,.has-menu>.hold>span>.ic:last-child{margin-left:calc(var(--space-4) * -1)}
 select{--dd-end:calc(var(--space-16) - 2px);
   -webkit-appearance:none!important;appearance:none!important;cursor:pointer;text-overflow:ellipsis;
@@ -123,10 +128,10 @@ select[data-open]{background-image:url(/icons/chevron-up.svg)!important}
 .sw2[aria-checked=true]::after{background:var(--card);transform:translateX(15px)}
 .sw2:disabled{border-color:var(--hair);background:var(--hair);cursor:default}
 .sw2:disabled::after{background:var(--faint)}
-/* next to a small dropdown, exactly as tall as it */
-.sw2.s-row{width:52px;height:var(--size-row)}
-.sw2.s-row::after{left:5px;width:20px;height:20px;margin-top:-10px}
-.sw2.s-row[aria-checked=true]::after{transform:translateX(19px)}
+/* next to a dropdown, exactly as tall as it */
+.sw2.s-row{width:64px;height:var(--size-control)}
+.sw2.s-row::after{left:6px;width:26px;height:26px;margin-top:-13px}
+.sw2.s-row[aria-checked=true]::after{transform:translateX(23px)}
 
 /* ---------- tick: 20 alone and on a tile, 16 in a list (she chose, 28 Dec 2026) ---------- */
 .tcheck{border-width:var(--stroke-control)}
@@ -139,15 +144,16 @@ input[type=checkbox]:checked{border-color:var(--ink);background:var(--ink) url(/
 
 /* ---------- chip: chosen is grey with a tick ---------- */
 :where(.chip){display:inline-flex;align-items:center;gap:var(--space-8);flex:none}
-.chip:is(.chip,#ui){box-sizing:border-box;height:var(--size-row);min-height:0;padding:0 var(--space-12);border:var(--stroke-line) solid var(--line);border-radius:var(--radius-round);background:var(--card);color:var(--ink);font:var(--text-body);white-space:nowrap;cursor:pointer}
+.chip:is(.chip,#ui){box-sizing:border-box;height:var(--size-control);min-height:0;padding:0 var(--space-16);border:var(--stroke-line) solid var(--line);border-radius:var(--radius-round);background:var(--card);color:var(--ink);font:var(--text-body);white-space:nowrap;cursor:pointer}
 .chip:is(.chip,#ui):hover{background:var(--soft)}
 .chip:is(.chip,#ui):active{background:var(--hair)}
 .chip:is(.on,[aria-pressed=true],#ui){border-color:var(--soft);background:var(--soft)}
 .chip:is(.on,[aria-pressed=true],#ui):hover{background:var(--hair)}
 .chip:is(.chip,#ui):disabled{border-color:var(--hair);background:var(--card);color:var(--faint);cursor:default}
 /* a tick appears inside the same width: its place is shared out left and right until then */
-.chip:is(.chip,#ui)[aria-pressed=false]:not(.has-menu,:has(>.ic)){padding:0 23.5px}
+.chip:is(.chip,#ui)[aria-pressed=false]:not(.has-menu,:has(>.ic)){padding:0 26.5px}
 /* plus and tick take the same place */
+.chip:is(.chip,#ui):has(>.ic:first-child){padding-left:14px}
 .chip:is(.chip,#ui)>.ic:first-child{margin-left:-1px}
 /* a chip that opens a list: one width, whatever is chosen in it */
 .chip:is(.chip,#ui).has-menu{width:136px}

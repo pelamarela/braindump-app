@@ -10,7 +10,9 @@ import FolderDesigner from './FolderDesigner.jsx'
 // and the lists inside Add. Same as the old renderChips, showPop, renderBulk, renderManage, renderAreaSet
 // and fillAddMeta.
 
-const FChip = ({ k, label, val, txt, off }) => <Chip menu on={!!val} data-chip={k} disabled={off}>{val ? txt : label}</Chip>
+// a word in the bar that becomes an icon when the filters need its room (styles.css, .fword)
+const Word = ({ icon, children }) => <><span className="fword">{children}</span><span className="fpic"><Ic n={icon} px={16} /></span></>
+const FChip = ({ k, label, val, txt, off }) => <Chip menu on={!!val} data-chip={k} disabled={off} title={val ? `${label}: ${txt}` : undefined}>{val ? txt : label}</Chip>
 
 export function Chips() {
   const X = L(), S = X.S, f = S.f
@@ -22,17 +24,17 @@ export function Chips() {
   const nAct = list.filter(x => x[2]).length
   return (
     <>
-      <Button kind="plain" icon="sliders-horizontal" n={nAct} className="ftog" data-ftoggle="" aria-label={nAct ? `Filters, ${nAct} on` : 'Filters'} aria-expanded={!!S.fOpen}><span className="fl">Filters</span></Button>
+      <span className="fslot"><Button kind="plain" icon="sliders-horizontal" n={nAct} className="ftog" data-ftoggle="" aria-label={nAct ? `Filters, ${nAct} on` : 'Filters'} aria-expanded={!!S.fOpen}><span className="fl">Filters</span></Button></span>
       <span className={'fchips' + (S.fOpen ? ' open' : '')}>
         <span className="flab"><Ic n="sliders-horizontal" />Filters</span>
         {list.map(([k, label, v]) => <FChip key={k} k={k} label={label} val={v} txt={v} off={!v && !!S.fOpen && !X.filterOpts(k).length} />)}
-        {nAct > 0 && <Button kind="text" size="sm" data-chip="clear">Clear</Button>}
+        <Button kind="text" className="fclr" data-chip="clear" disabled={!nAct}>Clear</Button>
       </span>
-      {/* everything after Filters sits at the right end, so a number in Filters moves nothing */}
+      {/* sorting, picking and the view sit at the right end; the filters open between, all on one line */}
       <span className="fview">
         <Seg className="seg" label="View" attr="data-v" at={S.view} list={[['grid', 'Grid', 'layout-grid'], ['list', 'List', 'list']]} />
-        {!find && <Button kind="plain" menu hold="Newest" data-chip="sort" aria-label={S.sort === 'oldest' ? 'Sorted by oldest first' : 'Sorted by newest first'}>{S.sort === 'oldest' ? 'Oldest' : 'Newest'}</Button>}
-        <Button kind={S.selMode ? undefined : 'plain'} aria-pressed={!!S.selMode} hold="Select" data-chip="select">{S.selMode ? 'Done' : 'Select'}</Button>
+        {!find && <Button kind="plain" menu hold={<Word icon="arrow-down-wide-narrow">Newest</Word>} data-chip="sort" title={S.sort === 'oldest' ? 'Oldest first' : 'Newest first'} aria-label={S.sort === 'oldest' ? 'Sorted by oldest first' : 'Sorted by newest first'}><Word icon={S.sort === 'oldest' ? 'arrow-up-narrow-wide' : 'arrow-down-wide-narrow'}>{S.sort === 'oldest' ? 'Oldest' : 'Newest'}</Word></Button>}
+        <Button kind={S.selMode ? undefined : 'plain'} aria-pressed={!!S.selMode} aria-label={S.selMode ? 'Done' : 'Select'} title={S.selMode ? 'Done' : 'Select'} hold={<Word icon="list-checks">Select</Word>} data-chip="select"><Word icon={S.selMode ? 'check' : 'list-checks'}>{S.selMode ? 'Done' : 'Select'}</Word></Button>
       </span>
     </>
   )

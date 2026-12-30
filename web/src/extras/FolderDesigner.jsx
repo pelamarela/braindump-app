@@ -63,8 +63,8 @@ export default function FolderDesigner({ design, name, count, onChange, children
             <input ref={scale} type="range" aria-label="Folder size" min={50} max={200} step={5} style={{ '--at': ((S.sc || 100) - 50) / 1.5 + '%' }} value={S.sc || 100} onChange={e => step({ ...live.current, sc: +e.target.value })} />
           </div>
           <div className="fc-btns">
-            <Button kind="plain" size="sm" onClick={shuffle}>Surprise me</Button>
-            <Button kind="plain" size="sm" onClick={() => set({ ...start })}>Reset</Button>
+            <Button kind="plain" onClick={shuffle}>Surprise me</Button>
+            <Button kind="plain" onClick={() => set({ ...start })}>Reset</Button>
           </div>
         </div>
       </div>{children}</div>
