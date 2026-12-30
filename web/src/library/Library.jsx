@@ -10,7 +10,7 @@ import Brick, { Card } from '../home/Brick.jsx'
 import { ListCard, NewListCard } from '../lists/ListCard.jsx'
 import Food from '../pregled/Food.jsx'
 import { usePregled } from '../pregled/data.js'
-import { Button, IconButton } from '../ui/ui.jsx'
+import { Button, Count, IconButton } from '../ui/ui.jsx'
 
 // The Library: All items, an opened Area, a Horizon or Tag, Imported, New, and search results.
 // Same as the old renderBody (the part after Home, Tasks, When bored and Shopping), areaHead,
@@ -49,8 +49,7 @@ function AreaHead({ a }) {
       <div className="ahead2">
         <span className="afh" dangerouslySetInnerHTML={{ __html: X.folderSVG(a) }}></span>
         <div className="aht">
-          <h1>{a.name}</h1>
-          <p>{`${cnt[a.id] || 0} items`}</p>
+          <div className="atl"><h1>{a.name}</h1><Count n={cnt[a.id]} label={`${cnt[a.id]} items`} /></div>
           <div className="achips">
             {hz.map(([h, n]) => <button key={h.id} className={'ach2 ' + (f.horizon === h.id ? 'on' : '')} data-ahor={h.id}><Ic n={horIcon(h.name)} px={13} />{h.name + ' '}<em>{n}</em></button>)}
             {tagList.map(t => <button key={t} className={`pill ${X.tagClass(t)}${f.tag === t ? ' on' : ''}`} data-atag={t}>{t}</button>)}

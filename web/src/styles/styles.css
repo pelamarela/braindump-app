@@ -595,8 +595,7 @@ body.selecting .float{display:none}
   .fchips{order:1;flex:1 1 0;min-width:0;display:none;gap:var(--space-8);align-items:center}
   .fchips.open{display:flex}
   .fslot{order:1;flex:none;display:flex}
-  /* as wide as with a number, what is in it in the middle: every gap in the line is 8 and nothing moves */
-  .fslot .ftog{width:119px}
+  /* Filters keeps its own spacing inside and is as wide as what it shows; every gap in the line is 8 */
   .fslot:has(+.fchips.open){margin-right:calc(var(--space-4) * -1)}
   body.homeview .fslot:has(+.fchips.open){margin-right:calc(var(--space-8) * -1)}
   .fchips .flab,.fchips .spacer{display:none}
@@ -876,13 +875,15 @@ body.taskspage .top,body.calpage .top{display:none}
 .tpage .trow:hover{background:none}
 .tpage .trow .tt{font-weight:500}
 .ahead2{display:flex;align-items:flex-start;gap:var(--space-24);margin:0 0 var(--space-24)}
-.afh{width:116px;flex:none;padding-top:var(--space-4)}
+/* the folder's picture has an empty edge of 1/16 all round: pulled out, so the folder itself starts on the page's left line.
+   Title row 40, gap 16, pills 24: together as tall as the folder */
+.afh{width:116px;flex:none;margin:calc(116px / -16)}
 .afh .fsvg{width:100%;height:auto;display:block}
 .aht{min-width:0;flex:1}
-.aht h1{font-size:var(--fs-page-title);font-weight:600;margin:var(--space-4) 0 var(--space-4)}
-.aht p{margin:0 0 var(--space-12);color:var(--muted)}
+.atl{display:flex;align-items:center;gap:var(--space-12);min-height:var(--size-control);margin:0 0 var(--space-16)}
+.aht h1{font-size:var(--fs-page-title);font-weight:600;margin:0;min-width:0}
 /* the buttons sit beside the name only, so the pills below use the full width */
-@media (min-width:861px){.ahead2{position:relative}.ahead2 .aacts{position:absolute;right:0;top:0}.aht h1,.aht p{padding-right:280px}}
+@media (min-width:861px){.ahead2{position:relative}.ahead2 .aacts{position:absolute;right:0;top:0}.atl{padding-right:280px}}
 .achips{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:center}
 .ach2{white-space:nowrap;display:inline-flex;align-items:center;gap:var(--space-4);font-size:var(--fs-meta);padding:var(--space-4) var(--space-12);border-radius:var(--radius-ui);border:1px solid var(--hair);background:var(--card);color:var(--muted)}
 .ach2.on{border-color:var(--ink);color:var(--ink)}.ach2 em{font-style:normal;color:var(--muted)}
@@ -1066,7 +1067,7 @@ input[type=date]:hover::-webkit-calendar-picker-indicator{opacity:.85}
   .hcols{grid-template-columns:1fr;height:auto;gap:var(--space-24)}
   .hbox{max-height:320px}
   .hrec{overflow:visible;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .ahead2{gap:var(--space-16);position:relative}.afh{width:72px}.aht h1{font-size:var(--fs-page-title)}.aht h1,.aht p{padding-right:92px}.achips{margin-left:calc((72px + var(--space-16)) * -1)}
+  .ahead2{gap:var(--space-16);position:relative}.afh{width:72px;margin:calc(72px / -16)}.aht h1{font-size:var(--fs-page-title)}.atl{padding-right:92px}.achips{margin-left:calc((72px + var(--space-16)) * -1)}
   .aacts{position:absolute;right:0;top:0}
   .aset2{width:40px;height:40px;padding:0;justify-content:center;font-size:0;gap:0}
   #addScrim{padding:0;z-index:60}

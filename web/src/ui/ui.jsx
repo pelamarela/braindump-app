@@ -24,8 +24,8 @@ export const IconButton = ({ icon, label, over, className, children, href, ...p 
 }
 // an underlined word inside text
 export const TextLink = ({ hold, children, ...p }) => <button type="button" className="tlink" {...p}><Held hold={hold} inside={[children, hold]} /></button>
-// how many, white on black, at the end of a button
-export const Count = ({ n }) => n > 0 ? <b className="cnt">{n}</b> : null
+// how many, white on black: at the end of a button or next to a title. label: the same in words, as its tip
+export const Count = ({ n, label }) => n > 0 ? <b className="cnt" role={label ? 'img' : undefined} aria-label={label} title={label}>{n}</b> : null
 // the circle of a task: 16 in a list, 20 alone and on a tile (the place decides)
 export const Tick = ({ done, label, ...p }) => <button type="button" className={cx('tcheck', done && 'done')} aria-label={label} aria-pressed={!!done} {...p} />
 

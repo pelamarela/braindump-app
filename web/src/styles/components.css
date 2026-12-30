@@ -36,8 +36,8 @@
 /* grey while what it opened is open, or while it is chosen */
 :is(.btn,#ui):is(.b-plain[aria-expanded=true],.b-text[aria-pressed=true]:not(.tksd)){background:var(--soft)}
 .btn em{font-style:normal;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
-/* count: how many, white on black */
-.cnt{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:var(--size-tick);height:var(--size-tick);padding:0 var(--space-4);border-radius:var(--radius-round);background:var(--ink);color:var(--card);font-size:var(--fs-caps-label);line-height:1;font-weight:500;font-variant-numeric:tabular-nums}
+/* count: how many, white on black. 6 on both sides of every number: one digit makes a circle, more digits a longer pill */
+.cnt{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:var(--size-tick);height:var(--size-tick);padding:0 6px;border-radius:var(--radius-round);background:var(--ink);color:var(--card);font-size:var(--fs-caps-label);line-height:1;font-weight:500;font-variant-numeric:tabular-nums}
 .ib:active{background:var(--hair)!important;transform:scale(.94)}
 .ib:disabled{color:var(--faint)!important;background:none!important;transform:none;cursor:default}
 
