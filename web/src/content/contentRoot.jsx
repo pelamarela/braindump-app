@@ -7,8 +7,7 @@ import Calendar from '../cal/Calendar.jsx'
 import Bored from '../bored/Bored.jsx'
 import Shop from '../shop/Shop.jsx'
 import Gifts from '../gifts/Gifts.jsx'
-import Notify from '../notify/Notify.jsx'
-import { Manage } from '../extras/Extras.jsx'
+import Settings from '../settings/Settings.jsx'
 import Brand from '../brand/Brand.jsx'
 import Pregled from '../pregled/Pregled.jsx'
 import Panel from '../panel/Panel.jsx'
@@ -43,8 +42,7 @@ window.__reactContent = {
   gifts: () => show(Gifts),
   brand: () => show(Brand),
   pregled: () => show(Pregled),
-  notify: () => show(Notify),
-  manage: () => show(Manage),
+  settings: () => show(Settings),
   board: id => {
     off()
     const c = document.getElementById('content')

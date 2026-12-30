@@ -1,12 +1,11 @@
 import { L } from '../core/start.js'
-import { __late } from '../core/late.js'
 import { allLists, allTasks, keyOf as listKeyOf } from '../lists/data.js'
 import { DAYS, MONTHS, addDays, ask, dayOf, hm, keyOf, mon3, shortName, tidy } from '../cal/data.js'
 import { hourOf, onRem, openRem, remById, saveRem } from '../rem/data.js'
 
 // Notifications: which banner comes when. The page works out the list of coming banners and hands all of it to the Mac app
 // (scripts/app/notify.swift), which gives it to macOS, so banners also come while braindump is closed.
-// The settings (the Notifications page) are kept on this Mac, like the calendars you hide.
+// The settings (the Notifications tab in Settings) are kept on this Mac, like the calendars you hide.
 
 /* ---------- settings ---------- */
 export const SOUNDS = ['Glass', 'Ping', 'Pop', 'Purr', 'Submarine', '']
@@ -177,7 +176,4 @@ async function act({ act: what, key, start, person }) {
   else if (key.startsWith('t:') || key.startsWith('i:')) X.openItem(+id)
 }
 
-/* ---------- the page ---------- */
-export const isNotify = () => { const S = __late.S; return S.mode === 'notify' && !S.f.q.trim() && !S.ask }
-export function goNotify() { const X = __late; X.leaveBoard(); X.closePanel(); X.S.keepNew.clear(); X.clearFilters(); X.S.mode = 'notify'; X.S.view = 'grid'; X.render() }
 export { allLists }

@@ -2,7 +2,7 @@ import Cocoa
 import ServiceManagement
 
 // Opens braindump when you log in, through macOS's own list (System Settings, General, Login Items).
-// macOS remembers it, so it can also be switched off there; the page asks again each time it is shown (web/src/extras/login.js).
+// macOS remembers it, so it can also be switched off there; the page asks again each time it is shown (web/src/settings/login.js).
 enum Login {
     static func ask(_ op: String, _ b: [String: Any], _ reply: @escaping (Any?, String?) -> Void) {
         let me = SMAppService.mainApp

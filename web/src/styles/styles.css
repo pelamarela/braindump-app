@@ -958,7 +958,7 @@ input[type=date].empty::-webkit-datetime-edit{color:var(--faint)}
 input[type=date]::-webkit-datetime-edit-day-field:focus,input[type=date]::-webkit-datetime-edit-month-field:focus,input[type=date]::-webkit-datetime-edit-year-field:focus{background:var(--soft);color:var(--ink);border-radius:var(--radius-row);outline:0}
 input[type=date]::-webkit-calendar-picker-indicator{width:16px;height:16px;padding:0;margin-left:var(--space-8);opacity:.5;cursor:pointer;background:url(/icons/calendar.svg) center/16px no-repeat}
 input[type=date]:hover::-webkit-calendar-picker-indicator{opacity:.85}
-/* a tag has one colour everywhere: pills, the item's tag field, Manage */
+/* a tag has one colour everywhere: pills, the item's tag field, Settings */
 
 .tag.pill small{opacity:.7;margin-left:var(--space-4)}
 .tdot.pill{width:12px;height:12px;padding:0;border-radius:50%;flex:none;margin:0 var(--space-4);background:currentColor!important;opacity:.7}

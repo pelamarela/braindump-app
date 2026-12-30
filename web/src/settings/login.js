@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ask, native } from '../cal/data.js'
 
-// "Open braindump at login" in Manage. macOS keeps the setting (scripts/app/login.swift), nothing is saved here.
+// "Open braindump at login" in Settings, General. macOS keeps the setting (scripts/app/login.swift), nothing is saved here.
 // state: on, off, blocked (switched off in System Settings), none (in a browser), old (an app from before this setting)
 export function useLogin() {
   const [state, setState] = useState(native() ? 'off' : 'none'), [error, setError] = useState('')

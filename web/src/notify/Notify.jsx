@@ -2,9 +2,9 @@ import { useEffect, useReducer } from 'react'
 import { Ic } from '../common/bits.jsx'
 import { Button, Chip, Select, Switch } from '../ui/ui.jsx'
 import { useRem } from '../rem/data.js'
-import { HOURS, KINDS, LATER, SOUNDS, allLists, allow, change, flipIn, ntf, onNtf, openSettings, play, test } from './data.js'
+import { HOURS, KINDS, LATER, SOUNDS, allLists, allow, change, flipIn, ntf, onNtf, openSettings, play } from './data.js'
 
-// The Notifications page: one row for each kind of banner, its calendars or lists under it, then what counts for all of them.
+// The Notifications tab in Settings (web/src/settings/Settings.jsx): one row for each kind of banner, its calendars or lists under it, then what counts for all of them.
 // Every change is saved at once. The banners themselves are macOS's own (scripts/app/notify.swift).
 
 const Pick = ({ label, v, list, set, off }) => (
@@ -43,8 +43,7 @@ export default function Notify() {
     tasks: allLists().map(l => <Cal key={l.key} off={!s.tasks.on} name={l.name} on={!s.offLists.includes(l.key)} flip={() => flipIn('offLists', l.key)} />),
   }
   return (
-    <div className="npage">
-      <header><h1>Notifications</h1><Button kind="plain" disabled={ntf.access !== 'full'} onClick={test}>Send a test</Button></header>
+    <>
       <Access />
       {KINDS.map(({ k, name, icon, shade, when }) => (
         <section key={k} className={live(k) ? '' : 'noff'} aria-label={name}>
@@ -64,6 +63,6 @@ export default function Notify() {
         <Pick off={!s.quiet.on} label="Quiet from" v={s.quiet.from} list={hours} set={v => change('quiet', { from: v })} /><span>to</span>
         <Pick off={!s.quiet.on} label="Quiet until" v={s.quiet.to} list={hours} set={v => change('quiet', { to: v })} />
         <Switch className="s-row" label="Quiet hours" on={s.quiet.on} flip={() => change('quiet', { on: !s.quiet.on })} /></div></section>
-    </div>
+    </>
   )
 }

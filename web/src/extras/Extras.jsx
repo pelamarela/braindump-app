@@ -2,13 +2,12 @@ import TagInput from '../common/TagInput.jsx'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { L } from '../core/start.js'
 import { Ic, AreaMark } from '../common/bits.jsx'
-import { Button, Chip, DeleteButton, FieldBox, IconButton, Input, Labelled, Seg, Select, Switch } from '../ui/ui.jsx'
+import { Button, Chip, DeleteButton, FieldBox, Input, Labelled, Seg, Select, Switch } from '../ui/ui.jsx'
 import { BrandTabs } from '../brand/Brand.jsx'
 import FolderDesigner from './FolderDesigner.jsx'
-import { useLogin } from './login.js'
 
-// The last small parts: filters and view switch, their little menus, pick-several, Manage, Area settings,
-// and the lists inside Add. Same as the old renderChips, showPop, renderBulk, renderManage, renderAreaSet
+// The last small parts: filters and view switch, their little menus, pick-several, Area settings,
+// and the lists inside Add. Same as the old renderChips, showPop, renderBulk, renderAreaSet
 // and fillAddMeta.
 
 // a word in the bar that becomes an icon when the filters need its room (styles.css, .fword)
@@ -43,74 +42,6 @@ export function Chips() {
 }
 
 export const Pop = ({ opts, cur }) => opts.map(([v, t]) => <button key={v} data-val={v}>{t}{cur === v && <span className="tick"><Ic n="check" px={16} /></span>}</button>)
-
-// a name you can type in: it follows the data, but never while you are in the field
-function Name({ v, ...rest }) {
-  const el = useRef(null)
-  useLayoutEffect(() => { if (el.current !== document.activeElement) el.current.value = v }, [v])
-  return <Input size="sm" bare ref={el} defaultValue={v} {...rest} />
-}
-
-const LOGIN_NOTE = { none: 'Open braindump from its icon to change this.', old: 'Quit and reopen braindump to change this.', blocked: 'Your Mac blocks this. Allow braindump in Login Items.' }
-function AtLogin() {
-  const { state, error, flip, openSettings } = useLogin(), note = error || LOGIN_NOTE[state]
-  return (
-    <section>
-      <div className="nrow"><b>Open braindump at login</b>
-        {state === 'blocked' && <Button kind="plain" onClick={openSettings}>Open settings</Button>}
-        <Switch className="s-row" label="Open braindump at login" on={state === 'on'} disabled={state === 'none' || state === 'old'} flip={flip} /></div>
-      {note && <p className="res" role="status">{note}</p>}
-    </section>
-  )
-}
-
-// The Manage page (opens like Notifications). Its clicks and dragging are in content/pageHandlers.js.
-export function Manage() {
-  const X = L(), S = X.S
-  return (
-    <div className="npage mpage">
-      <header><h1>Manage</h1></header>
-      <h2>Areas</h2>
-      {X.areaRows(true).map(({ a, d }) => (
-        <div key={a.id} className={'ed ' + (d ? 'sub' : '')} data-row={a.id} style={d > 1 ? { paddingLeft: 22 * d } : undefined}>
-          <span className="grip" data-grip={a.id} title="Drag to move">⋮⋮</span>
-          <button className="cmark" data-mfold={a.id} title="Folder" aria-label={'Folder for ' + a.name}><AreaMark id={a.id} px={24} /></button>
-          <Name v={a.name} data-an={a.id} aria-label="Area name" />
-          <IconButton icon="pin" className="pinb" data-pin={'area:' + a.id} title="Pin to top of sidebar" label={'Pin ' + a.name} aria-pressed={!!a.pinned} />
-          {!a.kind && <IconButton icon="plus" data-sub={a.id} title="Add sub-area" label={'Add sub-area to ' + a.name} />}
-          <IconButton icon="x" data-rma={a.id} label={'Remove area ' + a.name} />
-        </div>
-      ))}
-      <Button kind="text" className="madd" data-addarea="">Add area</Button><Button kind="text" className="madd" data-sortareas="">Sort A–Z</Button>
-      <h2>Horizons</h2>
-      {S.horizons.map(x => (
-        <div key={x.id} className="ed" data-hrow={x.id}>
-          <span className="grip" data-hgrip={x.id} title="Drag to move">⋮⋮</span>
-          <Name v={x.name} data-hn={x.id} aria-label="Horizon name" />
-          <IconButton icon="pin" className="pinb" data-pin={'hor:' + x.id} title="Pin to top of sidebar" label={'Pin ' + x.name} aria-pressed={!!x.pinned} />
-          <IconButton icon="x" data-rmh={x.id} label={'Remove horizon ' + x.name} />
-        </div>
-      ))}
-      <Button kind="text" className="madd" data-addhor="">Add horizon</Button>
-      <h2>Tags</h2>
-      {S.tags.map(t => (
-        <div key={t.id} className="ed" data-trow={t.id}>
-          <span className="grip" data-tgrip={t.id} title="Drag to move">⋮⋮</span>
-          <span className={'tdot pill ' + X.tagClass(t.name)}></span>
-          <Name v={t.name} data-tn={t.id} aria-label="Tag name" />
-          <IconButton icon="pin" className="pinb" data-pin={'tag:' + t.id} title="Pin to top of sidebar" label={'Pin ' + t.name} aria-pressed={!!t.pinned} />
-          <IconButton icon="x" data-rmt={t.id} label={'Remove tag ' + t.name} />
-        </div>
-      ))}
-      <Button kind="text" className="madd" data-addtag="">Add tag</Button>
-      <h2>Settings</h2>
-      <AtLogin />
-      <div className="imp"><Button kind="plain" data-imp="notes">Import Apple Notes</Button><Button kind="plain" data-impfile="">Import Safari bookmarks…</Button><input type="file" id="impfile" accept=".html,.htm,.plist" hidden /></div>
-      <p className="res">In Safari: File, Export, Bookmarks. Then pick the file here.</p>
-      <p className="res" id="impres" role="status" aria-live="polite"></p>
-    </div>
-  )
-}
 
 export function AreaSet({ id }) {
   const X = L(), S = X.S, a = X.areaById(id)

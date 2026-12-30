@@ -88,7 +88,7 @@ export function attachHandlers() {
 
   /* buttons on the page; these run first so the item underneath doesn't also open */
   c.addEventListener('click', async e => {
-    if (e.target.closest('.mpage')) return // Manage has its own (pageHandlers.js)
+    if (e.target.closest('.mpage')) return // Settings has its own (pageHandlers.js)
     const X = L(), S = X.S
     const pb = e.target.closest('[data-pin]')
     if (pb) { e.stopPropagation(); const id = idFrom(pb.dataset.pin), i = X.item(id); if (i) { await X.patch(id, { pinned: !i.pinned }); X.renderSide(); X.renderBody() } return }

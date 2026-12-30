@@ -791,14 +791,15 @@ function startPoll() {
   }, 4000);
 }
 
-/* ---------- manage ---------- */
-// a page of its own, like Notifications (web/src/extras/Extras.jsx)
-function openManage() {
-  leaveBoard(); closePanel(); S.keepNew.clear(); __late.clearFilters(); S.mode = 'manage'; S.view = 'grid'; render();
+/* ---------- settings ---------- */
+// one page with tabs (web/src/settings/Settings.jsx); without a tab it opens the last one
+function goSettings(tab) {
+  S.setTab = tab || S.setTab || 'general';
+  leaveBoard(); closePanel(); S.keepNew.clear(); __late.clearFilters(); S.mode = 'settings'; S.view = 'grid'; render();
   $('#content').scrollTop = 0;
 }
-function renderManage(focusSel) {
-  if (!__late.isManage()) return;
+function renderSettings(focusSel) {
+  if (!__late.isSettings()) return;
   renderBody();
   if (focusSel) { const el = $('#content').querySelector(focusSel); if (el) { el.focus(); el.select(); } }
 }
@@ -814,10 +815,10 @@ function afterTaxonomy() { renderSide(); renderChips(); if (S.view === 'grid' ||
 
 /* ---------- browser Back and Forward: every page, open item and board is a step ---------- */
 let navReady = false, navApplying = false;
-const navSnap = () => ({ mode: S.mode, view: S.view, f: { ...S.f }, mapMode: S.mapMode, board: S.board,
+const navSnap = () => ({ mode: S.mode, view: S.view, f: { ...S.f }, mapMode: S.mapMode, board: S.board, setTab: S.setTab,
   sel: $('#panel').classList.contains('open') ? S.sel : null, pfull: !!S.pfull });
 // typing in search changes one step instead of adding one per letter
-const navKey = (s, noItem) => JSON.stringify({ mode: s.mode, view: s.view, mapMode: s.mapMode, board: s.board, sel: noItem ? null : s.sel, f: { ...s.f, q: s.f.q.trim() ? '?' : '' } });
+const navKey = (s, noItem) => JSON.stringify({ mode: s.mode, view: s.view, mapMode: s.mapMode, board: s.board, tab: s.mode === 'settings' ? s.setTab : null, sel: noItem ? null : s.sel, f: { ...s.f, q: s.f.q.trim() ? '?' : '' } });
 function navRecord() {
   if (!navReady || navApplying) return;
   const s = navSnap(), cur = history.state;
@@ -834,7 +835,7 @@ function applyNav(s) {
     window.__addClose(); closeAreaSet();
     if (S.selMode) exitSelect();
     leaveBoard(); closePanel(); S.keepNew.clear(); S.ask = null; S.searchIds = null; S.notice = null;
-    S.mode = s.mode; S.view = s.view; S.mapMode = s.mapMode || 'all'; Object.assign(S.f, s.f);
+    S.mode = s.mode; S.setTab = s.setTab || S.setTab || 'general'; S.view = s.view; S.mapMode = s.mapMode || 'all'; Object.assign(S.f, s.f);
     if (S.f.area && !areaById(S.f.area)) { S.f.area = null; S.f.label = 'All items'; }
     $('#q').value = S.f.q; $('#float').classList.toggle('open', !!S.f.q.trim());
     if (s.board && item(s.board)) openBoard(s.board);
@@ -850,6 +851,6 @@ addEventListener('popstate', e => {
 });
 
 // shared with React
-Object.assign(__late, { TYPE_NAME, addedName, pageIs, filterOpts, ownFile, hasBoard: () => !!B, boardImage, upload, renderPlist, renderSubs, syncSubs, closeBulkPop, pickedItems, syncPicks, runBulk, afterBulk, afterTaxonomy, NO_KEY, RTE, KINDS, cleanHTML, startPoll, addedItem, enterSelect, exitSelect, pickItem, loadState, setupRTE, bodyHTML, patch, delItem, openBoard, refreshLists, openPanel, dateInput, renderBody, renderSide, todayStr, steps, filtered, KIND_NAME, kids, descendants, inAreas, hueOf, grad, ago, areaNames, item, thumbSrc, bodyPlain, areasOf, areaById, areaColor, fmtDate, dueInfo, listTasks, listName, S, api, setTaxonomy, areaName, hName, roots, areaRows, topAreaOf, openItem, openManage, renderManage, renderChips, leaveBoard, closePanel, render });
+Object.assign(__late, { TYPE_NAME, addedName, pageIs, filterOpts, ownFile, hasBoard: () => !!B, boardImage, upload, renderPlist, renderSubs, syncSubs, closeBulkPop, pickedItems, syncPicks, runBulk, afterBulk, afterTaxonomy, NO_KEY, RTE, KINDS, cleanHTML, startPoll, addedItem, enterSelect, exitSelect, pickItem, loadState, setupRTE, bodyHTML, patch, delItem, openBoard, refreshLists, openPanel, dateInput, renderBody, renderSide, todayStr, steps, filtered, KIND_NAME, kids, descendants, inAreas, hueOf, grad, ago, areaNames, item, thumbSrc, bodyPlain, areasOf, areaById, areaColor, fmtDate, dueInfo, listTasks, listName, S, api, setTaxonomy, areaName, hName, roots, areaRows, topAreaOf, openItem, goSettings, renderSettings, renderChips, leaveBoard, closePanel, render });
 
-export { $, AREA_COLORS, B, KINDS, KIND_NAME, NO_KEY, OKTAG, RTE, RTE_COLORS, RTE_HILITES, S, addedItem, afterBulk, afterTaxonomy, ago, api, applyNav, areaById, areaColor, areaMark, areaName, areaNames, areaRows, areasOf, boardImage, bodyHTML, bodyPlain, cardHTML, cleanHTML, closeBulkPop, closePanel, colCount, dateInput, days, delItem, descendants, shownIn, dueInfo, eid, enterSelect, esc, exitSelect, filtered, flushBoard, fmtDate, grad, gridCols, hName, hueOf, inAreas, item, kids, leaveBoard, listName, listTasks, listsFromText, loadState, metaLine, navApplying, navKey, navReady, navRecord, navSnap, norm, openBoard, openItem, openManage, openPanel, patch, pickItem, pickedItems, pollTimer, pollUntil, refreshLists, render, renderBoard, renderBulk, renderCanvas, renderGrid, renderList, renderManage, renderPlist, renderSeq, renderSubs, roots, rteBarHTML, runBulk, rzT, safeName, saveBoardSoon, setTaxonomy, setupRTE, startPoll, steps, syncPanelMode, syncPicks, syncSubs, taskRow, thumb, thumbSrc, todayStr, topAreaOf, upload }
+export { $, AREA_COLORS, B, KINDS, KIND_NAME, NO_KEY, OKTAG, RTE, RTE_COLORS, RTE_HILITES, S, addedItem, afterBulk, afterTaxonomy, ago, api, applyNav, areaById, areaColor, areaMark, areaName, areaNames, areaRows, areasOf, boardImage, bodyHTML, bodyPlain, cardHTML, cleanHTML, closeBulkPop, closePanel, colCount, dateInput, days, delItem, descendants, shownIn, dueInfo, eid, enterSelect, esc, exitSelect, filtered, flushBoard, fmtDate, grad, gridCols, hName, hueOf, inAreas, item, kids, leaveBoard, listName, listTasks, listsFromText, loadState, metaLine, navApplying, navKey, navReady, navRecord, navSnap, norm, openBoard, openItem, goSettings, openPanel, patch, pickItem, pickedItems, pollTimer, pollUntil, refreshLists, render, renderBoard, renderBulk, renderCanvas, renderGrid, renderList, renderSettings, renderPlist, renderSeq, renderSubs, roots, rteBarHTML, runBulk, rzT, safeName, saveBoardSoon, setTaxonomy, setupRTE, startPoll, steps, syncPanelMode, syncPicks, syncSubs, taskRow, thumb, thumbSrc, todayStr, topAreaOf, upload }

@@ -1,8 +1,8 @@
-/* Notifications page (web/src/notify). It uses the full width and has no floating bar (she asked, 28 Dec 2026). */
-body:is(.notifypage,.managepage) :is(.top,#float){display:none}
-body:is(.notifypage,.managepage) .content{padding-bottom:var(--space-24)}
-.npage>header{display:flex;align-items:center;justify-content:space-between;height:var(--size-control);margin-bottom:var(--space-16)}
-.npage h1{margin:0;font:var(--text-page-title)}
+/* Settings (web/src/settings): the tabs sit in the bar on top, like Home's switch; full width, no floating bar (she asked, 28 Dec 2026) */
+body.settingspage :is(#chips,#float,.ttl){display:none}
+body.settingspage .top{align-items:center;gap:var(--space-16);padding:var(--space-24) var(--space-24) var(--space-12);border-bottom:0}
+body.settingspage .content{padding-top:var(--space-4);padding-bottom:var(--space-24)}
+.setbar{display:flex;align-items:center;justify-content:flex-end;gap:var(--space-8);flex:1;min-height:var(--size-control)}
 .npage>h2{margin:var(--space-24) 0 var(--space-8);font:var(--text-card-title)}
 
 .npage section{border-bottom:1px solid var(--hair)}
@@ -15,18 +15,9 @@ body:is(.notifypage,.managepage) .content{padding-bottom:var(--space-24)}
 /* every dropdown on the page has one width (she asked, 28 Dec 2026) */
 .nsel{flex:none;display:inline-flex;width:208px}
 
-/* Manage opens the same way (she asked, 28 Dec 2026) */
 .mpage .ed{border-bottom:1px solid var(--hair)}
-.mpage>header+h2{margin-top:0}
-
-.mpage .imp{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:center}
 .mpage .res{color:var(--muted)}
 .mpage section .res{margin:0 0 var(--space-16);font:var(--text-body)}
-.mpage section+.imp{margin-top:var(--space-16)}
 .side .mng{color:var(--ink);border-radius:var(--radius-row)}
 .side .mng .ic{color:var(--ink)}
 .side .mng:is(:hover,.on){background:var(--soft)}
-.nfy+.mng{margin-top:0}
-@media (prefers-reduced-motion:reduce){}
-
-.mpage .ed+.madd{margin:var(--space-8) 0 0}

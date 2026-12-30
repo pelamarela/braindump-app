@@ -1,5 +1,4 @@
 import { offTasks, openInTasks } from '../lists/data.js'
-import { goNotify, isNotify } from '../notify/data.js'
 import { rem } from '../rem/data.js'
 import { __late } from './late.js'
 import { tok, fam } from '../design/tokens.js'
@@ -68,7 +67,8 @@ const filtersOff = () => { const f = __late.S.f; return !f.area && !f.horizon &&
 const isHome = () => __late.S.mode === 'home' && filtersOff() && __late.S.view === 'grid';
 const isTasks = () => __late.S.mode === 'tasks' && !__late.S.f.q.trim() && !__late.S.ask;
 const isCal = () => __late.S.mode === 'calendar' && !__late.S.f.q.trim() && !__late.S.ask;
-const isManage = () => __late.S.mode === 'manage' && !__late.S.f.q.trim() && !__late.S.ask;
+// Settings (web/src/settings/Settings.jsx); S.setTab is the open tab
+const isSettings = () => __late.S.mode === 'settings' && !__late.S.f.q.trim() && !__late.S.ask;
 const isBored = () => __late.S.mode === 'bored' && !__late.S.f.q.trim() && !__late.S.ask;
 // All: every item, on Home; choosing a filter keeps it (an Area opens as its own page)
 const isAll = () => { const { S } = __late, f = S.f; return S.mode === 'all' && !f.area && !f.isNew && !f.imported && !f.q.trim() && !S.ask && S.view !== 'canvas' && (f.label === 'All items' || f.label === 'All'); };
@@ -316,8 +316,7 @@ function renderBody() {
   document.body.classList.toggle('homeview', !!homeView());
   document.body.classList.toggle('taskspage', isTasks());
   document.body.classList.toggle('calpage', isCal());
-  document.body.classList.toggle('notifypage', isNotify());
-  document.body.classList.toggle('managepage', isManage());
+  document.body.classList.toggle('settingspage', isSettings());
   document.body.classList.toggle('boredpage', isBored());
   document.body.classList.toggle('shoppage', __late.onBoard());
   document.body.classList.toggle('giftpage', __late.isGift());
@@ -327,10 +326,7 @@ function renderBody() {
   if (isHome()) { window.__reactContent.home(); c.scrollTop = st; return; }
   // Tasks is drawn by React too (web/src/tasks/Tasks.jsx)
   if (isTasks()) { window.__reactContent.tasks(); c.scrollTop = st; return; }
-  // Notifications: which banners come and when (web/src/notify/Notify.jsx)
-  if (isNotify()) { window.__reactContent.notify(); c.scrollTop = st; return; }
-  // Manage: Areas, Horizons, Tags and imports (web/src/extras/Extras.jsx)
-  if (isManage()) { window.__reactContent.manage(); c.scrollTop = st; return; }
+  if (isSettings()) { window.__reactContent.settings(); c.scrollTop = st; return; }
   // Calendar: Apple Calendar, items with a date and the planner month (web/src/cal/Calendar.jsx)
   if (isCal()) { window.__reactContent.calendar(); c.scrollTop = st; return; }
   // When bored is drawn by React too (web/src/bored/Bored.jsx)
@@ -349,7 +345,7 @@ function renderBody() {
 function renderChips() {
   if (window.__renderViews) window.__renderViews(); // Home's switch (web/src/home/Views.jsx)
   window.__extras.chips(document.getElementById('chips')); // drawn by React (web/src/extras/Extras.jsx)
-  const t = document.getElementById('ttl'); if (t) t.textContent = isHome() ? 'Home' : isTasks() ? 'Tasks' : isCal() ? 'Calendar' : isNotify() ? 'Notifications' : isManage() ? 'Manage' : isBored() ? 'When bored' : __late.isShop() ? 'Shopping' : __late.isGift() ? 'Gifts' : __late.S.f.q.trim() || __late.S.ask ? 'Search' : __late.S.f.label === 'All' ? 'Library' : __late.S.f.label;
+  const t = document.getElementById('ttl'); if (t) t.textContent = isHome() ? 'Home' : isTasks() ? 'Tasks' : isCal() ? 'Calendar' : isSettings() ? 'Settings' : isBored() ? 'When bored' : __late.isShop() ? 'Shopping' : __late.isGift() ? 'Gifts' : __late.S.f.q.trim() || __late.S.ask ? 'Search' : __late.S.f.label === 'All' ? 'Library' : __late.S.f.label;
 }
 /* ---------- phone tab bar: Home, Library (the left column as a page), Tasks ---------- */
 function syncTabs() {
@@ -367,6 +363,6 @@ function renderAreaSet(id) {
   window.__extras.areaSet(box, id); // drawn by React (web/src/extras/Extras.jsx)
 }
 // shared with React
-Object.assign(__late, { rollDice, openAreaSet, areaDesign, renderAreaSet, closeAreaSet, STICKY, LS, inMainTasks, tileKind, boardArt, BRICK_ICON, areaInk, shortDate, taskOrder, MAS_W, MAS_GAP, filtersOff, isHome, isAll, homeView, goAll, isTasks, isCal, goCal, isNotify, goNotify, isManage, isBored, boredH, boredItems, inArea, isBrand, isPregled, openTodos, clearFilters, STAR_PATH, tagClass, folderSVG, areaCounts, goHome, goTasks, goBored, syncTabs });
+Object.assign(__late, { rollDice, openAreaSet, areaDesign, renderAreaSet, closeAreaSet, STICKY, LS, inMainTasks, tileKind, boardArt, BRICK_ICON, areaInk, shortDate, taskOrder, MAS_W, MAS_GAP, filtersOff, isHome, isAll, homeView, goAll, isTasks, isCal, goCal, isSettings, isBored, boredH, boredItems, inArea, isBrand, isPregled, openTodos, clearFilters, STAR_PATH, tagClass, folderSVG, areaCounts, goHome, goTasks, goBored, syncTabs });
 
 export { BRICK_ICON, LS, MAS_GAP, MAS_W, PIPS, STAR_PATH, STICKY, TAGN, WB_COL, WB_SH, addTaskRow, areaCounts, areaDesign, areaHead, areaInk, areaListsHTML, asTimer, bento, boardArt, boardHTML, boredH, boredHTML, boredItems, brickHTML, brickPin, clearFilters, closeAreaSet, dieHTML, filtersOff, folderSVG, goBored, goHome, goTasks, hashN, hexLum, homeHTML, ic, inArea, inMainTasks, initLayout, isBored, isHome, isTasks, kic, layoutMas, lexpRows, listTileHTML, masCols, masLater, masT, miniTile, mosaicHTML, openAreaSet, openTodos, pickBar, renderAreaSet, renderBody, renderChips, renderSide, rollDice, shortDate, sticker, syncTabs, tagBtn, tagClass, tagPill, taskLine, taskOrder, tasksHTML, tile, tileAreas, tileKind, ts }

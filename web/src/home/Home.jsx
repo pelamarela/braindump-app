@@ -22,7 +22,7 @@ import { IconButton, Tick } from '../ui/ui.jsx'
 
 // What Home shows on top, in Focused and in All: the task list, and under it the groceries as a list of their own
 // The task list on Home sorts itself: late, pinned, today, month, then the rest (a later date, no Horizon, someday, when
-// bored). Horizons are found by name, else by their place in Manage. Inside a group: by date, then the newest first.
+// bored). Horizons are found by name, else by their place in Settings. Inside a group: by date, then the newest first.
 function sortHome(X, tasks) {
   const hz = X.S.horizons, at = (re, n) => { const k = hz.findIndex(h => re.test(h.name)); return k < 0 ? n : k }
   const today = X.todayStr(), kT = at(/today/i, 0), kM = at(/month/i, 1)

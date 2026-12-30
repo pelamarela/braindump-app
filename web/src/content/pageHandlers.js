@@ -3,7 +3,7 @@ import { L } from '../core/start.js'
 import { dropped } from '../brand/data.js'
 import { importFiles } from '../pregled/data.js'
 
-// Everything that listens across the page: the item panel's lists, pick-several, Manage, little menus,
+// Everything that listens across the page: the item panel's lists, pick-several, Settings, little menus,
 // the phone tab bar, dialogs, date fields, and files pasted or dropped anywhere.
 const $ = s => document.querySelector(s)
 
@@ -102,8 +102,8 @@ function pickSeveral() {
   }, true)
 }
 
-function manage() {
-  // the page comes and goes inside #content, so these listen there and only act on Manage
+function settings() {
+  // the page comes and goes inside #content, so these listen there and only act on Settings; its bar (.setbar) sits above it
   const box = $('#content'), timers = {}, here = e => !!e.target.closest('.mpage')
   box.addEventListener('input', e => {
     if (!here(e)) return
@@ -120,7 +120,7 @@ function manage() {
     if (!here(e)) return
     const X = L(), d = e.target.dataset, v = e.target.value.trim(); if (!v || d.tn === undefined) return
     X.setTaxonomy(await X.api('PATCH', '/api/tags/' + d.tn, { name: v }))
-    await X.loadState(); X.renderManage(); X.afterTaxonomy()
+    await X.loadState(); X.renderSettings(); X.afterTaxonomy()
   })
   box.addEventListener('change', async e => {
     if (e.target.id !== 'impfile' || !e.target.files[0]) return
@@ -131,8 +131,8 @@ function manage() {
     out.textContent = r.error ? r.error : (r.imported != null ? `${r.imported} imported, ${r.skipped || 0} skipped` : 'Failed')
     await X.loadState(); X.afterTaxonomy(); X.startPoll()
   })
-  box.addEventListener('click', async e => {
-    if (!here(e)) return
+  document.addEventListener('click', async e => {
+    if (!here(e) && !e.target.closest('.setbar')) return
     const X = L(), S = X.S
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset
     if (d.impfile !== undefined) { $('#impfile').click(); return }
@@ -148,14 +148,14 @@ function manage() {
       const [kind, sid] = d.pin.split(':'), id = +sid, path = { area: 'areas', hor: 'horizons', tag: 'tags' }[kind]
       const cur = kind === 'area' ? X.areaById(id) : kind === 'hor' ? S.horizons.find(x => x.id === id) : S.tags.find(x => x.id === id)
       X.setTaxonomy(await X.api('PATCH', '/api/' + path + '/' + id, { pinned: cur && cur.pinned ? 0 : 1 }))
-      X.renderManage(); X.renderSide(); return
+      X.renderSettings(); X.renderSide(); return
     }
     if (d.mfold !== undefined) { X.openAreaSet(+d.mfold); return }
     if ('sortareas' in d) {
       // A to Z at every level, parents keep their children
       let res
       const sortLevel = async list => { const ord = list.slice().sort((x, y) => x.name.localeCompare(y.name, undefined, { sensitivity: 'base' })); for (let i = 0; i < ord.length; i++) res = await X.api('PATCH', '/api/areas/' + ord[i].id, { position: i }); for (const a of ord) await sortLevel(X.kids(a.id)) }
-      await sortLevel(X.roots()); X.setTaxonomy(res); await X.loadState(); X.renderManage(); X.afterTaxonomy(); return
+      await sortLevel(X.roots()); X.setTaxonomy(res); await X.loadState(); X.renderSettings(); X.afterTaxonomy(); return
     }
     if (d.sub !== undefined) { X.setTaxonomy(await X.api('POST', '/api/areas', { name: 'New sub-area', parent_id: +d.sub })); const n = S.areas.filter(a => a.parent_id === +d.sub).pop(); if (n) focus = `[data-an="${n.id}"]` }
     else if (d.rma) {
@@ -170,7 +170,7 @@ function manage() {
     else if ('addhor' in d) { X.setTaxonomy(await X.api('POST', '/api/horizons', { name: 'New horizon' })); const n = S.horizons[S.horizons.length - 1]; if (n) focus = `[data-hn="${n.id}"]` }
     else if ('addtag' in d) { X.setTaxonomy(await X.api('POST', '/api/tags', { name: 'new tag' })); const n = S.tags.find(t => t.name === 'new tag'); if (n) focus = `[data-tn="${n.id}"]` }
     else return
-    X.renderManage(focus); X.renderSide(); X.renderChips()
+    X.renderSettings(focus); X.renderSide(); X.renderChips()
   })
   // drag Horizons and Tags: reorder only
   box.addEventListener('pointerdown', e => {
@@ -190,7 +190,7 @@ function manage() {
       const list = (isH ? S.horizons : S.tags).filter(x => x.id !== id), me = (isH ? S.horizons : S.tags).find(x => x.id === id)
       list.splice(list.findIndex(x => x.id === tgt) + (after ? 1 : 0), 0, me)
       let res; for (let i = 0; i < list.length; i++) res = await X.api('PATCH', '/api/' + (isH ? 'horizons' : 'tags') + '/' + list[i].id, { position: i })
-      X.setTaxonomy(res); X.renderManage(); X.renderSide()
+      X.setTaxonomy(res); X.renderSettings(); X.renderSide()
     }
     document.addEventListener('pointermove', move); document.addEventListener('pointerup', up)
   })
@@ -223,7 +223,7 @@ function manage() {
       }
       let res = await X.api('PATCH', '/api/areas/' + id, { parent_id: parent })
       for (let i = 0; i < sibs.length; i++) res = await X.api('PATCH', '/api/areas/' + sibs[i].id, { position: i })
-      X.setTaxonomy(res); await X.loadState(); X.renderManage(); X.afterTaxonomy()
+      X.setTaxonomy(res); await X.loadState(); X.renderSettings(); X.afterTaxonomy()
     }
     document.addEventListener('pointermove', move); document.addEventListener('pointerup', up)
   })
@@ -332,4 +332,4 @@ function dialogs() {
   }).observe(sc, { attributes: true, attributeFilter: ['class'] }))
 }
 
-export function attachPageHandlers() { links(); panelLists(); pickSeveral(); manage(); frame(); files(); dialogs() }
+export function attachPageHandlers() { links(); panelLists(); pickSeveral(); settings(); frame(); files(); dialogs() }
