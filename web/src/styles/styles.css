@@ -619,7 +619,7 @@ body.selecting .float{display:none}
   body.homeview #chips .fchips .chip.has-menu{padding:0 10px 0 12px;gap:var(--space-4);flex:1 1 75px;max-width:136px}
   body.homeview #chips .fchips .chip.has-menu>.ic:last-child{margin-left:0}
   body.homeview #chips .fchips .chip.has-menu[data-chip=area]{flex:3 1 75px}
-  body.homeview #chips .fchips .chip.has-menu[data-chip=when]{flex:2 1 84px}
+  body.homeview #chips .fchips .chip.has-menu[data-chip=horizon]{flex:2 1 84px}
   body.homeview #chips .fchips .chip.has-menu[data-chip=tag]{flex:3 1 69px}
   body.homeview #chips .fchips .chip.has-menu[data-chip=added]{flex-basis:88px}
 }

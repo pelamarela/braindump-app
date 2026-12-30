@@ -37,7 +37,7 @@ function AreaHead({ a }) {
   const scope = [...S.items, ...rem.items].filter(i => !i.in_import && X.inAreas(i, X.shownIn(a.id)))
   const hz = S.horizons.map(h => [h, scope.filter(i => i.horizon_id === h.id).length]).filter(([h, n]) => n || f.horizon === h.id)
   const tg = {}; scope.forEach(i => i.tags.forEach(t => { tg[t] = (tg[t] || 0) + 1 }))
-  const tagList = Object.keys(tg).sort((x, y) => tg[y] - tg[x]).slice(0, 14)
+  const tagList = Object.keys(tg).sort((x, y) => tg[y] - tg[x])
   const parent = a.parent_id != null ? X.areaById(a.parent_id) : null
   return (
     <>
@@ -72,15 +72,15 @@ function AreaFlow({ items, a, canDrag, only }) {
   const lists = items.filter(i => i.kind === 'list').sort(byAge), rest = only ? [] : items.filter(i => i.kind !== 'list')
   // a reminder marked with this Area, when its list is not one of those above
   const shownLists = new Set([...lists.map(i => 'i:' + i.id), ...(f.kind === 'todo' ? [] : allLists()).filter(l => l.kind === 'rem' && areasOfList(l).some(x => inside.has(x))).map(l => l.key)])
-  if (!only && !f.tag && !f.horizon && !f.date && !f.added && (!f.kind || f.kind === 'todo')) {
+  if (!only && !f.tag && !f.horizon && !f.added && (!f.kind || f.kind === 'todo')) {
     const loose = rem.items.filter(i => !i.done && !shownLists.has(keyOf(i)) && setAreasOf(i).some(x => inside.has(x)))
     if (loose.length) { rest.push(...loose); rest.sort((x, y) => S.sort === 'oldest' ? x.created_at - y.created_at : y.created_at - x.created_at) }
   }
   const all = [...rest.filter(i => i.pinned), ...rest.filter(i => !i.pinned)], cut = S.restAll ? all : all.slice(0, 120)
   const naming = S.newList === a.id
-  const fd = usePregled().food, food = fd && fd.area === a.id && !f.tag && !f.horizon && !f.date && !f.added && !f.kind ? fd : null // Oli's food leads its Area
+  const fd = usePregled().food, food = fd && fd.area === a.id && !f.tag && !f.horizon && !f.added && !f.kind ? fd : null // Oli's food leads its Area
   // Reminders lists that are set to show in this Area (list menu, Show in Areas)
-  const rems = f.tag || f.horizon || f.date || f.added || (f.kind && f.kind !== 'list') ? [] : allLists().filter(l => l.kind === 'rem' && areasOfList(l).some(x => inside.has(x)))
+  const rems = f.tag || f.horizon || f.added || (f.kind && f.kind !== 'list') ? [] : allLists().filter(l => l.kind === 'rem' && areasOfList(l).some(x => inside.has(x)))
   if (!all.length && !lists.length && !rems.length && !naming && !food) return only ? null : <div className="empty">Nothing here</div>
   const cards = [naming && <NewListCard key="new" />, ...lists.map(i => <Brick key={i.id} i={i} live eager draggable={canDrag && canDrag(i)} />), ...rems.map(l => <ListCard key={l.key} l={l} live />)].filter(Boolean)
   // a list on its own takes half the width, with the tiles beside and under it (she asked, 28 Dec 2026)
@@ -157,7 +157,7 @@ export default function Library() {
   const count = items.length
   // tasks that sit in a list show inside their list, not as bricks of their own (search still finds them);
   // (but under a tag, Horizon or date filter their list is not shown, so they must show here or the count would promise items that are not there)
-  const narrowed = S.f.tag || S.f.horizon || S.f.date || S.f.added
+  const narrowed = S.f.tag || S.f.horizon || S.f.added
   if (!searching && !narrowed && S.f.kind !== 'todo') items = items.filter(i => !(i.kind === 'todo' && i.list_id && X.item(i.list_id)))
   // All on Home: the open tasks are one list on top, as in Focused; the filters show them as tiles again
   let lead

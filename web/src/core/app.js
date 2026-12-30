@@ -17,7 +17,7 @@ const NO_KEY = 'Add your Anthropic key in .env to use this';
 const S = {
   areas: [], horizons: [], tags: [], items: [], has_key: false,
   view: 'grid', selMode: false, multi: new Set(), lastPick: null, sel: null, mapMode: 'all', board: null,
-  f: { q: '', area: null, horizon: null, tag: null, kind: null, date: null, added: null, isNew: false, imported: false, label: 'All' },
+  f: { q: '', area: null, horizon: null, tag: null, kind: null, added: null, isNew: false, imported: false, label: 'All' },
   sort: 'newest',
   searchIds: null, ask: null, notice: null, keepNew: new Set()
 };
@@ -95,17 +95,10 @@ function ago(ms) {
 const days = i => Math.floor((Date.now() - i.created_at) / 864e5);
 const fmtDate = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const dateInput = ms => { const d = new Date(ms), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
-// The filters. When = the item's own date or Horizon, the same idea as the When field; Added = the day it was put in braindump.
+// The filters. When = the item's Horizon; Added = the day it was put in braindump.
 const TYPE_NAME = { ...KIND_NAME, todo: 'Task' };
-const DATES = { late: 'Late', week: 'This week', dated: 'Has a date', none: 'No date' };
 const ADDED = { week: 'Last 7 days', month: 'Last 31 days' };
 const addedName = v => ADDED[v] || String(v).replace('y:', '');
-const onDate = (i, v) => {
-  if (v === 'none') return !i.due && !i.horizon_id;
-  if (v === 'late') return !!i.due && i.due < todayStr() && !i.done;
-  if (v === 'week') { const m = weekStart(new Date()); return !!i.due && i.due >= dayKey(m) && i.due <= dayKey(addDays(m, 6)); }
-  return !!i.due;
-};
 const addedIn = (i, v) => v === 'week' ? days(i) <= 7 : v === 'month' ? days(i) <= 31 : new Date(i.created_at).getFullYear() === +v.slice(2);
 // what the opened page already is (an Area, a Horizon or a tag from the side column): not a filter there
 const pageIs = () => {
@@ -120,15 +113,13 @@ const pageIs = () => {
 function filterOpts(k) {
   const f = S.f, was = { ...f };
   let list;
-  Object.assign(f, k === 'when' ? { horizon: null, date: null } : { [k]: null });
+  f[k] = null;
   try { list = filtered(false, true); } finally { Object.assign(f, was); }
   const some = (v, test) => list.some(test);
   if (k === 'area') return areaRows().filter(({ a }) => { const s = shownIn(a.id); return f.area === a.id || some(a, i => inAreas(i, s)); }).map(({ a, d }) => [String(a.id), '\u2003'.repeat(d) + a.name]);
   if (k === 'kind') return KINDS.filter(x => f.kind === x || some(x, i => i.kind === x)).map(x => [x, TYPE_NAME[x]]);
   if (k === 'tag') return S.tags.filter(t => f.tag === t.name || some(t, i => i.tags.includes(t.name))).map(t => [t.name, t.name]);
-  if (k === 'when') return [
-    ...S.horizons.filter(h => f.horizon === h.id || some(h, i => i.horizon_id === h.id)).map(h => ['h:' + h.id, h.name]),
-    ...Object.keys(DATES).filter(v => f.date === v || some(v, i => onDate(i, v))).map(v => [v, DATES[v]])];
+  if (k === 'horizon') return S.horizons.filter(h => f.horizon === h.id || some(h, i => i.horizon_id === h.id)).map(h => [String(h.id), h.name]);
   const years = [...new Set(list.map(i => new Date(i.created_at).getFullYear()))].sort((a, b) => b - a).map(y => 'y:' + y);
   return ['week', 'month', ...years].filter(v => f.added === v || some(v, i => addedIn(i, v))).map(v => [v, addedName(v)]);
 }
@@ -163,7 +154,7 @@ function filtered(skipKind, allRems) {
     const q = norm(f.q).split(/\s+/).filter(Boolean), hit = (t, all) => { const h = norm(t); return all.every(x => h.includes(x)); };
     const inName = remsIn(i => hit(i.title, q)), rest = remsIn(i => !inName.includes(i) && hit([i.title, i.notes, i.tags.join(' '), i.subs.map(x => x.title).join(' '), areaNames(i)].join(' '), q));
     list = [...inName, ...list, ...rest];
-  } else if ((allRems || f.tag || f.horizon || f.date || f.added || (f.kind === 'todo' && !f.area)) && !f.imported) list = [...list, ...remsIn(() => true)];
+  } else if ((allRems || f.tag || f.horizon || f.added || (f.kind === 'todo' && !f.area)) && !f.imported) list = [...list, ...remsIn(() => true)];
   const ad = f.area ? (f.q.trim() || S.ask ? descendants : shownIn)(f.area) : null;
   const out = list.filter(i => {
     if (f.imported ? !i.in_import : (i.in_import && !(f.q.trim() || S.ask))) return false;
@@ -171,7 +162,6 @@ function filtered(skipKind, allRems) {
     if (f.horizon && i.horizon_id !== f.horizon) return false;
     if (f.tag && !i.tags.includes(f.tag)) return false;
     if (!skipKind && f.kind && i.kind !== f.kind) return false;
-    if (f.date && !onDate(i, f.date)) return false;
     if (f.added && !addedIn(i, f.added)) return false;
     return true;
   });
@@ -860,6 +850,6 @@ addEventListener('popstate', e => {
 });
 
 // shared with React
-Object.assign(__late, { TYPE_NAME, DATES, addedName, pageIs, filterOpts, ownFile, hasBoard: () => !!B, boardImage, upload, renderPlist, renderSubs, syncSubs, closeBulkPop, pickedItems, syncPicks, runBulk, afterBulk, afterTaxonomy, NO_KEY, RTE, KINDS, cleanHTML, startPoll, addedItem, enterSelect, exitSelect, pickItem, loadState, setupRTE, bodyHTML, patch, delItem, openBoard, refreshLists, openPanel, dateInput, renderBody, renderSide, todayStr, steps, filtered, KIND_NAME, kids, descendants, inAreas, hueOf, grad, ago, areaNames, item, thumbSrc, bodyPlain, areasOf, areaById, areaColor, fmtDate, dueInfo, listTasks, listName, S, api, setTaxonomy, areaName, hName, roots, areaRows, topAreaOf, openItem, openManage, renderManage, renderChips, leaveBoard, closePanel, render });
+Object.assign(__late, { TYPE_NAME, addedName, pageIs, filterOpts, ownFile, hasBoard: () => !!B, boardImage, upload, renderPlist, renderSubs, syncSubs, closeBulkPop, pickedItems, syncPicks, runBulk, afterBulk, afterTaxonomy, NO_KEY, RTE, KINDS, cleanHTML, startPoll, addedItem, enterSelect, exitSelect, pickItem, loadState, setupRTE, bodyHTML, patch, delItem, openBoard, refreshLists, openPanel, dateInput, renderBody, renderSide, todayStr, steps, filtered, KIND_NAME, kids, descendants, inAreas, hueOf, grad, ago, areaNames, item, thumbSrc, bodyPlain, areasOf, areaById, areaColor, fmtDate, dueInfo, listTasks, listName, S, api, setTaxonomy, areaName, hName, roots, areaRows, topAreaOf, openItem, openManage, renderManage, renderChips, leaveBoard, closePanel, render });
 
 export { $, AREA_COLORS, B, KINDS, KIND_NAME, NO_KEY, OKTAG, RTE, RTE_COLORS, RTE_HILITES, S, addedItem, afterBulk, afterTaxonomy, ago, api, applyNav, areaById, areaColor, areaMark, areaName, areaNames, areaRows, areasOf, boardImage, bodyHTML, bodyPlain, cardHTML, cleanHTML, closeBulkPop, closePanel, colCount, dateInput, days, delItem, descendants, shownIn, dueInfo, eid, enterSelect, esc, exitSelect, filtered, flushBoard, fmtDate, grad, gridCols, hName, hueOf, inAreas, item, kids, leaveBoard, listName, listTasks, listsFromText, loadState, metaLine, navApplying, navKey, navReady, navRecord, navSnap, norm, openBoard, openItem, openManage, openPanel, patch, pickItem, pickedItems, pollTimer, pollUntil, refreshLists, render, renderBoard, renderBulk, renderCanvas, renderGrid, renderList, renderManage, renderPlist, renderSeq, renderSubs, roots, rteBarHTML, runBulk, rzT, safeName, saveBoardSoon, setTaxonomy, setupRTE, startPoll, steps, syncPanelMode, syncPicks, syncSubs, taskRow, thumb, thumbSrc, todayStr, topAreaOf, upload }

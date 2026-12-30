@@ -17,10 +17,11 @@ const FChip = ({ k, label, val, txt, off }) => <Chip menu on={!!val} data-chip={
 export function Chips() {
   const X = L(), S = X.S, f = S.f
   if (X.isBrand()) return <BrandTabs />
-  // the page's own Area, Horizon or tag is not a filter on it; a filter with nothing to choose is grey but keeps its place
-  const page = X.pageIs(), when = f.horizon ? X.hName(f.horizon) : f.date ? X.DATES[f.date] : '', find = S.f.q.trim() || S.ask
-  const list = [['area', 'Area', f.area && X.areaName(f.area)], ['kind', 'Type', f.kind && X.TYPE_NAME[f.kind]], ['when', 'When', when], ['tag', 'Tag', f.tag], ['added', 'Added', f.added && X.addedName(f.added)]]
-    .filter(([k]) => k !== (page === 'horizon' ? 'when' : page))
+  // the page's own Area, Horizon or tag is not a filter on it, and an opened Area has its Horizons and tags as pills under the title;
+  // a filter with nothing to choose is grey but keeps its place
+  const page = X.pageIs(), find = S.f.q.trim() || S.ask
+  const list = [['area', 'Area', f.area && X.areaName(f.area)], ['kind', 'Type', f.kind && X.TYPE_NAME[f.kind]], ['horizon', 'When', f.horizon && X.hName(f.horizon)], ['tag', 'Tag', f.tag], ['added', 'Added', f.added && X.addedName(f.added)]]
+    .filter(([k]) => k !== page && !(page === 'area' && (k === 'horizon' || k === 'tag')))
   const nAct = list.filter(x => x[2]).length
   return (
     <>

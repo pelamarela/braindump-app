@@ -64,7 +64,7 @@ function areaCounts() {
 }
 
 /* ---------- state helpers ---------- */
-const filtersOff = () => { const f = __late.S.f; return !f.area && !f.horizon && !f.tag && !f.kind && !f.date && !f.added && !f.isNew && !f.imported && !f.q.trim() && !__late.S.ask; };
+const filtersOff = () => { const f = __late.S.f; return !f.area && !f.horizon && !f.tag && !f.kind && !f.added && !f.isNew && !f.imported && !f.q.trim() && !__late.S.ask; };
 const isHome = () => __late.S.mode === 'home' && filtersOff() && __late.S.view === 'grid';
 const isTasks = () => __late.S.mode === 'tasks' && !__late.S.f.q.trim() && !__late.S.ask;
 const isCal = () => __late.S.mode === 'calendar' && !__late.S.f.q.trim() && !__late.S.ask;
@@ -107,7 +107,7 @@ function areaHead(a) {
     ${kidsList.length ? `<div class="asubs">${kidsList.map(k => `<button data-asub="${k.id}">${ic('folder', 14)}${__late.esc(k.name)}<span>${cnt[k.id] || 0}</span></button>`).join('')}</div>` : ''}</div>
     <div class="aacts"><button class="btn b-plain aset2" data-newlist="${a.id}" aria-label="New list">${ic('plus', 14)}New list</button><button class="btn b-plain aset2" data-areaset="${a.id}" aria-label="Area settings">${ic('settings', 14)}Area settings</button></div></div>`;
 }
-const clearFilters = () => { Object.assign(__late.S.f, { q: '', area: null, horizon: null, tag: null, kind: null, date: null, added: null, isNew: false, imported: false, label: 'All', chap: null }); __late.S.ask = null; __late.S.searchIds = null; document.getElementById('q').value = ''; window.__search.close(); };
+const clearFilters = () => { Object.assign(__late.S.f, { q: '', area: null, horizon: null, tag: null, kind: null, added: null, isNew: false, imported: false, label: 'All', chap: null }); __late.S.ask = null; __late.S.searchIds = null; document.getElementById('q').value = ''; window.__search.close(); };
 function goHome() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'home'; __late.S.view = 'grid'; __late.render(); }
 function goAll() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'all'; __late.S.f.label = 'All items'; if (__late.S.view !== 'list') __late.S.view = 'grid'; __late.render(); }
 function goBored() { __late.leaveBoard(); __late.closePanel(); __late.S.keepNew.clear(); clearFilters(); __late.S.mode = 'bored'; __late.S.view = 'grid'; __late.S.boredPick = null; __late.render(); }
