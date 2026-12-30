@@ -13,7 +13,8 @@ struct Provider: TimelineProvider {
         let nights = (1...3).map { greg.date(byAdding: .day, value: $0, to: greg.startOfDay(for: now))! }
         let ends = all.compactMap { $0.kind == "event" ? $0.end.map { Date(timeIntervalSince1970: $0 / 1000) } : nil }
         let times = Set(nights + ends).filter { $0 > now && $0 < until }.sorted().prefix(40)
-        completion(Timeline(entries: ([now] + times).map { entry($0, all) }, policy: .atEnd))
+        // and it reads the lists again by itself every half hour, whatever the app does
+        completion(Timeline(entries: ([now] + times).map { entry($0, all) }, policy: .after(now.addingTimeInterval(30 * 60))))
     }
     private func entry(_ d: Date, _ all: [WItem]) -> Entry { Entry(date: d, items: coming(all, at: d)) }
 }

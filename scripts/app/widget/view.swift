@@ -4,7 +4,7 @@ import AppKit
 // How the widget looks: a shape per day like the week on Home (web/src/home/DayShape.jsx), with that day's rows beside it.
 enum Look {
     static let ink = hex("#1d1d1b"), muted = hex("#6b6b65"), tick = hex("#8a8a82")
-    static let shapeW: CGFloat = 52, pad: CGFloat = 12, right: CGFloat = 16, gap: CGFloat = 12, between: CGFloat = 10, icon: CGFloat = 16, iconGap: CGFloat = 10, timeGap: CGFloat = 10
+    static let shapeW: CGFloat = 52, pad: CGFloat = 12, right: CGFloat = 16, gap: CGFloat = 12, between: CGFloat = 10, icon: CGFloat = 16, iconGap: CGFloat = 10, dot: CGFloat = 8, dotGap: CGFloat = 8, timeGap: CGFloat = 10
     // Monday first, from the design tokens; today is the stronger pink
     static let days = ["#fff3b8", "#d5e8f5", "#cde8ea", "#dce8d9", "#faddbf", "#e6d9f5", "#fbdde7"], today = "#f7b8cb"
     static let names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -40,8 +40,8 @@ func fit(_ items: [WItem], in size: CGSize) -> [WDay] {
     let text = size.width - Look.pad - Look.right - Look.shapeW - Look.gap - Look.icon - Look.iconGap
     var out: [WDay] = [], used: CGFloat = 0
     for i in items {
-        let w = text - (i.time.isEmpty ? 0 : wide(i.time, .monospacedDigitSystemFont(ofSize: 14, weight: .regular)) + Look.timeGap)
-        let tall = (i.title as NSString).boundingRect(with: CGSize(width: w - 2, height: 1000), options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: rowFont]).height
+        let w = text - (i.time.isEmpty ? 0 : wide(i.time, .monospacedDigitSystemFont(ofSize: 14, weight: .regular)) + Look.timeGap) - (i.dot == nil ? 0 : Look.dot + Look.dotGap)
+        let tall = (i.name as NSString).boundingRect(with: CGSize(width: w - 2, height: 1000), options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: rowFont]).height
         let row = WRow(item: i, height: max(1, (tall / 17).rounded()) * 18 + 10)
         if var d = out.last, d.key == i.day {
             let was = d.height; d.rows.append(row)
@@ -96,15 +96,16 @@ struct WidgetFace: View {
         let i = r.item
         return HStack(alignment: .top, spacing: 0) {
             mark(i).padding(.trailing, Look.iconGap)
-            Text(i.title).font(.system(size: 14)).foregroundStyle(ink).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+            (Text(String(i.name.dropLast(i.title.count))).foregroundStyle(muted) + Text(i.title).foregroundStyle(ink)).font(.system(size: 14)).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
             if !i.time.isEmpty { Text(i.time).font(.system(size: 14).monospacedDigit()).foregroundStyle(muted).fixedSize().padding(.leading, Look.timeGap) }
+            if let c = i.dot { Circle().fill(faded ? Color.primary : Look.hex(c)).frame(width: Look.dot, height: Look.dot).padding(.top, 5).padding(.leading, Look.dotGap) }
         }.padding(.top, 5).frame(height: r.height, alignment: .top)
     }
 
     @ViewBuilder private func mark(_ i: WItem) -> some View {
         if i.kind == "task" {
             Circle().strokeBorder(faded ? Color.primary.opacity(0.7) : Look.tick, lineWidth: 1.5).frame(width: Look.icon, height: Look.icon).padding(.top, 1)
-        } else if i.kind == "event", let img = Icons.get(i.icon ?? "calendar") {
+        } else if i.kind == "event" || i.kind == "work", let img = Icons.get(i.icon ?? "calendar") {
             Image(nsImage: img).renderingMode(.template).resizable().frame(width: Look.icon, height: Look.icon).foregroundStyle(faded ? .primary : Look.hex(i.color ?? "#6b6b65")).padding(.top, 1)
         } else {
             Flower().fill(faded ? Color.primary.opacity(0.7) : Look.hex(i.color ?? "#f7b8cb")).frame(width: Look.icon, height: Look.icon).padding(.top, 1)

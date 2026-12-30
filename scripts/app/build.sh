@@ -18,7 +18,7 @@ OUT="$(mktemp -d)"; trap 'rm -rf "$OUT"' EXIT
 NEW="$OUT/braindump.app"; EXT="$NEW/Contents/PlugIns/braindumpWidget.appex"
 mkdir -p "$NEW/Contents/MacOS" "$NEW/Contents/Resources" "$EXT/Contents/MacOS" "$EXT/Contents/Resources/icons"
 
-swiftc -O -target "$TARGET" main.swift calendar.swift reminders.swift notify.swift artifact.swift widgethost.swift widget/shared.swift -o "$NEW/Contents/MacOS/braindump" & MAIN=$!
+swiftc -O -target "$TARGET" main.swift calendar.swift reminders.swift notify.swift artifact.swift widgethost.swift workfeed.swift widget/shared.swift -o "$NEW/Contents/MacOS/braindump" & MAIN=$!
 cp AppIcon.icns "$NEW/Contents/Resources/AppIcon.icns"
 cp Info.plist "$NEW/Contents/Info.plist"
 # the sounds you can choose for banners (web/src/notify/data.js)

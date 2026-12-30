@@ -5,6 +5,21 @@ import WidgetKit
 enum WidgetHost {
     static func redraw() { WidgetCenter.shared.reloadAllTimelines() }
 
+    // macOS keeps the widget's process running through a rebuild and then refuses everything it draws ("Bundle version did not match").
+    // So this app's own widget is ended when the app starts and after a build; macOS starts it again by itself for the redraw.
+    static func restart() {
+        let own = Bundle.main.bundlePath + "/Contents/PlugIns/braindumpWidget.appex/Contents/MacOS/braindumpWidget"
+        let ps = Process(), out = Pipe()
+        ps.executableURL = URL(fileURLWithPath: "/bin/ps"); ps.arguments = ["-axwwo", "pid=,command="]; ps.standardOutput = out
+        guard (try? ps.run()) != nil else { redraw(); return }
+        let text = String(decoding: out.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+        for line in text.split(separator: "\n") {
+            let p = line.trimmingCharacters(in: .whitespaces).split(separator: " ", maxSplits: 1)
+            if p.count == 2, p[1].hasPrefix(own), let pid = pid_t(p[0]) { kill(pid, SIGTERM) }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { redraw() }
+    }
+
     // macOS gives a newly added widget the last drawing it kept, which can be old: redraw as soon as there is one more
     private static var placed: Int?
     static func watch() {

@@ -23,22 +23,26 @@ func serverUp() -> Bool {
     return ok
 }
 
-class Delegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDelegate {
+class Delegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelegate, WKNavigationDelegate {
     var window: NSWindow!
     var web: WKWebView!
     var server: Process?
+    var awake: NSObjectProtocol?
     let calendar = CalendarBridge(host: url.host!)
 
     // before the app has started, so a click on a banner that opens it is not lost
-    func applicationWillFinishLaunching(_ n: Notification) { Notices.shared.start(); WidgetHost.watch() }
+    func applicationWillFinishLaunching(_ n: Notification) { Notices.shared.start(); WidgetHost.restart(); WidgetHost.watch(); WorkFeed.start() }
 
     func applicationDidFinishLaunching(_ n: Notification) {
         let conf = WKWebViewConfiguration()
         conf.userContentController.addScriptMessageHandler(calendar, contentWorld: .page, name: "calendar")
+        // macOS must not slow the page down while the window is hidden: the widget and the banners are kept up to date from it
+        conf.preferences.inactiveSchedulingPolicy = .none
         web = WKWebView(frame: .zero, configuration: conf)
         calendar.web = web
         Notices.shared.web = web
         Artifacts.shared.web = web
+        awake = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Keeps the widget and banners up to date")
         web.uiDelegate = self
         web.navigationDelegate = self
         web.allowsBackForwardNavigationGestures = true
@@ -47,6 +51,7 @@ class Delegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDeleg
                           backing: .buffered, defer: false)
         window.title = "braindump"
         window.contentView = web
+        window.delegate = self
         window.center()
         window.setFrameAutosaveName("braindump-main")
         window.makeKeyAndOrderFront(nil)
@@ -76,7 +81,10 @@ class Delegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDeleg
         }
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { true }
+    // the close button only hides braindump (she asked, 29 Dec 2026): it keeps running for the widget and the banners,
+    // and the Dock, the widget or a banner brings it back as it was. Quit braindump (Cmd Q) really closes it.
+    func windowShouldClose(_ w: NSWindow) -> Bool { NSApp.hide(nil); return false }
+    func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { false }
     func applicationWillTerminate(_ n: Notification) { server?.terminate() }
     func applicationShouldHandleReopen(_ s: NSApplication, hasVisibleWindows f: Bool) -> Bool {
         window.makeKeyAndOrderFront(nil); return true
@@ -118,7 +126,7 @@ class Delegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDeleg
     }
 }
 
-if CommandLine.arguments.contains("--redraw-widget") { WidgetHost.redraw(); RunLoop.main.run(until: Date() + 2); exit(0) } // after a build (build.sh)
+if CommandLine.arguments.contains("--redraw-widget") { WorkFeed.check(); WidgetHost.restart(); RunLoop.main.run(until: Date() + 3); exit(0) } // after a build (build.sh)
 
 let app = NSApplication.shared
 let delegate = Delegate()
